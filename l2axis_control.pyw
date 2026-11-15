@@ -2955,6 +2955,102 @@ def clear_board_file():
         pass
 
 
+# ---------------------------------------------------------------- Alt+B reader (interface.u)
+# The game gets every Alt+B page in BoardWnd.HandleShowBoardPacket (interface.u), as HTML, just before
+# drawing it. Three lines there read Command1-3 into variables nothing uses. The reader puts in their
+# place SetINIString("B", Left(page, 3), page, "bd.ini") and RefreshINI("bd.ini"), functions the
+# interface already imports, so the game saves each page to system\bd.ini at once (the server sends a
+# page in parts "101", "102"...; see board_join). The function keeps its size and nothing else in the
+# package moves: 58 bytes of the function and the 4-byte checksum at the end of the file change.
+# The edit is only made on the exact L2Axis interface.u it was written for (SHA-256 of the whole file),
+# and the result must hash to the known reader version, or nothing is written. Removing it is the same
+# edit backwards. Offsets and bytes as stored on disk (Lineage2Ver111, body XOR 0xAC).
+INTERFACE_U = GAME_DIR / "interface.u"
+BOARD_READER = {
+    "off": "3a3132fc6da57c399caf4918aff214e31c36ce297bf32de5ed7d21519e477d1f",
+    "on": "5fa0189a148d80b2091e104f87c8961fd06dca633b7d25c0b11c73b819e2cf22",
+    "edits": [
+        (0xF9C28,
+         "efc3c1c1cdc2c89dacb689adfaa2bab7a8acc6bfb3efc3c1c1cdc2c89eacb68aadfaa2bab7a8acc6bfb3efc3c1c1cdc2c89facb680aeadfaa2ba",
+         "edc8c8dec9dfdfacacd5c3bab058a6b3eeac2cacd5c380afbaacd5c3b3cec882c5c2c5acbab07ea6b3cec882c5c2c5acba8c288c28a7a7a7a7a7"),
+        (0x47CF04, "4473e4d0", "1d9d555a"),
+    ],
+}
+_reader_cache = {}
+
+
+def board_reader_state():
+    """'on' (the game saves Alt+B pages), 'off' (the L2Axis interface.u, without the reader),
+    'other' (an interface.u this edit was not made for: never touched) or 'missing'."""
+    import hashlib
+    try:
+        st = INTERFACE_U.stat()
+    except OSError:
+        return "missing"
+    key = (st.st_mtime_ns, st.st_size)
+    if _reader_cache.get("key") != key:
+        try:
+            sha = hashlib.sha256(INTERFACE_U.read_bytes()).hexdigest()
+        except FileNotFoundError:
+            return "missing"
+        except OSError:  # held by something for a moment: keep what was known, check again next time
+            return _reader_cache.get("state") or "off"
+        state = next((k for k in ("on", "off") if BOARD_READER[k] == sha), "other")
+        if state == "other" and _reader_cache.get("logged") != sha:  # so a player can tell us the version
+            _reader_cache["logged"] = sha
+            log_error("alt+b reader", f"info: interface.u is another version (sha256 {sha}, {st.st_size} bytes)")
+        _reader_cache.update(key=key, state=state)
+    return _reader_cache["state"]
+
+
+def board_reader_set(on):
+    """Install (on=True) or remove the reader. None when done, or 'locked' (the game is open),
+    'version' (not the interface.u it was made for), 'verify', 'missing' or 'other'."""
+    import hashlib
+    want, have = ("on", "off") if on else ("off", "on")
+    try:
+        data = bytearray(INTERFACE_U.read_bytes())
+    except FileNotFoundError:
+        return "missing"
+    except PermissionError:
+        return "locked"
+    except OSError as exc:
+        log_error("alt+b reader", repr(exc))
+        return "other"
+    sha = hashlib.sha256(data).hexdigest()
+    if sha == BOARD_READER[want]:
+        return None
+    if sha != BOARD_READER[have]:
+        return "version"
+    for off, old, new in BOARD_READER["edits"]:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        if not on:
+            old, new = new, old
+        if data[off:off + len(old)] != old:
+            return "verify"
+        data[off:off + len(new)] = new
+    if hashlib.sha256(data).hexdigest() != BOARD_READER[want]:
+        return "verify"
+    tmp = INTERFACE_U.with_name(INTERFACE_U.name + ".tmp")
+    try:
+        backup = game_backup(INTERFACE_U)
+        if on and not backup.exists():  # the original, kept once (removing does not need it)
+            shutil.copy2(INTERFACE_U, backup)
+        tmp.write_bytes(bytes(data))
+        if hashlib.sha256(tmp.read_bytes()).hexdigest() != BOARD_READER[want]:
+            tmp.unlink()
+            return "verify"
+        os.replace(tmp, INTERFACE_U)  # fails while a client has the file open
+    except PermissionError:
+        tmp.unlink(missing_ok=True)
+        return "locked"
+    except OSError as exc:
+        tmp.unlink(missing_ok=True)
+        log_error("alt+b reader", repr(exc))
+        return "other"
+    return None
+
+
 # ---------------------------------------------------------------- L2Axis Database (Alt+B > Database)
 # The server's own drop and spoil lists. The game writes every Alt+B page to bd.ini; when the player
 # opens a Database page there, the panel keeps what the page shows. The panel never opens a page or
@@ -4251,6 +4347,11 @@ class Api:
     def recipe_compare(self, recipe_id):
         return self._recipes.compare(recipe_id, self._stats, self._items) if self._recipes else None
 
+    def board_reader(self, on):
+        """Install or remove the Alt+B reader in interface.u (see BOARD_READER)."""
+        err = board_reader_set(bool(on))
+        return {"ok": err is None, "error": err, "state": board_reader_state()}
+
     def boss_fav(self, bid, fav):
         with self._lock:
             if bid in self._data["bosses"]:
@@ -4328,7 +4429,7 @@ class Api:
                 "announces": list(self._announces)[-12:],
                 "chatReading": self._chat.active,
                 "scale": self._data.get("scale", 1.0), "char": self._data.get("char") or {},
-                "loginDelay": self._data["login_delay"], "admin": is_admin(), "bosses": bosses,
+                "loginDelay": self._data["login_delay"], "admin": is_admin(), "bosses": bosses, "boardReader": board_reader_state(),
                 "lang": self._data["lang"], "bossView": self._data["boss_view"], "srvDb": self._srv.version,
                 "gm": load_gm(),
                 "links": LINKS,

@@ -1,6 +1,6 @@
 # Distribution checklist
 
-Plan: ship the panel (and, once the server staff approves, the optional client tweaks) so that it can be unpacked into
+Plan: ship the panel (and the optional client tweaks, which the panel applies itself) so that it can be unpacked into
 any L2Axis install on Windows x64. This file lists what must **never** leave the developer's PC and how the client
 tweaks must be applied.
 
@@ -36,6 +36,10 @@ The patcher must, for each target file:
 5. offer an **Uninstall** that restores every `.bak`.
 
 `user.ini` must be edited key by key (e.g. set `MaxZoomingDist`), never replaced.
+
+Done this way: the Alt+B reader in `interface.u` (`BOARD_READER` and `board_reader_set` in `l2axis_control.pyw`),
+installed and removed from the panel. It checks the whole file's SHA-256 before and after, keeps the original as
+`interface.u.l2axis`, and Remove writes the original bytes back.
 
 ## 3. Building an executable
 

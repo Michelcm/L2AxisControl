@@ -180,7 +180,7 @@ sees them announced once; after that it calculates the next ones.
 | Tab | Use |
 |---|---|
 | ![Network](img/network.png) | **Network:** ping and packet loss to the server, a 2-minute graph and the Cloudflare WARP switch. If your ping jumps or you lose packets, try WARP on (or off). |
-| ![Bosses](img/bosses.png) | **Bosses:** respawn countdowns. In game, open **Alt+B → Bosses** to refresh them. ★ marks favorites (beep when they respawn). Needs a client change that is not published yet; without it the list stays empty. **🗺 Map:** see below. |
+| ![Bosses](img/bosses.png) | **Bosses:** respawn countdowns. In game, open **Alt+B → Bosses** to refresh them. ★ marks favorites (beep when they respawn). The first time, press **Install** there (with the game closed): it changes 58 bytes of `interface.u` so the game saves each Alt+B page where the panel reads it. **Remove** in Options → Links puts the original back. **🗺 Map:** see below. |
 | ![Craft](img/craft.png) | **Craft:** choose your race and class at the top. **Recipes** lists the top items; click one for the step-by-step, the materials and where they drop. **My plan** shows the best item for each slot of your class. |
 | ![Votes](img/votes.png) | **Votes:** click **Vote** on a site to open it and start its 12-hour timer. **Open available ★** opens the main ones. Then type **.vote** in game. Vote with WARP/VPN **off**: the vote sites check your IP. |
 | ![Timers](img/timers.png) | **Timers:** type a name and a time (`1:30` = 1 h 30 min) and click **Add**, or use a preset. It beeps when it ends. |

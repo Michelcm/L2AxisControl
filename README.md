@@ -52,8 +52,17 @@ them, and they are never shown again in the panel.
 ### About the Bosses tab
 
 The game shows boss status in the **Alt+B → Bosses** community board. The panel reads that page from a file
-(`system/bd.ini`). Writing that file requires a small client-side change that is **not included in this repository**;
-it will only be published if the server staff approves it. Without it the Bosses tab stays empty.
+(`system/bd.ini`), and so do the map's Alt+B teleports and the Database lists. The game only writes that file with a
+small change to `interface.u`, which the panel installs itself: **Install** in the Bosses tab (close the game first),
+**Remove** in Options → Links.
+
+- It changes 3 unused lines of one function (`BoardWnd.HandleShowBoardPacket`, which receives each Alt+B page):
+  they now save the page with `SetINIString` / `RefreshINI`, functions the interface already uses. 58 bytes of that
+  function and the file's checksum change; nothing else in the file moves.
+- It is only applied to the exact L2Axis `interface.u` it was made for (SHA-256 of the whole file), and the result must
+  match the known version byte for byte, or nothing is written. Another version is left alone, and the panel says so.
+- The original is kept as `system/interface.u.l2axis`; Remove writes the original bytes back.
+- If the L2Axis updater replaces `interface.u`, the Bosses tab shows Install again.
 
 ## Installation (short version)
 

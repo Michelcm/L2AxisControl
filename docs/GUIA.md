@@ -182,7 +182,7 @@ anúncio deles uma vez; depois disso ele calcula os próximos.
 | Aba | Para que serve |
 |---|---|
 | ![Rede](img/network.png) | **Rede:** ping e perda de pacotes até o servidor, um gráfico de 2 minutos e o botão do Cloudflare WARP. Se o ping pular ou houver perda, teste o WARP ligado (ou desligado). |
-| ![Bosses](img/bosses.png) | **Bosses:** contagem até o respawn. No jogo, abra **Alt+B → Bosses** para atualizar. A ★ marca favoritos (apita quando nascem). Precisa de uma alteração no client que ainda não foi publicada; sem ela a lista fica vazia. **🗺 Mapa:** veja abaixo. |
+| ![Bosses](img/bosses.png) | **Bosses:** contagem até o respawn. No jogo, abra **Alt+B → Bosses** para atualizar. A ★ marca favoritos (apita quando nascem). Na primeira vez, clique em **Instalar** ali (com o jogo fechado): troca 58 bytes do `interface.u` para o jogo gravar cada página do Alt+B onde o painel lê. **Remover** em Opções → Links volta o original. **🗺 Mapa:** veja abaixo. |
 | ![Craft](img/craft.png) | **Craft:** escolha raça e classe no topo. **Receitas** lista os itens top; clique num para ver o passo a passo, os materiais e onde dropam. **Meu plano** mostra o melhor item de cada slot para a sua classe. |
 | ![Votos](img/votes.png) | **Votos:** clique em **Votar** num site para abrir e iniciar o timer de 12 h. **Abrir ★ disponíveis** abre os principais. Depois digite **.vote** no jogo. Vote com o WARP/VPN **desligado**: os sites conferem o seu IP. |
 | ![Timers](img/timers.png) | **Timers:** digite um nome e um tempo (`1:30` = 1 h 30 min, ou só minutos) e clique em **Adicionar**, ou use um atalho pronto. Apita quando acaba. |

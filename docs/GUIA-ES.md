@@ -180,7 +180,7 @@ panel los ve anunciados una vez; después calcula los siguientes.
 | Pestaña | Uso |
 |---|---|
 | ![Red](img/network.png) | **Red:** ping y pérdida de paquetes hacia el servidor, un gráfico de 2 minutos y el interruptor de Cloudflare WARP. Si tu ping salta o pierdes paquetes, prueba activar WARP (o desactivarlo). |
-| ![Bosses](img/bosses.png) | **Bosses:** cuentas regresivas de respawn. En el juego, abre **Alt+B → Bosses** para actualizarlas. ★ marca favoritos (suena un pitido cuando reaparecen). Necesita un cambio en el cliente que todavía no se publicó; sin él, la lista queda vacía. **🗺 Mapa:** mira más abajo. |
+| ![Bosses](img/bosses.png) | **Bosses:** cuentas regresivas de respawn. En el juego, abre **Alt+B → Bosses** para actualizarlas. ★ marca favoritos (suena un pitido cuando reaparecen). La primera vez, pulsa **Instalar** ahí (con el juego cerrado): cambia 58 bytes del `interface.u` para que el juego guarde cada página de Alt+B donde el panel la lee. **Quitar** en Opciones → Enlaces deja el original. **🗺 Mapa:** mira más abajo. |
 | ![Craft](img/craft.png) | **Craft:** elige tu raza y tu clase arriba. **Recetas** muestra los ítems top; haz clic en uno para ver el paso a paso, los materiales y dónde dropean. **Mi plan** muestra el mejor ítem para cada slot de tu clase. |
 | ![Votos](img/votes.png) | **Votos:** haz clic en **Votar** en un sitio para abrirlo e iniciar su temporizador de 12 horas. **Abrir disponibles ★** abre los principales. Luego escribe **.vote** en el juego. Vota con WARP/VPN **desactivado**: los sitios de votación revisan tu IP. |
 | ![Timers](img/timers.png) | **Timers:** escribe un nombre y un tiempo (`1:30` = 1 h 30 min) y haz clic en **Agregar**, o usa uno predefinido. Suena un pitido cuando termina. |
