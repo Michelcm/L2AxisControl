@@ -70,9 +70,10 @@ PING_INTERVAL = 2.0
 PING_HISTORY = 60
 LAUNCH_SPACING = 5  # seconds between clients on "Open all"
 # +12 px top/left: room for the GM medallion to stick out of the frame
-WIN_W, WIN_H, COMPACT_H = 440, 720, 104   # default size (logical pixels); the user can resize
+WIN_W, WIN_H, COMPACT_H = 580, 800, 112   # default size (logical pixels); the user can resize
+UI_VERSION = 2                             # the look with the side rail and larger type
 SIDE_W = 720                               # width of the side pane (map), added to the window when open
-MIN_W, MIN_H, MAX_W, MAX_H = 392, 480, 1000, 1400
+MIN_W, MIN_H, MAX_W, MAX_H = 470, 480, 1200, 1400
 ASSETS_DIR = APP_DIR / "assets"
 APP_ICON = ASSETS_DIR / "app.ico"
 APP_ID = "L2Axis.Control"  # own taskbar identity, so Windows does not group the panel with Python
@@ -1088,6 +1089,14 @@ def load_data():
     except (OSError, ValueError):
         pass
     default["slots"] = [str(s)[:20] for s in default["slots"]][:SLOT_CAP] or ["Account 1"]
+    if default.get("ui") != UI_VERSION:
+        # saved under the old look: its pages were 18% smaller and had no rail beside them, so the
+        # same window would now be cramped; and the new normal text size is about the old 115%
+        if default.get("size"):
+            w, h = default["size"]
+            default["size"] = [min(MAX_W, round(w * 1.18) + 60), min(MAX_H, round(h * 1.1))]
+        default["scale"] = {1.15: 1.0, 1.3: 1.15}.get(default.get("scale"), 1.0)
+        default["ui"] = UI_VERSION
     return default
 
 
