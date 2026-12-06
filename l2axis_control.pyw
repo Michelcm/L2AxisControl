@@ -5321,18 +5321,25 @@ class Api:
         self._window.minimize()
 
     def quit(self):
-        """Close everything: the alerts popup too (a hidden window would keep the program alive)."""
+        """The panel's own close button. Closing the window ends the program (_on_main_closed)."""
+        self._window.destroy()
+
+    def _on_main_closed(self):
+        """The main window is gone, however it was closed (the panel's button, Alt+F4, "Close
+        window" on the taskbar...): end the whole program. The alerts popup, even hidden, would
+        keep it running with no window, and a panel opened later would find it and quit."""
         try:
             if self._flows._win:
                 self._flows._win.destroy()
         except Exception:
             pass
-        self._window.destroy()
 
         def force():  # whatever is left, end the process (clearing the Alt+B page first)
             clear_board_file()
             os._exit(0)
-        threading.Timer(3, force).start()
+        timer = threading.Timer(3, force)
+        timer.daemon = True  # a normal exit does not wait for it
+        timer.start()
 
     def _own_hwnd(self):
         me = os.getpid()
@@ -6230,23 +6237,32 @@ class _FlowApi:
 
 def already_running():
     """Is a panel already open on this data file? Then show that one (two panels would beep twice and
-    overwrite each other's settings). Copies with their own data file are allowed."""
+    overwrite each other's settings). Copies with their own data file are allowed.
+    The other panel may have no window for a moment (still starting, or just closed and ending):
+    wait a little for its window to show up or for it to end, instead of quitting with nothing."""
     import hashlib
     name = r"Local\L2AxisControl_" + hashlib.md5(str(DATA_FILE.resolve()).lower().encode()).hexdigest()[:12]
     kernel32 = ctypes.windll.kernel32
     kernel32.CreateMutexW.restype = wintypes.HANDLE
-    handle = kernel32.CreateMutexW(None, False, name)
-    err = kernel32.GetLastError()
-    if handle and err != 183:  # ERROR_ALREADY_EXISTS
-        already_running.handle = handle  # held for as long as this panel runs
-        return False
-    if err not in (183, 5):  # 5: the open panel runs as administrator and this one does not
-        return False
-    hwnd = user32.FindWindowW(None, "L2Axis Control")
-    if hwnd:
-        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
-        user32.SetForegroundWindow(hwnd)
-    return True
+    deadline = time.time() + 8
+    while True:
+        handle = kernel32.CreateMutexW(None, False, name)
+        err = kernel32.GetLastError()
+        if handle and err != 183:  # ERROR_ALREADY_EXISTS
+            already_running.handle = handle  # held for as long as this panel runs
+            return False
+        if err not in (183, 5):  # 5: the open panel runs as administrator and this one does not
+            return False
+        if handle:
+            kernel32.CloseHandle(handle)
+        hwnd = user32.FindWindowW(None, "L2Axis Control")
+        if hwnd:
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+            user32.SetForegroundWindow(hwnd)
+            return True
+        if time.time() > deadline:
+            return True
+        time.sleep(0.4)
 
 
 def main():
@@ -6269,6 +6285,7 @@ def main():
         on_top=api._data["topmost"], transparent=True, background_color="#000000",
     )
     api._window = window
+    window.events.closed += api._on_main_closed
     clear_board_file()  # never leave an old Alt+B page (character name/IP) on disk
     webview.start(private_mode=True, icon=str(APP_ICON) if APP_ICON.exists() else None)
     clear_board_file()
