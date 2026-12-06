@@ -384,6 +384,10 @@
   .slot .movers button.b { height: 16px; min-width: 18px; padding: 0 4px; font-size: 10px; }
   .slot[draggable="true"] { cursor: grab; }
   .slot.dragging { opacity: .45; }
+  .slot .grip { flex: none; width: 7px; height: 11px; cursor: grab; opacity: .6;
+                background: radial-gradient(circle, var(--dim) 1px, transparent 1.3px) 0 0 / 4px 4px; }
+  .slot .grip:hover { opacity: 1; background-image: radial-gradient(circle, var(--gold-hi) 1px, transparent 1.3px); }
+  .monmap .mon .chip2.drop { box-shadow: 0 0 0 1px var(--gold-hi); color: var(--gold-hi); }
   .slot.drop { background: rgba(240,207,126,.08); box-shadow: inset 0 0 0 1px var(--gold-hi); }
   .addrow { display: flex; width: 100%; align-items: center; justify-content: center; gap: 5px; height: 22px; margin-top: 4px;
             font: 11px Tahoma, sans-serif; color: var(--dim); background: none; border: 1px dashed var(--knob-hi); border-radius: 3px; cursor: pointer; }
@@ -1493,7 +1497,7 @@ const I18N = {
     stopped: "parado", opening: "abrindo…", runningInfo: "PID {pid} · RAM {ram} · aberto há {up}", auto: "auto",
     optBars: "Avisar quando um personagem morrer ou ficar com HP/MP baixo (só com a janela do jogo não minimizada)",
     stInGame: "no jogo", stLoading: "conectado, fora do jogo", stDc: "DESCONECTADO", stOnline: "online {t}",
-    tipDrag: "Arraste para um monitor, ou para a linha de outra conta se este jogo for dela", dropHere: "Solte num monitor para levar a janela, ou na linha da conta certa para trocar",
+    tipDrag: "Arraste para um monitor; sobre outro client do mapa, para os dois trocarem de lugar; ou para a linha de outra conta, se este jogo for dela", winSwapped: "As duas janelas trocaram de lugar.", tipGrip: "Arraste para mudar a ordem das contas (ou Alt+↑ / Alt+↓ com o nome selecionado)", dropHere: "Solte num monitor para levar a janela, ou na linha da conta certa para trocar",
     accountTip: "Conta: {login}{auto}", autoLoginTag: " (login automático)",
     external: "{n} cliente(s) fora dos slots: PID {pids}",
     hwidWarn: "O servidor permite até {n} clientes por HWID — o 5º slot deve ser recusado no login.",
@@ -1685,7 +1689,7 @@ const I18N = {
     stopped: "stopped", opening: "opening…", runningInfo: "PID {pid} · RAM {ram} · up {up}", auto: "auto",
     optBars: "Warn when a character dies or runs low on HP/MP (only while its game window is not minimized)",
     stInGame: "in game", stLoading: "connected, not in game", stDc: "DISCONNECTED", stOnline: "online {t}",
-    tipDrag: "Drag onto a monitor, or onto another account’s row if this game is that account", dropHere: "Drop on a monitor to move the window, or on the right account’s row to swap",
+    tipDrag: "Drag onto a monitor; onto another client on the map, so the two trade places; or onto another account’s row if this game is that account’s", winSwapped: "The two windows traded places.", tipGrip: "Drag to change the order of the accounts (or Alt+↑ / Alt+↓ with the name selected)", dropHere: "Drop on a monitor to move the window, or on the right account’s row to swap",
     accountTip: "Account: {login}{auto}", autoLoginTag: " (auto login)",
     external: "{n} client(s) outside the slots: PID {pids}",
     hwidWarn: "The server allows up to {n} clients per HWID — the 5th slot will likely be refused at login.",
@@ -1877,7 +1881,7 @@ const I18N = {
     stopped: "gestoppt", opening: "startet…", runningInfo: "PID {pid} · RAM {ram} · läuft seit {up}", auto: "auto",
     optBars: "Warnen, wenn ein Charakter stirbt oder wenig HP/MP hat (nur wenn das Spielfenster nicht minimiert ist)",
     stInGame: "im Spiel", stLoading: "verbunden, nicht im Spiel", stDc: "GETRENNT", stOnline: "online {t}",
-    tipDrag: "Auf einen Monitor ziehen, oder auf die Zeile eines anderen Kontos, wenn dieses Spiel zu ihm gehört", dropHere: "Auf einen Monitor ziehen, um das Fenster zu verschieben, oder auf die Zeile des richtigen Kontos zum Tauschen",
+    tipDrag: "Auf einen Monitor ziehen; auf einen anderen Client der Karte, damit beide die Plätze tauschen; oder auf die Zeile eines anderen Kontos, wenn dieses Spiel zu ihm gehört", winSwapped: "Die beiden Fenster haben die Plätze getauscht.", tipGrip: "Ziehen, um die Reihenfolge der Konten zu ändern (oder Alt+↑ / Alt+↓ bei ausgewähltem Namen)", dropHere: "Auf einen Monitor ziehen, um das Fenster zu verschieben, oder auf die Zeile des richtigen Kontos zum Tauschen",
     accountTip: "Konto: {login}{auto}", autoLoginTag: " (Auto-Login)",
     external: "{n} Client(s) außerhalb der Slots: PID {pids}",
     hwidWarn: "Der Server erlaubt bis zu {n} Clients pro HWID — der 5. Slot wird beim Login wahrscheinlich abgelehnt.",
@@ -2069,7 +2073,7 @@ const I18N = {
     stopped: "detenido", opening: "abriendo…", runningInfo: "PID {pid} · RAM {ram} · activo {up}", auto: "auto",
     optBars: "Avisar cuando un personaje muere o tiene poco HP/MP (solo si su ventana del juego no está minimizada)",
     stInGame: "en el juego", stLoading: "conectado, fuera del juego", stDc: "DESCONECTADO", stOnline: "en línea {t}",
-    tipDrag: "Arrastra a un monitor, o a la fila de otra cuenta si este juego es de esa cuenta", dropHere: "Suelta en un monitor para mover la ventana, o en la fila de la cuenta correcta para intercambiar",
+    tipDrag: "Arrastra a un monitor; sobre otro cliente del mapa, para que los dos cambien de lugar; o a la fila de otra cuenta si este juego es de esa cuenta", winSwapped: "Las dos ventanas cambiaron de lugar.", tipGrip: "Arrastra para cambiar el orden de las cuentas (o Alt+↑ / Alt+↓ con el nombre seleccionado)", dropHere: "Suelta en un monitor para mover la ventana, o en la fila de la cuenta correcta para intercambiar",
     accountTip: "Cuenta: {login}{auto}", autoLoginTag: " (login automático)",
     external: "{n} cliente(s) fuera de los slots: PID {pids}",
     hwidWarn: "El servidor permite hasta {n} clientes por HWID — el 5.º slot probablemente será rechazado en el login.",
@@ -2822,7 +2826,7 @@ function buildSlots() {
     d.className = "slot";
     d.dataset.slot = i;
     d.innerHTML = `
-      <div class="who"><i class="dot"></i><input class="name" maxlength="20" spellcheck="false"></div>
+      <div class="who"><span class="grip" draggable="true"></span><i class="dot"></i><input class="name" maxlength="20" spellcheck="false"></div>
       <div class="acts">
         <button class="b gold pri" data-a="launch">${ICON.play}<span></span></button>
         <button class="b pri" data-a="focus">${ICON.front}<span></span></button>
@@ -2839,22 +2843,39 @@ function buildSlots() {
       startDrag(e, i);
     };
     d.ondragend = endDrag;
-    // drop an open game on another account's row: that game is this account's (swap them)
+    // the grip moves the account in the list
+    const grip = d.querySelector(".grip");
+    grip.ondragstart = e => {
+      e.stopPropagation();
+      d.classList.add("dragging");
+      dragSlot = i; dragKind = "order";
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", String(i));
+      e.dataTransfer.setDragImage(d, 12, 10);
+    };
+    grip.ondragend = endDrag;
+    // dropped on another account's row: an account being moved takes that place; an open game
+    // dragged by its row is that account's game (swap them)
     d.ondragover = e => { if (dragSlot != null && dragSlot !== i) { e.preventDefault(); d.classList.add("drop"); } };
     d.ondragleave = () => d.classList.remove("drop");
     d.ondrop = async e => {
       e.preventDefault();
       d.classList.remove("drop");
-      const from = dragSlot;
+      const from = dragSlot, kind = dragKind;
       endDrag();
       if (from == null || from === i) return;
-      await api.swap_clients(from, i);
-      loopNow();
+      if (kind === "order") await moveSlot(from, i);
+      else { await api.swap_clients(from, i); loopNow(); }
     };
     const inp = d.querySelector("input");
     inp.value = s.name;
     inp.addEventListener("change", async () => { inp.value = await api.rename(i, inp.value); });
-    inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") inp.blur();
+      // Alt+Up / Alt+Down: the same as dragging the grip
+      const to = e.altKey && e.key === "ArrowUp" ? i - 1 : e.altKey && e.key === "ArrowDown" ? i + 1 : -1;
+      if (to >= 0 && to < S.slots.length) { e.preventDefault(); moveSlot(i, to, true); }
+    });
     d.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
       const a = b.dataset.a;
       if (a === "launch") {
@@ -2886,8 +2907,17 @@ function buildSlots() {
   applySlotTexts();
 }
 
+// account i goes to place j of the list (the rows are rebuilt: every account keeps its own things)
+async function moveSlot(i, j, focus) {
+  if (!await api.move_slot(i, j)) return;
+  builtSlots = -1;
+  await loopNow();
+  if (focus) { const inp = document.querySelector(`#slots .slot[data-slot="${j}"] input.name`); if (inp) inp.focus(); }
+}
+
 function applySlotTexts() {
   document.querySelectorAll("#slots .slot").forEach(d => {
+    d.querySelector(".grip").title = t("tipGrip");
     d.querySelector('[data-a="launch"] span').textContent = t("btnOpen");
     d.querySelector('[data-a="focus"] span').textContent = t("btnFocus");
     d.querySelector('[data-a="focus"]').title = t("tipFocus");
@@ -2928,14 +2958,14 @@ function renderMonitors() {
       $("#winMsg").textContent = await api.tile(el.dataset.mon) ? t("winTiled") : t("winNone");
       loopNow();
     };
-    el.ondragover = e => { if (dragSlot != null) { e.preventDefault(); el.classList.add("drop"); } };
+    el.ondragover = e => { if (dragSlot != null && dragKind === "client") { e.preventDefault(); el.classList.add("drop"); } };
     el.ondragleave = () => el.classList.remove("drop");
     el.ondrop = async e => {
       e.preventDefault();
       el.classList.remove("drop");
-      const i = dragSlot;
+      const i = dragSlot, kind = dragKind;
       endDrag();
-      if (i == null) return;
+      if (i == null || kind !== "client") return;
       await api.move_to_monitor(i, +el.dataset.mon);
       loopNow();
     };
@@ -2944,6 +2974,21 @@ function renderMonitors() {
     c.onclick = e => e.stopPropagation();
     c.ondragstart = e => startDrag(e, +c.dataset.slot);
     c.ondragend = endDrag;
+    // dropped on another client's chip: the two game windows trade places
+    c.ondragover = e => {
+      if (dragKind !== "client" || dragSlot == null || dragSlot === +c.dataset.slot) return;
+      e.preventDefault(); e.stopPropagation();
+      c.classList.add("drop");
+    };
+    c.ondragleave = () => c.classList.remove("drop");
+    c.ondrop = async e => {
+      e.preventDefault(); e.stopPropagation();
+      const i = dragSlot;
+      endDrag();
+      if (i == null || i === +c.dataset.slot) return;
+      $("#winMsg").textContent = await api.swap_windows(i, +c.dataset.slot) ? t("winSwapped") : t("winNone");
+      loopNow();
+    };
   });
 }
 
@@ -3013,18 +3058,18 @@ function renderLayouts() {
 }
 
 // drag a client (its card, or its chip on the monitor map) onto a monitor
-let dragSlot = null;
+let dragSlot = null, dragKind = null;   // dragKind: "client" (an open game) or "order" (an account, by its grip)
 function startDrag(e, i) {
-  dragSlot = i;
+  dragSlot = i; dragKind = "client";
   e.dataTransfer.effectAllowed = "move";
   e.dataTransfer.setData("text/plain", String(i));
   $("#monMap").classList.add("dragon");
   $("#winMsg").textContent = t("dropHere");
 }
 function endDrag() {
-  dragSlot = null;
+  dragSlot = dragKind = null;
   document.querySelectorAll(".slot.dragging").forEach(x => x.classList.remove("dragging"));
-  document.querySelectorAll(".mon.drop, .slot.drop").forEach(x => x.classList.remove("drop"));
+  document.querySelectorAll(".mon.drop, .slot.drop, .chip2.drop").forEach(x => x.classList.remove("drop"));
   $("#monMap").classList.remove("dragon");
 }
 

@@ -5242,6 +5242,49 @@ class Api:
             self._remember_running()
             return True
 
+    def move_slot(self, i, j):
+        """Put account i where account j is in the list; the ones in between move one place. An
+        account takes everything of its own along: name, saved login, saved window position and
+        its open game."""
+        i, j = int(i), int(j)
+        with self._lock:
+            n = len(self._data["slots"])
+            if i == j or not (0 <= i < n and 0 <= j < n):
+                return False
+            order = list(range(n))          # order[new place] = old place
+            order.insert(j, order.pop(i))
+            new_of = {old: new for new, old in enumerate(order)}
+
+            def remap(d):
+                return {str(new_of[int(k)]) if k.isdigit() and int(k) in new_of else k: v for k, v in (d or {}).items()}
+
+            self._data["slots"] = [self._data["slots"][o] for o in order]
+            self._data["accounts"] = remap(self._data.get("accounts"))
+            self._data["layout"] = remap(self._data.get("layout"))
+            for lst in (self._slot_pid, self._slot_start, self._had_window):
+                lst[:] = [lst[o] for o in order]
+            self._pending = [(new_of[s], at, pid) for s, at, pid in self._pending]
+            self._autologin_slots = {new_of[s] for s in self._autologin_slots}
+            self._gone_slot = {pid: new_of.get(s, s) for pid, s in self._gone_slot.items()}
+            self._remember_running()
+            self._save()
+            return True
+
+    def swap_windows(self, i, j):
+        """The game windows of two accounts trade places on the screen (position and size)."""
+        a, b = self._hwnd(int(i)), self._hwnd(int(j))
+        if not a or not b or a == b:
+            return False
+        rects = []
+        for h in (a, b):
+            user32.ShowWindow(h, SW_RESTORE)
+            r = wintypes.RECT()
+            user32.GetWindowRect(h, ctypes.byref(r))
+            rects.append(r)
+        for h, r in ((a, rects[1]), (b, rects[0])):
+            user32.MoveWindow(h, r.left, r.top, r.right - r.left, r.bottom - r.top, True)
+        return True
+
     def remove_slot(self, i):
         """Remove an account slot (its client must be closed). Later slots move up, with their
         saved login and window position."""
