@@ -1010,7 +1010,7 @@
   <div class="grip r" data-grip="r"></div><div class="grip b" data-grip="b"></div>
   <div class="grip rb" data-grip="rb" data-i18n-title="tipResize"></div>
   <div class="main">
-  <div class="tabs" data-i18n-aria="aTabs">
+  <div class="tabs" data-i18n-aria="aTabs" aria-orientation="vertical">
     <div class="tab sel" data-p="cli" data-i18n-title="tabClients"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8.5" rx="1"/><path d="M6 14h4M8 11.5V14"/></svg><span data-i18n="tabClients"></span></div>
     <div class="tab" data-p="net" data-i18n-title="tabNet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 6.2a9 9 0 0 1 12.4 0M4 8.6a5.8 5.8 0 0 1 8 0M6.2 11a2.6 2.6 0 0 1 3.6 0"/><circle cx="8" cy="13" r=".6" fill="currentColor"/></svg><span data-i18n="tabNet"></span></div>
     <div class="tab" data-p="boss" data-i18n-title="tabBosses"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5h11M3 10.5 2 5l3.5 2.5L8 3.5l2.5 4L14 5l-1 5.5z"/></svg><span data-i18n="tabBosses"></span></div>
@@ -3303,6 +3303,7 @@ function build() {
   // ?view=... opens a given screen directly (used to generate screenshots)
   const view = new URLSearchParams(location.search).get("view");
   if (view === "about") $("#gmBadge").click();
+  else if (view === "acc") accountDlg(0);  // screenshots: the account dialog
   else if (view) {
     document.querySelector(`.tab[data-p="${view.split(":")[0].replace(/cat$/, "")}"]`)?.click();
     if (view.startsWith("ev:")) evOpen.add(view.slice(3));  // screenshots: open one event

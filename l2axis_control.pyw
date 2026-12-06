@@ -5748,15 +5748,15 @@ FLOW_TEXT = {
 }
 
 FLOW_HTML = """<!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;background:#14100c;height:100%;font:13px 'Segoe UI',sans-serif;color:#e8dcc0;overflow:hidden;user-select:none}
-.box{margin:0;border:1px solid #7a6334;background:#14100c;padding:8px 10px;box-sizing:border-box;min-height:100vh}
-.hd{display:flex;align-items:center;gap:8px;color:#d9b45a;font-weight:600;margin-bottom:4px}
-.hd span{flex:1}.x{cursor:pointer;color:#a99;padding:0 4px}.x:hover{color:#fff}
-.r{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
-.r:first-of-type{border-top:0}.n{font-weight:600;min-width:86px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.m{flex:1;color:#cbbf9f}.d{width:9px;height:9px;border-radius:50%;flex:none}
-.run .d{background:#d9b45a;animation:p 1s infinite}.ok .d{background:#5fbf6a}.fail .d{background:#e05a4a}
-.fail .m{color:#f08a7a}@keyframes p{50%{opacity:.3}}
+html,body{margin:0;background:#12100c;height:100%;font:13px 'Segoe UI',system-ui,sans-serif;color:#d9cfb4;overflow:hidden;user-select:none}
+.box{margin:0;border:1px solid #6a5c3e;background:#12100c;padding:8px 10px;box-sizing:border-box;min-height:100vh}
+.hd{display:flex;align-items:center;gap:8px;color:#f0cf7e;font:15px 'Palatino Linotype','Book Antiqua',Georgia,serif;margin-bottom:4px}
+.hd span{flex:1}.x{cursor:pointer;color:#9c937c;font:12px 'Segoe UI',sans-serif;padding:2px 6px;border-radius:4px}.x:hover{color:#fff;background:#8a2e22}
+.r{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #3a3226}
+.r:first-of-type{border-top:0}.n{font-weight:600;color:#f3e9cc;min-width:86px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{flex:1;color:#cbbf9f}.d{width:8px;height:8px;border-radius:50%;flex:none}
+.run .d{background:#f0cf7e;animation:p 1s infinite}.ok .d{background:#7fd36b}.fail .d{background:#e45a4a}
+.fail .m{color:#f08a7a}@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.run .d{animation:none}}
 </style></head><body><div class="box"><div class="hd"><span id="t"></span><b class="x" onclick="pywebview.api.close()">&#10005;</b></div><div id="l"></div></div>
 <script>function set(s){document.getElementById('t').textContent=s.title;
 document.getElementById('l').innerHTML=s.rows.map(r=>'<div class="r '+r.state+'"><i class="d"></i><span class="n"></span><span class="m"></span></div>').join('');
