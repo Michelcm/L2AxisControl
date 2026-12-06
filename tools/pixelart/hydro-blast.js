@@ -190,7 +190,7 @@ export function draw(p, t, o) {
   // tongues of water thrown out of the burst, before they break into droplets
   burst(9, S + 8, (r, i) => {
     const k = seg(tc, 0, 0.15);
-    if (k >= 1) return;
+    if (k >= 1 || f < F_OUT) return; // not over the frozen impact frame
     const a = (i / 9) * TAU + r.range(-0.22, 0.22), len = (4 + 7 * ease.outCubic(k)) * r.range(0.7, 1.1), l0 = 2.5 + 5 * k;
     const cx = Math.cos(a), cy = Math.sin(a) * 0.6, fade = 1 - smooth(0.55, 1, k);
     p.line(R + cx * l0, cy * l0, R + cx * len, cy * len, (u) => (u > 0.7 ? WHITE : u > 0.35 ? C[5] : C[4]), fade);
