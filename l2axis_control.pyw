@@ -2214,36 +2214,78 @@ class IconStore:
             return png
 
 
-# ---------------------------------------------------------------- drop / exchange database (shipped)
-# Generated once by tools/build_drops_db.py from the L2J High Five datapack (GPL-3.0, see data/NOTICE.md).
-DROPS_DB_FILE = APP_DIR / "data" / "drops_db.json"
+# ---------------------------------------------------------------- High Five monsters, drops, exchanges (shipped)
+# Generated once by tools/build_h5_db.py from the L2J High Five datapack (GPL-3.0, see data/NOTICE.md).
+H5_DB_FILE = APP_DIR / "data" / "h5_db.json"
+BOSS_TYPES = ("L2RaidBoss", "L2GrandBoss")
 
 
 class DropBook:
+    """Every monster and boss of High Five with all it drops and gives by spoil, and the NPC exchanges."""
+
     def __init__(self):
         try:
-            self.db = json.loads(DROPS_DB_FILE.read_text(encoding="utf-8"))
+            self.db = json.loads(H5_DB_FILE.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            log_error("info", "data/drops_db.json not found: drop sources disabled")
+            log_error("info", "data/h5_db.json not found: drop sources disabled")
             self.db = None
+        self.npcs = (self.db or {}).get("npcs", {})
+        items = (self.db or {}).get("items", {})
+        self.names = {k: v[0] for k, v in items.items()}
+        self.kinds = {k: v[1] for k, v in items.items()}
+        self.by_item = {}   # item id -> {"drop": [(npc id, chance, min, max)], "spoil": [...]}, best chance first
+        self.by_name = {}   # monster name in lower case -> its ids (one per level)
+        for nid, n in self.npcs.items():
+            if "of" in n:
+                continue
+            self.by_name.setdefault(n["name"].lower(), []).append(nid)
+            for kind in ("drop", "spoil"):
+                for iid, chance, lo, hi in n.get(kind, ()):
+                    self.by_item.setdefault(iid, {"drop": [], "spoil": []})[kind].append((nid, chance, lo, hi))
+        for kinds in self.by_item.values():
+            for rows in kinds.values():
+                rows.sort(key=lambda r: -r[1])
+
+    def npc(self, npc_id):
+        """The monster with this id (an id that is a copy of another gives that one)."""
+        n = self.npcs.get(str(npc_id))
+        if n and "of" in n:
+            n = self.npcs.get(str(n["of"]))
+        return n
+
+    def twin(self, npc_id, name=None, level=None):
+        """What High Five knows about a monster the server shows: (entry, sure). The entry is the
+        one with that id when it is the same monster, else one with the same name; `sure` is False
+        when only the name matches and High Five has it at another level or in several places, so
+        its place cannot be trusted. (None, False): High Five has no such monster."""
+        n = self.npcs.get(str(npc_id))
+        if n and (not name or same_mob(name, n["name"]) or (level == n["level"] and like_mob(name, n["name"]))):
+            return self.npc(npc_id), True
+        ids = self.by_name.get((name or "").strip().lower())
+        if not ids:
+            return None, False
+        same = [i for i in ids if self.npcs[i]["level"] == level]
+        if len(same) == 1:
+            return self.npcs[same[0]], True
+        return self.npcs[(same or ids)[0]], len({self.npcs[i].get("area") for i in same or ids}) == 1
 
     def sources(self, item_id, names):
-        """Mobs that drop/spoil the item and NPC exchanges that give or upgrade it."""
+        """Every monster that drops or gives the item by spoil, and the NPC exchanges that give or
+        upgrade it."""
         if not self.db:
             return None
         key = str(int(item_id))
-        npcs, extra = self.db["npcs"], self.db["names"]
 
         def name(i):
-            return names.get(str(i)) or extra.get(str(i)) or str(i)
+            return names.get(str(i)) or self.names.get(str(i)) or str(i)
 
         def mobs(kind):
             out = []
-            for npc_id, chance, lo, hi in self.db["items"].get(key, {}).get(kind, []):
-                npc = npcs[str(npc_id)]
-                out.append({"npc": npc["name"], "level": npc["level"], "area": npc.get("area"),
-                            "boss": npc["type"] in ("L2RaidBoss", "L2GrandBoss"),
-                            "chance": chance, "min": lo, "max": hi})
+            for npc_id, chance, lo, hi in self.by_item.get(int(key), {}).get(kind, ()):
+                npc = self.npcs[npc_id]
+                out.append({"id": npc_id, "npc": npc["name"], "level": npc["level"], "area": npc.get("area"),
+                            "boss": npc["type"] in BOSS_TYPES, "aggro": bool(npc.get("aggro")),
+                            "placed": "spots" in npc, "chance": chance, "min": lo, "max": hi})
             return out
 
         def deals(kind):
@@ -2252,6 +2294,26 @@ class DropBook:
                     for d in self.db["shops"].get(key, {}).get(kind, [])]
         return {"name": name(key), "drop": mobs("drop"), "spoil": mobs("spoil"), "buy": deals("buy"),
                 "into": deals("into")}
+
+    def mob_base(self):
+        """Every monster with a drop or a spoil list and the items in those lists, for the Drops tab.
+        A monster only a script spawns (instances, quests, events) has no area and no spots."""
+        mobs, items = {}, {}
+        for nid, n in self.npcs.items():
+            if "of" in n or not (n.get("spoil") or n.get("drop")):
+                continue
+            mobs[nid] = {"name": n["name"], "level": n["level"], "area": n.get("area"),
+                         "spots": [list(sp) for sp in n.get("spots", ())],
+                         "spoil": [list(e) for e in n.get("spoil", ())], "drop": [list(e) for e in n.get("drop", ())]}
+            if n.get("aggro"):
+                mobs[nid]["aggro"] = True
+            if n["type"] in BOSS_TYPES:
+                mobs[nid]["boss"] = True
+            for kind in ("spoil", "drop"):
+                for iid, *_ in n.get(kind, ()):
+                    if str(iid) not in items:
+                        items[str(iid)] = {"name": self.names.get(str(iid)) or f"#{iid}", "kind": self.kinds.get(str(iid), "")}
+        return {"mobs": mobs, "items": items}
 
 
 # ---------------------------------------------------------------- passive bonuses + masterwork (shipped)
@@ -3336,6 +3398,16 @@ def same_mob(a, b):
     return a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
 
 
+def like_mob(a, b):
+    """Looser than same_mob, for two names of one id at the same level: the datapack and the client
+    translate some names differently ("Menacing Palatanos" / "Palatanos of Horrific Power",
+    "Kechi" / "Kietch")."""
+    import difflib
+    a, b = (a or "").lower(), (b or "").lower()
+    words = lambda t: {w for w in re.findall(r"[a-z]+", t) if len(w) >= 5}
+    return bool(words(a) & words(b)) or difflib.SequenceMatcher(None, a, b).ratio() >= 0.6
+
+
 def server_db_cutoff(it):
     """When every page of an item's list has been seen since: the moment of the oldest of those views.
     None while the last page is unknown or a page is missing."""
@@ -3994,7 +4066,7 @@ class Api:
 
     def boss_route(self, boss_id, start=None, board_tp=None):
         """Fastest way to a boss. `start`: a town; default = where an account in game is."""
-        b = self._boss_db.get(str(boss_id)) or {}
+        b = self._boss_info(str(boss_id))
         if not b.get("x") and not b.get("y"):
             return None
         return self.route_to(b["x"], b["y"], b.get("z"), b.get("zone"), start, board_tp)
@@ -4043,22 +4115,19 @@ class Api:
         self._events_seen = time.time()
 
     def spoil_db(self):
-        """Monsters that can be spoiled, what they give and where they spawn: the official lists
-        (data/spoil_db.json) with what the player has seen in the server's Alt+B Database on top."""
+        """Monsters, what they drop and give by spoil and where they spawn: the official lists
+        (data/h5_db.json) with what the player has seen in the server's Alt+B Database on top."""
         with self._lock:
             if self._spoil is not None and self._spoil_ver == self._srv.version:
                 return self._spoil
             if self._spoil_h5 is None:
-                try:
-                    base = json.loads((APP_DIR / "data" / "spoil_db.json").read_text(encoding="utf-8"))
-                    for m in base.get("mobs", {}).values():
-                        for sp in m.get("spots", []):
-                            fl = tower_floor(sp[0], sp[1], sp[2])
-                            if fl:
-                                m["floor"] = fl
-                        self._move_spots_to_entrances(m)
-                except (OSError, ValueError):
-                    base = {"mobs": {}, "items": {}}
+                base = self._drops.mob_base()
+                for m in base["mobs"].values():
+                    for sp in m["spots"]:
+                        fl = tower_floor(sp[0], sp[1], sp[2])
+                        if fl:
+                            m["floor"] = fl
+                    self._move_spots_to_entrances(m)
                 self._spoil_h5 = json.dumps(base)  # kept as text: each new server page starts from a fresh copy
             self._spoil_ver = self._srv.version
             self._spoil = json.loads(self._spoil_h5)
@@ -4072,8 +4141,7 @@ class Api:
     def _known_item_names(self, wanted=()):
         """Item names from the panel's lists; ids still unknown are read from the client (itemname-e.dat)."""
         names = {}
-        if self._drops.db:
-            names.update(self._drops.db.get("names", {}))
+        names.update(self._drops.names)
         if self._stats:
             names.update({k: v["name"] for k, v in self._stats["items"].items()})
         if self._recipes:
@@ -4096,53 +4164,76 @@ class Api:
         with its official area when High Five has it (as a monster without spoils), else as a server one."""
         m = sp["mobs"].get(npc)
         name = info.get("name")
-        if m is not None and (not name or same_mob(name, m["name"])):
+        if m is not None and (not name or same_mob(name, m["name"])
+                              or (info.get("level") == m["level"] and like_mob(name, m["name"]))):
             return npc
         key = npc if m is None else "s" + npc  # an official id used by the server for another monster
         if key not in sp["mobs"]:
-            h5 = (self._drops.db or {}).get("npcs", {}).get(npc) if m is None else None
-            same = bool(h5) and (not name or same_mob(h5["name"], name))
+            # in High Five under this id, or under its name (the server gives some monsters new ids)
+            h5, sure = self._drops.twin(None if m is not None else npc, name, info.get("level"))
             sp["mobs"][key] = {"name": name or (h5 or {}).get("name") or f"#{npc}",
                                "level": info.get("level") or (h5 or {}).get("level", 0),
-                               "area": h5.get("area") if same else None, "spots": [], "spoil": []}
-            if not same:
+                               "area": h5.get("area") if h5 and sure else None,
+                               "spots": [list(s) for s in h5.get("spots", ())] if h5 and sure else [],
+                               "spoil": [], "drop": []}
+            if h5 is None:
                 sp["mobs"][key]["custom"] = True
+            elif sure:
+                for s in sp["mobs"][key]["spots"]:
+                    fl = tower_floor(s[0], s[1], s[2])
+                    if fl:
+                        sp["mobs"][key]["floor"] = fl
+                self._move_spots_to_entrances(sp["mobs"][key])
         return key
 
     def _add_server_spoils(self, sp):
-        """The server's spoil lists on top of the official ones: a complete list replaces the official
-        one, a partial list corrects the monsters it shows. Entries from the server have a 5th value (1)."""
+        """The server's drop and spoil lists on top of the official ones: a complete list replaces
+        the official one, a partial list corrects the monsters it shows. Entries from the server
+        have a 5th value (1)."""
         with self._srv.lock:
             srv = json.loads(json.dumps(self._srv.db))
             summary = self._srv.summary()
         names = self._known_item_names(list(srv["items"]) + [e["item"] for e in summary["log"]])
         mobs = srv["mobs"]
+        holders = {}   # (kind, item id) -> the official monsters that have it
+        for mid, m in sp["mobs"].items():
+            for kind in ("spoil", "drop"):
+                for e in m[kind]:
+                    holders.setdefault((kind, str(e[0])), []).append(mid)
         for iid, it in srv["items"].items():
-            spoils = [(k.split(":")[0], r) for k, r in it.get("rows", {}).items() if k.split("#")[0].endswith(":spoil")]
-            complete = server_db_complete(it, "spoil")
-            if not spoils and not complete:
+            seen = False
+            for kind in ("spoil", "drop"):
+                rows = [(k.split(":")[0], r) for k, r in it.get("rows", {}).items() if k.split("#")[0].endswith(":" + kind)]
+                complete = server_db_complete(it, kind)
+                if not rows and not complete:
+                    continue
+                seen = True
+                if complete:
+                    for mid in holders.get((kind, iid), ()):
+                        sp["mobs"][mid][kind] = [e for e in sp["mobs"][mid][kind] if str(e[0]) != iid or len(e) > 4]
+                for npc, r in rows:
+                    m = sp["mobs"][self._server_mob(sp, npc, mobs.get(npc, {}))]
+                    m[kind] = [e for e in m[kind] if str(e[0]) != iid or len(e) > 4]
+                    m[kind].append([int(iid), r["chance"], r["min"], r["max"], 1])
+            if not seen:
                 continue
-            if complete:
-                for m in sp["mobs"].values():
-                    m["spoil"] = [e for e in m["spoil"] if str(e[0]) != iid or len(e) > 4]
-            for npc, r in spoils:
-                m = sp["mobs"][self._server_mob(sp, npc, mobs.get(npc, {}))]
-                m["spoil"] = [e for e in m["spoil"] if str(e[0]) != iid or len(e) > 4]
-                m["spoil"].append([int(iid), r["chance"], r["min"], r["max"], 1])
-            if spoils and iid not in sp["items"]:
+            if iid not in sp["items"]:
                 sp["items"][iid] = {"name": it.get("name") or names.get(iid) or f"#{iid}", "kind": ""}
-            if iid in sp["items"]:
-                sp["items"][iid]["srv"] = {"complete": complete, "pages": len(it.get("pages", {})), "last": it.get("last"),
-                                           "spoils": it.get("spoils"), "seen": max([r["seen"] for _n, r in spoils] + [it.get("seen", 0)])}
+            sp["items"][iid]["srv"] = {
+                "complete": server_db_complete(it, "spoil"), "completeDrop": server_db_complete(it, "drop"),
+                "pages": len(it.get("pages", {})), "last": it.get("last"), "spoils": it.get("spoils"), "drops": it.get("drops"),
+                "seen": max([r["seen"] for r in it.get("rows", {}).values()] + [it.get("seen", 0)])}
         # what the server says about the monsters themselves (from its cards and searches)
         names_in = {m["name"].lower() for m in sp["mobs"].values()}
         for npc, info in sorted(mobs.items(), key=lambda x: "stats" not in x[1]):  # the one with a card first
-            if info.get("spoils") and info.get("name") and info["name"].lower() not in names_in and npc not in sp["mobs"]:
+            if (info.get("spoils") or info.get("drops")) and info.get("name") and info["name"].lower() not in names_in \
+                    and npc not in sp["mobs"]:
                 self._server_mob(sp, npc, info)
                 names_in.add(info["name"].lower())
         for npc, info in mobs.items():
             m = sp["mobs"].get(npc)
-            if m is not None and same_mob(info.get("name"), m["name"]):
+            if m is not None and (same_mob(info.get("name"), m["name"])
+                                  or (info.get("level") == m["level"] and like_mob(info.get("name"), m["name"]))):
                 if info.get("level"):
                     m["level"] = info["level"]  # the server's level (some differ from High Five)
                 m["srv"] = {k: info[k] for k in ("aggro", "drops", "spoils", "seen") if k in info}
@@ -4276,6 +4367,33 @@ class Api:
         threading.Timer(0.2, self._apply_shape).start()
         return open_
 
+    def _boss_info(self, bid, name=None):
+        """Level, place and lore of a boss: from the client's raid list; for a boss it does not list,
+        from the official High Five data ("from": "h5"); for one that is not in High Five either, a
+        boss of the server itself ("custom"), with the Alt+B teleport named after it as its place
+        ("Ixion's Nest" for Ixion) and the level the server's Database showed."""
+        db = self._boss_db.get(bid)
+        if db and (db.get("level") or db.get("zone")):
+            return db
+        if name is None:
+            name = self._data["bosses"].get(bid, {}).get("name")
+        h5, sure = self._drops.twin(bid, name)
+        if h5 and h5["type"] in BOSS_TYPES:
+            out = {"level": h5["level"], "desc": "", "zone": h5.get("area") or "" if sure else "", "zoneLevel": 0, "from": "h5"}
+            if sure and h5.get("spots"):
+                out["x"], out["y"], out["z"] = h5["spots"][0][:3]
+            return out
+        out = {"custom": True}
+        with self._srv.lock:
+            level = self._srv.db["mobs"].get(bid, {}).get("level")
+        if level:
+            out["level"] = level
+        low = (name or "").lower()
+        lair = next((p for p in self._board_points if low and p["name"].lower().startswith(low + "'s ")), None)
+        if lair:
+            out.update({"x": lair["x"], "y": lair["y"], "z": lair["z"], "zone": lair["name"], "zoneLevel": 0, "lair": True})
+        return out
+
     def _boss_list(self, now):
         out = []
         for bid, b in self._data["bosses"].items():
@@ -4284,8 +4402,8 @@ class Api:
                 self._boss_alerted.add(bid)
                 if remaining > -60:
                     self._alert("bossSpawn", name=b["name"])
-            db = self._boss_db.get(bid, {})
-            fl = tower_floor(db.get("x", 0), db.get("y", 0), db.get("z")) if db else None
+            db = self._boss_info(bid, b["name"])
+            fl = tower_floor(db.get("x", 0), db.get("y", 0), db.get("z")) if db.get("x") or db.get("y") else None
             if fl:
                 db = {**db, "zone": "Tower of Insolence", "floor": fl}
             out.append({"id": bid, "name": b["name"], "type": b["type"], "status": b["status"],
@@ -4331,15 +4449,15 @@ class Api:
             mobs = json.loads(json.dumps(self._srv.db["mobs"]))
         if not info:
             return None
-        npcs = (self._drops.db or {}).get("npcs", {})
-
         def row(npc, r):
-            h5, m = npcs.get(str(npc)), mobs.get(str(npc), {})
-            same = bool(h5) and (not m.get("name") or same_mob(m["name"], h5["name"]))
-            return {"npc": m.get("name") or (h5 or {}).get("name") or f"#{npc}",
+            m = mobs.get(str(npc), {})
+            h5, sure = self._drops.twin(npc, m.get("name"), m.get("level"))
+            return {"id": str(npc), "npc": m.get("name") or (h5 or {}).get("name") or f"#{npc}",
                     "level": m.get("level") or (h5 or {}).get("level"),
-                    "area": h5.get("area") if same else None, "custom": not same,
-                    "boss": same and h5["type"] in ("L2RaidBoss", "L2GrandBoss"), "aggro": m.get("aggro"),
+                    "area": h5.get("area") if h5 and sure else None, "custom": h5 is None,
+                    "boss": bool(h5) and h5["type"] in BOSS_TYPES,
+                    "aggro": m["aggro"] if m.get("aggro") is not None else (bool(h5.get("aggro")) if h5 else None),
+                    "placed": bool(h5 and sure and h5.get("spots")),
                     "chance": r["chance"], "min": r["min"], "max": r["max"]}
         return {**info, "drop": [row(n, r) for n, k, r in rows if k == "drop"],
                 "spoil": [row(n, r) for n, k, r in rows if k == "spoil"]}

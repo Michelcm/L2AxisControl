@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_drops_db as drops  # noqa: E402  (loads the panel module)
+import build_h5_db as h5  # noqa: E402  (loads the panel module)
 
 DAY = 86400
 
@@ -37,7 +37,7 @@ def to_day(db):
 
 
 def main():
-    panel = drops.load_panel()
+    panel = h5.load_panel()
     local = panel.ServerDB._read(panel.SERVER_DB_FILE)
     if not local["items"] and not local["mobs"]:
         print(f"Nothing kept yet in {panel.SERVER_DB_FILE.name}: open Alt+B > Database pages in game with the panel running.")

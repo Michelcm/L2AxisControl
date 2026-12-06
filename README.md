@@ -96,9 +96,9 @@ it is ignored by Git and should never be shared.
 
 ## License
 
-[MIT](LICENSE). The databases `data/drops_db.json` and `data/items_db.json` are derived from the
+[MIT](LICENSE). The databases `data/h5_db.json` and `data/items_db.json` are derived from the
 [L2J Server datapack](https://bitbucket.org/l2jserver/l2j-server-datapack) and are distributed under the
-**GPL-3.0** (see [data/NOTICE.md](data/NOTICE.md)). The map regions and the Gatekeeper teleports (`data/map_db.json`) also come from that datapack. `data/spoil_db.json` (monsters, spoil lists and spawn spots) comes from the same datapack too. `data/l2axis_teleports.json` lists the destinations of the L2Axis Alt+B teleport as shown in game (the panel updates it when you open those pages). `data/l2axis_db.json` holds the L2Axis drop and spoil lists from the Alt+B > Database pages, as seen in game: the panel keeps every Database page you open in `server_db.json` (local) and `tools/publish_server_db.py` merges it into that file. The world map image is not included: the panel builds it from your own client (`SysTextures/L2_RadarMap.utx`). Those are the official
+**GPL-3.0** (see [data/NOTICE.md](data/NOTICE.md)). The map regions and the Gatekeeper teleports (`data/map_db.json`) also come from that datapack. `data/l2axis_teleports.json` lists the destinations of the L2Axis Alt+B teleport as shown in game (the panel updates it when you open those pages). `data/l2axis_db.json` holds the L2Axis drop and spoil lists from the Alt+B > Database pages, as seen in game: the panel keeps every Database page you open in `server_db.json` (local) and `tools/publish_server_db.py` merges it into that file. The world map image is not included: the panel builds it from your own client (`SysTextures/L2_RadarMap.utx`). Those are the official
 High Five values: L2Axis may use its own rates and drop lists. Event schedules come from the L2Axis forum posts.
 Game icons are not included: the panel reads them from your own client. Lineage II is a trademark of NCSOFT. This is
 an unofficial community tool and is not affiliated with NCSOFT or with the L2Axis staff.
