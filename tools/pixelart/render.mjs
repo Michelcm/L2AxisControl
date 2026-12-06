@@ -1,4 +1,5 @@
-// Bakes the panel's pixel art effects into sprite sheets under assets/.
+// Bakes the panel's pixel art into sprite sheets under assets/: the effects (drawn with pixelfx) and the
+// small static sprites (sprites.mjs). The GM's sprite has its own script, gm-sprite.cjs.
 //
 // The effects are written for pixelfx (https://github.com/patch-gg/pixelfx, MIT), which is not part of this
 // repository. Clone it anywhere and run, from the panel's folder:
@@ -6,7 +7,10 @@
 //   node tools/pixelart/render.mjs <path to the pixelfx checkout>
 //
 // Each effect file here is copied into the checkout (src/fx/water/), drawn frame by frame and saved as
-// assets/<out>: frames left to right, top to bottom, on a clear background, without the last (empty) frame.
+// assets/<out>: frames left to right, top to bottom, on a clear background. A one-shot must end on nothing
+// and a loop on its first frame; that closing frame is checked and left out of the sheet. An effect drawn
+// on a 2 px grid (`x2`) is doubled with Scale2x, which turns its stair steps into single pixels: it then
+// matches the GM's sprite, whose pixels are single.
 // The numbers printed (frame size, count, columns, fps) are the constants of the "pixel art" block in ui.html.
 // A new sheet also needs its name in ASSETS (l2axis_control.pyw), or the panel will not serve it.
 import { copyFileSync, writeFileSync } from "node:fs";
@@ -22,8 +26,23 @@ const FX = resolve(process.argv[2]);
 const core = await import(pathToFileURL(join(FX, "src/core/index.js")));
 const { encodePNG } = await import(pathToFileURL(join(FX, "tools/lib/png.mjs")));
 
+/** Scale2x (EPX): every pixel becomes 2 x 2, and a corner takes its two neighbours' color when they agree. */
+function scale2x(src, w, h) {
+  const s = new Uint32Array(src.buffer, src.byteOffset, w * h), d = new Uint32Array(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const P = s[y * w + x], A = y ? s[(y - 1) * w + x] : P, D = y < h - 1 ? s[(y + 1) * w + x] : P, C = x ? s[y * w + x - 1] : P, B = x < w - 1 ? s[y * w + x + 1] : P;
+      const o = y * 2 * w * 2 + x * 2;
+      d[o] = C === A && C !== D && A !== B ? A : P;
+      d[o + 1] = A === B && A !== C && B !== D ? B : P;
+      d[o + w * 2] = D === C && D !== B && C !== A ? C : P;
+      d[o + w * 2 + 1] = B === D && B !== A && D !== C ? D : P;
+    }
+  return new Uint8ClampedArray(d.buffer);
+}
+
 // fade: rows at the bottom over which the glow dies out, so it never ends in a hard line over the panel
-const SHEETS = [{ file: "hydro-blast.js", out: "fx_hydro.png", cols: 4, fade: 8 }];
+const SHEETS = [{ file: "hydro-blast.js", out: "fx_hydro.png", cols: 4, fade: 8, x2: true }];
 
 for (const s of SHEETS) {
   const dst = join(FX, "src/fx/water", s.file);
@@ -32,7 +51,9 @@ for (const s of SHEETS) {
   const [W, H] = mod.meta.size, [OX, OY] = mod.meta.origin, fps = mod.meta.fps;
   const n = Math.round(mod.meta.duration * fps), rows = Math.ceil(n / s.cols);
   const frame = core.createFrame(W, H), inst = core.createFx(mod, { x: OX, y: OY });
-  const sheet = new Uint8ClampedArray(s.cols * W * rows * H * 4), one = new Uint8ClampedArray(W * H * 4);
+  const K = s.x2 ? 2 : 1, SW = s.cols * W * K;
+  const sheet = new Uint8ClampedArray(SW * rows * H * K * 4), one = new Uint8ClampedArray(W * H * 4);
+  let first = null, last = null;
   for (let i = 0; i <= n; i++) {
     if (i > 0) inst.update(1 / fps);
     core.clearFrame(frame);
@@ -45,14 +66,25 @@ for (const s of SHEETS) {
     // solid pixels keep their palette color: the glow only shows around them
     for (let j = 0; j < W * H; j++) if (frame.color[j] >>> 24 === 255) frame.light[j] = 0;
     core.composite(frame, one, null);
+    if (i === 0) first = one.slice();
     if (i === n) {
-      // a one-shot must end on nothing: the UI clears the canvas after the last frame
-      if (one.some((v, j) => j % 4 === 3 && v)) throw new Error(`${s.file}: the frame at t = duration is not empty`);
+      // the UI shows frame 0 again after the last one: a one-shot must end on nothing, and the last frame of a
+      // loop must already be its first one (the picture at rest)
+      if (mod.meta.loop ? !last.every((v, j) => v === first[j]) : one.some((v, j) => j % 4 === 3 && v)) throw new Error(`${s.file}: the closing frame does not match`);
       break;
     }
-    const x0 = (i % s.cols) * W, y0 = Math.floor(i / s.cols) * H;
-    for (let y = 0; y < H; y++) sheet.set(one.subarray(y * W * 4, (y + 1) * W * 4), ((y0 + y) * s.cols * W + x0) * 4);
+    last = one.slice();
+    const big = s.x2 ? scale2x(one, W, H) : one, x0 = (i % s.cols) * W * K, y0 = Math.floor(i / s.cols) * H * K;
+    for (let y = 0; y < H * K; y++) sheet.set(big.subarray(y * W * K * 4, (y + 1) * W * K * 4), ((y0 + y) * SW + x0) * 4);
   }
-  writeFileSync(join(PANEL, "assets", s.out), encodePNG(s.cols * W, rows * H, sheet));
-  console.log(`${s.out}: frame ${W}x${H}, ${n} frames, ${s.cols} columns, ${fps} fps, origin ${OX},${OY}`);
+  writeFileSync(join(PANEL, "assets", s.out), encodePNG(SW, rows * H * K, sheet));
+  console.log(`${s.out}: frame ${W * K}x${H * K}, ${n} frames, ${s.cols} columns, ${fps} fps, origin ${OX * K},${OY * K}`);
+}
+
+// the static sprites and the compass
+const sprites = await import(pathToFileURL(join(HERE, "sprites.mjs")));
+{
+  const a = sprites.drawAtlas();
+  writeFileSync(join(PANEL, "assets", "px_sprites.png"), encodePNG(a.w, a.h, new Uint8Array(a.px.buffer)));
+  console.log(`px_sprites.png: ${a.w}x${a.h}, cells of ${sprites.CELL}, wave ${JSON.stringify(sprites.WAVE)}`);
 }

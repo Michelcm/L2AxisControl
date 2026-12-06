@@ -917,12 +917,43 @@
   .conn.show { display: block; }
 
   /* ------------------------------------------------ pixel art
-     The Hydro Blast the GM medallion casts: a sprite sheet (assets/fx_hydro.png, baked by
-     tools/pixelart/render.mjs) played once on a canvas over the medallion and the title bar. Nothing moves
-     at rest. The "pixel art" block at the end of the script creates the canvas and sizes it to a whole
-     number of screen pixels per art pixel. */
+     Sprites baked by the scripts in tools/pixelart/. Nothing moves at rest.
+     - .gm.px: the GM as a small full-body sprite in the medallion, its 5 poses side by side (gm_px.png, one
+       page pixel per art pixel); the photo stays under it in case the sprite cannot be loaded.
+     - .pxfx: the canvas over the medallion and the title bar where the Hydro Blast he casts plays
+       (fx_hydro.png, also one page pixel per art pixel). Both are drawn with hard pixels when the display
+       scale is a whole number, and smoothed (.soft) when it is not (125%, 150%), so they keep their place.
+     - html.pxok (set once px_sprites.png has loaded): a still sprite over the message of an empty list,
+       the compass that turns while the map is built, and the ornament of the About dialog. These are
+       drawn at --pxu page pixels per art pixel, which the script keeps a whole number of screen pixels. */
+  html { --pxu: 2px; }
   .pxfx { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; image-rendering: pixelated;
           margin: 0; border: 0; border-radius: 0; background: none; }  /* undoes the ping graph's canvas rule */
+  .gm.px { background: url(/assets/gm_px.png) calc(var(--pose, 0) * 25%) 0 / 500% 100% no-repeat,
+                       #000 url(/assets/gm_96.png) center / cover no-repeat;
+           image-rendering: pixelated; }
+  .pxfx.soft, .gm.px.soft { image-rendering: auto; }
+  .pxok :is(#bosses, #spList, #recipes, #timers, #announces) > .small:only-child::before,
+  .pxok .maploading::before, .pxwave {
+    content: ""; display: block; flex: none; width: calc(16 * var(--pxu)); height: calc(16 * var(--pxu));
+    background: url(/assets/px_sprites.png) 0 0 / calc(128 * var(--pxu)) calc(48 * var(--pxu)) no-repeat;
+    image-rendering: pixelated;
+  }
+  /* empty lists: chest (nothing in this filter), hourglass (no timers), scroll (no announcements) */
+  .pxok :is(#bosses, #spList, #recipes, #timers, #announces) > .small:only-child {
+    padding: 16px 10px 14px !important; text-align: center; }
+  .pxok :is(#bosses, #spList, #recipes, #timers, #announces) > .small:only-child::before {
+    margin: 0 auto 8px; background-position: calc(-16 * var(--pxu)) calc(-16 * var(--pxu));
+    zoom: calc(1 / var(--zoom)); }  /* the page's text zoom would break the whole pixels */
+  .pxok #timers > .small:only-child::before { background-position-x: 0; }
+  .pxok #announces > .small:only-child::before { background-position-x: calc(-32 * var(--pxu)); }
+  /* the map being built: the compass needle goes round, 8 steps */
+  .pxok .maploading { flex-direction: column; gap: 8px; }
+  .pxok .maploading::before { animation: pxturn .9s steps(8) infinite; }
+  @keyframes pxturn { to { background-position-x: calc(-128 * var(--pxu)); } }
+  /* About: a drop between two waves instead of the star, between the gold lines */
+  .pxwave { width: calc(41 * var(--pxu)); height: calc(9 * var(--pxu)); background-position: 0 calc(-32 * var(--pxu));
+            zoom: calc(1 / var(--zoom)); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -4887,54 +4918,85 @@ document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown"
 loop();
 
 // ------------------------------------------------ pixel art
-// The Hydro Blast of the GM medallion: 45 frames of 160 x 32 art pixels in assets/fx_hydro.png, drawn at two
-// screen pixels per art pixel. It plays once when the panel opens and when the pointer enters or clicks the
-// medallion; the animation loop only runs while it plays, and it is skipped under prefers-reduced-motion.
+// Sprites baked by the scripts in tools/pixelart/. Nothing here runs at rest: the animation loop only lives
+// while the cast plays, and under prefers-reduced-motion it never starts (the still pictures remain).
+// - The GM as a small sprite in the medallion (assets/gm_px.png, 5 poses) and the Hydro Blast he casts
+//   (assets/fx_hydro.png: 45 frames of 320 x 72; frame 0 is the picture at rest, a small ball of water in
+//   front of him). It plays once when the panel opens and when the pointer enters or clicks the medallion.
+// - assets/px_sprites.png: the sprites of the empty lists, the map's compass and the About ornament. The
+//   styles that use it only apply once it has loaded (class "pxok" on <html>).
 (() => {
-  const W = 160, H = 32, COLS = 4, FRAMES = 45, FPS = 30;
-  const ART = [22, 14], AT = [44, 28];  // the art pixel where the ball forms, and where that is on the page (px)
-  const badge = document.getElementById("gmBadge");
+  const W = 320, H = 72, COLS = 4, FRAMES = 45, FPS = 30;
+  const ART = [44, 28], AT = [36, 21];  // the art pixel where the ball forms, and where that is on the page (px)
+  // the sprite's pose at each frame: idle, ready, charge, leaning back, release, ready, idle
+  const POSE = i => i < 2 ? 0 : i < 5 ? 1 : i < 10 ? 2 : i < 13 ? 3 : i < 21 ? 4 : i < 25 ? 1 : 0;
+  const root = document.documentElement, badge = document.getElementById("gmBadge");
   if (!badge) return;
   const cv = document.createElement("canvas");
   cv.className = "pxfx"; cv.width = W; cv.height = H; cv.hidden = true;
+  cv.style.width = W + "px"; cv.style.height = H + "px";
   document.body.appendChild(cv);
   const ctx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)"), sheet = new Image();
-  let ready = false, wanted = false, playing = false, endedAt = -1e9;
-  // whole screen pixels per art pixel, also at 125% or 175% display scaling (the art is a little smaller there)
-  function place() {
-    const dpr = window.devicePixelRatio || 1, px = Math.max(1, Math.floor(2 * dpr + 0.01)) / dpr;
-    const snap = v => Math.round(v * dpr) / dpr;
-    cv.style.width = W * px + "px"; cv.style.height = H * px + "px";
-    cv.style.left = snap(AT[0] - ART[0] * px) + "px"; cv.style.top = snap(AT[1] - ART[1] * px) + "px";
+  let ready = false, settled = false, wanted = false, playing = false, endedAt = -1e9, dpr = 0;
+  // the display scale: hard pixels when it is a whole number, smoothed otherwise; the small sprites of
+  // px_sprites.png are drawn at two page pixels per art pixel, rounded down to whole screen pixels
+  function unit() {
+    if (dpr === (window.devicePixelRatio || 1)) return;
+    dpr = window.devicePixelRatio || 1;
+    const soft = Math.abs(dpr - Math.round(dpr)) > 0.01;
+    cv.classList.toggle("soft", soft); badge.classList.toggle("soft", soft);
+    root.style.setProperty("--pxu", Math.max(1, Math.floor(2 * dpr + 0.01)) / dpr + "px");
   }
   function show(i) {
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(sheet, (i % COLS) * W, Math.floor(i / COLS) * H, W, H, 0, 0, W, H);
+    badge.style.setProperty("--pose", POSE(i));
+  }
+  // the picture at rest, once the sheet is there and the medallion's kind is known
+  function rest() {
+    if (!ready || !settled) return;
+    cv.style.left = AT[0] - ART[0] + "px"; cv.style.top = AT[1] - ART[1] + "px";
+    show(0); cv.hidden = false;
+    if (wanted) cast();
   }
   function cast() {
-    if (!ready) { wanted = true; return; }
+    if (!ready || !settled) { wanted = true; return; }
     if (playing || still.matches || performance.now() - endedAt < 1500) return;
-    playing = true; place(); cv.hidden = false;
+    playing = true; wanted = false; unit();
     const t0 = performance.now();
     let last = -1;
     const step = now => {
       const i = Math.max(0, Math.floor((now - t0) / 1000 * FPS));
-      if (i >= FRAMES) { ctx.clearRect(0, 0, W, H); cv.hidden = true; playing = false; endedAt = now; return; }
+      if (i >= FRAMES) { show(0); playing = false; endedAt = now; return; }
       if (i !== last) show(last = i);
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
-  sheet.onload = () => { ready = true; if (wanted) cast(); };
+  sheet.onload = () => { ready = true; rest(); };
   sheet.src = "/assets/fx_hydro.png";
+  badge.classList.add("px");
   badge.addEventListener("mouseenter", cast);
   badge.addEventListener("click", cast);
-  // once when the panel opens: after the first build of the interface (it stops waiting after a minute)
+  window.addEventListener("resize", unit);
+  unit();
+  const atlas = new Image();
+  atlas.onload = () => {
+    root.classList.add("pxok");
+    const orn = document.querySelector("#aboutModal .orn");
+    if (orn) { orn.textContent = ""; orn.appendChild(document.createElement("i")).className = "pxwave"; }
+  };
+  atlas.src = "/assets/px_sprites.png";
+  // once the interface is built (it stops waiting after a minute): a panel without gm.json keeps its plain
+  // medallion, with the ball at its edge instead of in front of the sprite; then the cast plays once
   let waited = 0;
   const opened = setInterval(() => {
     if (!built && ++waited < 240) return;
     clearInterval(opened);
-    if (built) setTimeout(cast, 600);
+    if (!built) return;
+    if (badge.classList.contains("generic")) { badge.classList.remove("px"); AT[0] = 45; }
+    settled = true; rest();
+    setTimeout(cast, 600);
   }, 250);
 })();
 </script>
