@@ -2237,7 +2237,7 @@ function applyI18n() {
     bv.textContent = t("btnVote"); ba.title = t("tipVotedAgo"); br.title = t("tipVoteReset");
   });
   document.querySelectorAll("#links button").forEach(b => b.textContent = t(b.dataset.key));
-  ["#bosses", "#timers"].forEach(s => { const el = $(s); if (el) { el.dataset.sig = ""; el.dataset.ids = ""; } });
+  ["#bosses", "#timers"].forEach(s => { const el = $(s); if (el) { el.dataset.sig = ""; delete el.dataset.ids; } });  // not "": that is the signature of an empty timer list
   renderChatColors();
   enhance();
 }
