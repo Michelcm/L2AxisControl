@@ -4126,24 +4126,24 @@ class Api:
             self._save()
         x, y = float(x), float(y)
         z = None if z is None else float(z)
-        dungeon = ss_dungeon_at(x, y, z) or next((n for n in SS_DUNGEONS if _map_key(n) == _map_key(zone)), None)
+        dungeon = inside_at(x, y, z) or next((n for n in INSIDES if _map_key(n) == _map_key(zone)), None)
         board_tp = self._data.get("board_tp", True)
         inside_tp = dungeon and board_tp and next(
-            (p for p in self._board_points if ss_dungeon_at(p["x"], p["y"], p.get("z")) == dungeon), None)
+            (p for p in self._board_points if inside_at(p["x"], p["y"], p.get("z")) == dungeon), None)
         if inside_tp:
             # the server's Alt+B board drops the player inside the dungeon: nothing else to do
             towns = self._map_db.get("towns", {})
             start = start if start in towns else "Giran"
-            ex, ey, _ez = SS_DUNGEONS[dungeon][0]  # drawn at the entrance: the inside is not under it
+            ex, ey, _ez = INSIDES[dungeon]  # drawn at the entrance: the inside is not under it
             route = {"start": start, "startXY": towns.get(start), "walk": 0, "time": 0, "price": 0,
                      "steps": [{"kind": "board", "from": start, "to": inside_tp["name"], "price": 0, "x": ex, "y": ey},
                                {"kind": "inside", "zone": dungeon}]}
         else:
-            if dungeon:  # walk to the entrance; a Gatekeeper Ziggurat there takes the player in
-                (x, y, z), zone = map(float, SS_DUNGEONS[dungeon][0]), dungeon
+            if dungeon:  # walk to the entrance; a Gatekeeper Ziggurat there takes the player into a Seven Signs dungeon
+                (x, y, z), zone = map(float, INSIDES[dungeon]), dungeon
             route = boss_route(self._map_db, start or "Giran", x, y, board_tp, self._board_points, z, zone)
             if dungeon:
-                route["steps"].append({"kind": "enter", "zone": dungeon})
+                route["steps"].append({"kind": "enter" if dungeon in SS_DUNGEONS else "enterIn", "zone": dungeon})
         inner = inner_map_name(dungeon or zone)
         return {**route, "boardTp": self._data.get("board_tp", True),
                 "inner": {"zone": inner, "maps": len(INNER_MAPS[inner]), "inside": bool(dungeon)} if inner else None}
@@ -4291,16 +4291,17 @@ class Api:
 
     @staticmethod
     def _move_spots_to_entrances(m):
-        """Spawns inside a Seven Signs dungeon: the area is that dungeon and the spot is its entrance
-        (the inside is far from it, often under another region, and only reachable from there)."""
+        """Spawns inside a Seven Signs dungeon or another place of INSIDES: the area is that place
+        and the spot is its entrance (the inside is far from it, often under another region or off
+        the map, and only reachable from there)."""
         spots, inside = [], None
         for sp in m.get("spots", []):
-            name = ss_dungeon_at(sp[0], sp[1], sp[2])
+            name = inside_at(sp[0], sp[1], sp[2])
             if not name:
                 spots.append(sp)
                 continue
             inside = inside or name
-            ex, ey, ez = SS_DUNGEONS[name][0]
+            ex, ey, ez = INSIDES[name]
             same = next((o for o in spots if o[:3] == [ex, ey, ez]), None)
             if same:
                 same[3] += sp[3]
@@ -4309,7 +4310,7 @@ class Api:
         if inside:
             spots.sort(key=lambda o: -o[3])
             m["spots"] = spots
-            first = ss_dungeon_at(*spots[0][:3]) or next((n for n, (e, _i) in SS_DUNGEONS.items() if list(e) == spots[0][:3]), None)
+            first = inside_at(*spots[0][:3]) or next((n for n, e in INSIDES.items() if list(e) == spots[0][:3]), None)
             if first:
                 m["area"] = first
                 m["inside"] = True
@@ -4451,6 +4452,10 @@ class Api:
             fl = tower_floor(db.get("x", 0), db.get("y", 0), db.get("z")) if db.get("x") or db.get("y") else None
             if fl:
                 db = {**db, "zone": "Tower of Insolence", "floor": fl}
+            place = inside_at(db["x"], db["y"], db.get("z")) if db.get("x") or db.get("y") else None
+            if place:  # inside a place drawn elsewhere on the grid: its pin goes to the entrance
+                ex, ey, ez = INSIDES[place]
+                db = {**db, "x": ex, "y": ey, "z": ez, "zone": place, "inside": True}
             out.append({"id": bid, "name": b["name"], "type": b["type"], "status": b["status"],
                         "remaining": remaining, "respawnAt": b.get("respawn"), "fav": bool(b.get("fav")),
                         "age": now - b["updated"], "maxHp": b.get("maxHp"), "hp": b.get("hp"),
@@ -5908,8 +5913,22 @@ SS_REACH = 16000      # an inside spreads about this far from its reference poin
 SS_DEPTH = 800        # and stays this close to its height (the ground above is much higher)
 
 
-def ss_dungeon_at(x, y, z):
-    """Name of the Seven Signs dungeon a point is inside, else None."""
+# Other places built the same way: the inside is somewhere else on the grid (south of Hellbound,
+# out at sea), so a monster's own coordinates point at nothing on the map. Name as the client writes
+# it -> (the entrance: the client's hunting zone point, the box of the inside: x0, x1, y0, y1, z0, z1).
+INTERIORS = {
+    "The Pagan Temple": ((35630, -49748, -760), (-24500, -8500, -57500, -37000, -12500, -9500)),
+    "Tower of Naia": ((16798, 244263, 11616), (-24000, -17000, 272000, 282000, -16000, -8000)),
+    "Tully's Workshop": ((20886, 244088, 11062), (-17000, -10000, 272000, 282000, -16000, -8000)),
+    "Steel Citadel": ((19714, 243420, -205), (12000, 20500, 276000, 284500, -10500, -7000)),
+    "Elven Ruins": ((-112367, 234703, -3688), (41000, 48500, 242000, 250000, -7200, -6000)),
+}
+# name -> entrance, for every place with an inside of its own
+INSIDES = {**{n: e for n, (e, _i) in SS_DUNGEONS.items()}, **{n: e for n, (e, _b) in INTERIORS.items()}}
+
+
+def inside_at(x, y, z):
+    """Name of the place a point is inside of (a Seven Signs dungeon or one of INTERIORS), else None."""
     if z is None:
         return None
     best = None
@@ -5917,7 +5936,10 @@ def ss_dungeon_at(x, y, z):
         d = math.hypot(x - ix, y - iy)
         if d <= SS_REACH and abs(z - iz) <= SS_DEPTH and (best is None or d < best[0]):
             best = (d, name)
-    return best[1] if best else None
+    if best:
+        return best[1]
+    return next((name for name, (_e, (x0, x1, y0, y1, z0, z1)) in INTERIORS.items()
+                 if x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1), None)
 
 
 # Maps of the inside of dungeons, drawn by the L2J.RU database (https://l2j.ru/highfive/index.php?p=10).

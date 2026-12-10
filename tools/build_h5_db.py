@@ -29,15 +29,13 @@ MAX_SPOTS = 6      # per monster, the biggest spots
 MAX_DEALS = 6      # NPC exchanges kept per item and direction
 # what a player hunts; other NPC types are kept only when they have a drop or spoil list
 # The client only knows where the entrance of each hunting zone is, so the nearest zone is wrong for
-# places far from their entrance or under another region. Those are named here by map tile and
-# height; None: instances, where nobody hunts in the open.
+# places far from their entrance. The panel itself moves the monsters of the places it knows (the
+# Seven Signs dungeons, the Pagan Temple, the towers of Hellbound, the Elven Ruins: SS_DUNGEONS and
+# INTERIORS in l2axis_control.pyw) to their entrance and names them. Here only what it does not move
+# is named, by map tile and height.
 INTERIORS = [
     (lambda gx, gy, z: gx in (13, 14) and gy == 23 and z < -8000, "Seed of Annihilation"),
     (lambda gx, gy, z: gx <= 15, "Gracia"),
-    (lambda gx, gy, z: gx == 19 and gy == 16 and z < -8000, "The Pagan Temple"),
-    (lambda gx, gy, z: gx in (19, 20) and gy == 26 and z < -7000, "Hellbound"),
-    (lambda gx, gy, z: gy == 10 and z < -7000, None),
-    (lambda gx, gy, z: gx == 21 and gy == 25 and z < -6000, None),
 ]
 FAR = 30000        # no named zone within this distance: no area
 DEEP = 6000        # ... or far below / above the nearest one
@@ -253,8 +251,6 @@ def main(datapack):
         tile = (x >> 15) + 20, (y >> 15) + 18   # as in the map file names (20_21...)
         for inside, name in INTERIORS:
             if inside(tile[0], tile[1], z):
-                if name is None:
-                    sp.clear()   # an instance: nowhere to walk to
                 return name
         zx, zy, zz, name = min(zones, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)[:4]
         far = ((zx - x) ** 2 + (zy - y) ** 2) ** 0.5
