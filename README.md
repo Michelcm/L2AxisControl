@@ -1,6 +1,6 @@
 # L2Axis Control
 
-A floating control panel for players of the **L2Axis** (Lineage II High Five) server, styled after the game's own windows.
+A floating control panel for players of the **L2Axis** (Lineage II High Five) server: a small dark window that sits next to the game.
 It puts in one place what you usually keep in your head or in a notepad: your game windows, ping, boss respawns,
 server events, votes, timers and a crafting guide.
 
@@ -13,13 +13,13 @@ server events, votes, timers and a crafting guide.
 
 ## Features
 
-| Tab | What it does |
+| Page | What it does |
 |---|---|
-| **Clients** | Account cards (up to 10): open, focus, minimize and close each game window. Each card shows whether the character is in game, the region, time online and HP/MP. A **monitor map** draws your monitors as they are: click one to arrange the windows on it, or drag an account onto a monitor to move its window there. Layout presets (one per monitor, two side by side, two plus one...) follow the clients you have open. Save and restore the layout. Optional **auto-login** (see below). |
+| **Clients** | Account cards (up to 10): open, focus, minimize and close each game window. Each card shows whether the character is in game, the region, time online and HP/MP. A **monitor map** draws your monitors as they are: click one to arrange the windows on it, drag an account onto a monitor to move its window there, or drop one client on another so the two windows trade places. Layout presets (one per monitor, two side by side, two plus one...) follow the clients you have open. Save and restore the layout. Drag an account by the grip at the start of its row to change the order of the list. Optional **auto-login** (see below). |
 | **Network** | Live ping and packet loss to the game server with a 2-minute graph. Cloudflare WARP status and on/off toggle. |
 | **Bosses** | Respawn countdowns with date and time, filters, search, sort and level ranges, level/area/coordinates from the game's own data files. A **map** in a side pane attached to the panel (the game's own world map, read from your client) shows every boss, area names, the server's Alt+B teleports, the area each of your accounts is in, the Tower of Insolence floor of each boss, and the fastest way there: the nearest Alt+B teleport (or Gatekeeper), then the run. |
 | **Craft** | Step-by-step guide for every top-tier item (Dynasty, Icarus, Moirai, Vesper): crafting order, material tree, shopping list, masterworks, a plan for your class, gear without a recipe and accessories, with where everything drops. |
-| **Spoil** | Every monster that can be spoiled (official High Five lists, corrected by the server's own Alt+B > Database pages you open in game, marked ✓): search **by item** (which monsters give it, best average per spoil first) or **by monster / area** (what each one gives), level filter, and 🗺 to see on the map where the monster spawns and the fastest way there. |
+| **Drops** | Every High Five monster with everything it drops and gives by spoil (official lists, corrected by the server's own Alt+B > Database pages you open in game, marked ✓): search **by item** (every monster that gives it, best average first) or **by monster / area** (what each one gives), show drop, spoil or both, level filter, and 🗺 to see on the map where the monster spawns and the fastest way there. |
 | **Votes** | All vote sites with a 12-hour timer each, a beep when you can vote again and one button to open every available site. |
 | **Events** | Every server event from the forum (Border Blitz, Battle Royale, Fight the Fakes, Giant Rats, Zombie Apocalypse, Lucky Pig, the Spirits, Treasure Hunt): next start in **your** time zone, how to take part and rewards. Live status (registration open, started, ended, cancelled) from the server announcements in the chat, plus the latest announcements. |
 | **Timers** | Your own countdowns (instances, raids, buffs…). |
@@ -100,22 +100,24 @@ it is ignored by Git and should never be shared.
 [L2J Server datapack](https://bitbucket.org/l2jserver/l2j-server-datapack) and are distributed under the
 **GPL-3.0** (see [data/NOTICE.md](data/NOTICE.md)). The map regions and the Gatekeeper teleports (`data/map_db.json`) also come from that datapack. `data/l2axis_teleports.json` lists the destinations of the L2Axis Alt+B teleport as shown in game (the panel updates it when you open those pages). `data/l2axis_db.json` holds the L2Axis drop and spoil lists from the Alt+B > Database pages, as seen in game: the panel keeps every Database page you open in `server_db.json` (local) and `tools/publish_server_db.py` merges it into that file. The world map image is not included: the panel builds it from your own client (`SysTextures/L2_RadarMap.utx`). Those are the official
 High Five values: L2Axis may use its own rates and drop lists. Event schedules come from the L2Axis forum posts.
-Game icons are not included: the panel reads them from your own client. Lineage II is a trademark of NCSOFT. This is
+Game icons are not included: the panel reads them from your own client. The pixel art (the GM's small sprite, the water effect and the little sprites on empty lists) was made for this panel with [pixelfx](https://github.com/patch-gg/pixelfx) and [codixel](https://github.com/mankidev/codixel), both MIT; the scripts are in `tools/pixelart`. Lineage II is a trademark of NCSOFT. This is
 an unofficial community tool and is not affiliated with NCSOFT or with the L2Axis staff.
 
 ---
 
 ## 🇧🇷 Resumo em português
 
-Painel flutuante para quem joga no **L2Axis**, com o visual das janelas do jogo. **Guia passo a passo:
+Painel flutuante para quem joga no **L2Axis**: uma janela escura e pequena que fica ao lado do jogo. **Guia passo a passo:
 [docs/GUIA.md](docs/GUIA.md).**
 
 - **Clientes:** cartões por conta (até 10) com status (no jogo, região, tempo online, HP/MP), mapa dos monitores
-  (clique para organizar, arraste a conta para levar a janela), arranjos prontos (uma por monitor, duas lado a
-  lado, duas + uma...) que acompanham os clients abertos e login automático opcional.
+  (clique para organizar, arraste a conta para levar a janela, solte um client sobre outro para os dois trocarem
+  de lugar), arranjos prontos (uma por monitor, duas lado a lado, duas + uma...) que acompanham os clients abertos,
+  ordem das contas à sua escolha e login automático opcional.
 - **Avisos:** caiu/fechou, morreu, HP baixo, MP baixo, evento abrindo inscrição ou começando.
 - **Eventos:** todos os eventos do servidor com o próximo horário no seu fuso, como participar e recompensas;
   status ao vivo lido dos anúncios do chat.
+- **Drops:** todos os mobs do High Five com tudo o que dropam e dão por spoil, por item ou por mob/área.
 - **Rede, Bosses, Craft, Votos, Timers e Opções.**
 
 **Não** lê a memória do jogo nem o tráfego de rede. Lê só o que já está na tela e nos arquivos que o próprio jogo

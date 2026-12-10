@@ -1,6 +1,6 @@
 # L2Axis Control — guía paso a paso
 
-Esta guía es para jugadores que **no son programadores**. Va desde la descarga del panel hasta el uso de cada pestaña.
+Esta guía es para jugadores que **no son programadores**. Va desde la descarga del panel hasta el uso de cada página.
 English version: [GUIDE.md](GUIDE.md) · Versão em português: [GUIA.md](GUIA.md).
 
 **Contenido**
@@ -13,7 +13,7 @@ English version: [GUIDE.md](GUIDE.md) · Versão em português: [GUIA.md](GUIA.m
 6. [Login automático](#6-login-automático)
 7. [Alertas](#7-alertas)
 8. [Eventos](#8-eventos)
-9. [Las otras pestañas](#9-las-otras-pestañas)
+9. [Las otras páginas](#9-las-otras-páginas)
 10. [Actualizar a una versión nueva](#10-actualizar-a-una-versión-nueva)
 11. [Problemas y respuestas](#11-problemas-y-respuestas)
 12. [Desinstalar](#12-desinstalar)
@@ -72,32 +72,39 @@ Lo básico de la ventana:
 - **Cambiar el tamaño:** arrastra el borde derecho, el borde inferior o la esquina inferior derecha.
 - **▲ (Modo compacto):** muestra solo ping, pérdida y clientes. Haz clic de nuevo para expandir.
 - **_ y ✕:** minimizar y cerrar.
-- **Idioma:** pestaña Opciones → Panel → PT-BR / EN / DE / ES. Las imágenes de esta guía están en inglés; para ver el panel en español, elige Opciones → Panel → ES.
+- **Menú lateral:** las páginas están en la columna de la izquierda (Clientes, Red, Bosses, Craft, Drops, Votos,
+  Eventos, Timers, Opciones). En una ventana baja solo se ven los iconos; pasa el ratón para ver el nombre.
+- **Idioma:** Opciones → Panel → PT-BR / EN / DE / ES. Las imágenes de esta guía están en inglés; para ver el panel en español, elige Opciones → Panel → ES.
 
 ## 5. Clientes: tus ventanas del juego
 
-![Pestaña Clientes](img/clients.png)
+![Página Clientes](img/clients.png)
 
-Cada **tarjeta** es una de tus cuentas. Haz clic en el nombre para cambiarlo (el nombre también aparece en el título
-de la ventana del juego, lo que ayuda cuando tienes varias abiertas). **+ Nueva cuenta** agrega una tarjeta (hasta 10); **✕** en una tarjeta detenida la quita.
+Cada **fila** es una de tus cuentas. Haz clic en el nombre para cambiarlo (el nombre también aparece en el título
+de la ventana del juego, lo que ayuda cuando tienes varias abiertas). **+ Nueva cuenta** agrega una fila (hasta 10);
+**✕** en una cuenta detenida la quita.
 
-Botones de cada tarjeta:
+Para cambiar el **orden de las cuentas**, arrastra la cuenta por el asa de puntos al inicio de su fila (o, con el
+nombre seleccionado, **Alt+↑** / **Alt+↓**). La cuenta se lleva su login guardado, la posición guardada de la ventana
+y el juego abierto.
+
+Botones de cada fila:
 
 | Botón | Qué hace |
 |---|---|
-| **▶ Abrir** | Abre un cliente del juego para esta tarjeta. |
-| 👁 (ojo) | Trae esa ventana del juego al frente. |
+| **▶ Abrir** | Abre un cliente del juego para esta cuenta. |
+| **Traer** | Trae esa ventana del juego al frente. |
 | 🔑 (llave) | Escribe ahora el login y la contraseña guardados (en la pantalla de login). |
-| ⚙ (engranaje) | Configuración de la cuenta: login, contraseña y opciones de login automático. |
 | **_** | Minimiza esa ventana del juego. |
 | ⏻ (apagar) | Cierra ese cliente (pregunta antes). |
+| 👤 (cuenta) | Configurar la cuenta: login, contraseña y opciones del login automático. |
 
-La línea debajo del nombre muestra el estado, por ejemplo `HP 100% MP 85% · Aden · en línea 1h12m`:
+La línea bajo el nombre muestra el estado, por ejemplo `en el juego · Aden · online 1h12m`, y al lado las barras de HP y MP:
 
-- **en el juego / región / en línea** — se lee del archivo de log del propio juego. Funciona con los dos primeros clientes que abras
-  (el juego solo escribe log de esos dos).
-- **HP / MP** — se lee de las barras de la ventana del juego. Solo mientras la ventana **no está minimizada** (puede estar
-  detrás de otras ventanas o en otro monitor).
+- **en el juego / región / online** — leído del archivo de log del propio juego. Funciona para los dos primeros
+  clientes abiertos (el juego solo escribe log de esos dos).
+- **HP / MP** — leído de las barras de la ventana del juego. Solo con la ventana **no minimizada** (puede estar detrás
+  de otras ventanas o en otro monitor).
 - **⚠ DESCONECTADO** (rojo) — el cliente perdió la conexión con el servidor.
 
 ### Monitores
@@ -105,13 +112,14 @@ La línea debajo del nombre muestra el estado, por ejemplo `HP 100% MP 85% · Ad
 El **mapa de monitores** muestra tus monitores como están ubicados (★ = monitor principal), con las cuentas que hay en cada uno.
 
 - **Haz clic en un monitor** para organizar todas las ventanas del juego en él, una al lado de la otra.
-- **Arrastra una cuenta** (su tarjeta, o su nombre en el mapa) **hacia un monitor** para mover esa ventana allí.
+- **Arrastra una cuenta** (su fila, o su nombre en el mapa) **hacia un monitor** para mover esa ventana allí.
 - **Organizar:** botones listos para cada forma de repartir los clientes abiertos entre los monitores (uno por monitor,
   dos lado a lado en un monitor, dos en uno y uno en el otro...). Cada botón dibuja tus monitores con las ventanas; pasa
   el cursor por encima para ver qué cuenta va a qué monitor. La lista cambia sola cuando abres o cierras un cliente, y la
   disposición actual queda resaltada. Aparece con 2 monitores o más.
 - Los botones de la derecha: repartir las ventanas en **todos** los monitores, **guardar** la disposición actual,
   **restaurar** la disposición guardada.
+- **Suelta un cliente sobre otro** en el mapa (arrastrándolo por su nombre) y las dos ventanas cambian de lugar.
 
 El servidor permite hasta **4 clientes por PC (HWID)**; el panel te avisa antes de abrir más.
 
@@ -119,14 +127,14 @@ El servidor permite hasta **4 clientes por PC (HWID)**; el panel te avisa antes 
 
 El panel puede escribir tu login cuando se abre un cliente, e incluso llevarte dentro del juego.
 
-1. En la tarjeta de la cuenta, haz clic en ⚙ (engranaje).
+1. En la fila de la cuenta, haz clic en 👤 (cuenta).
 2. Escribe el **Login** y la **Contraseña** (exactamente como los usas en el juego — L2Axis crea una cuenta nueva si el
    login no existe, así que revisa bien cómo lo escribes).
 3. Marca **Iniciar sesión automáticamente al abrir desde el panel**.
 4. Opcional: marca **Después de iniciar sesión, entrar al juego con el último personaje usado**.
 5. Haz clic en **Guardar**.
 
-Desde ahora, **▶ Abrir** en esa tarjeta:
+Desde ahora, **▶ Abrir** en esa cuenta:
 
 1. espera hasta que aparece el botón **Log In** y escribe el login y la contraseña;
 2. espera la lista de servidores y confirma el servidor;
@@ -159,9 +167,9 @@ necesitan la ventana del juego **sin minimizar**. Puedes desactivar las alertas 
 
 ## 8. Eventos
 
-![Pestaña Eventos](img/events.png)
+![Página Eventos](img/events.png)
 
-La pestaña **Eventos** lista los eventos del servidor, el más próximo primero:
+La página **Eventos** lista los eventos del servidor, el más próximo primero:
 
 - la hora del próximo, **ya en tu zona horaria** (el servidor usa GMT+3; el panel la convierte);
 - **haz clic en un evento** para ver cómo participar y las recompensas;
@@ -175,9 +183,9 @@ actualiza los eventos solo — inscripciones abiertas, empezó, terminó, cancel
 Los eventos que dependen del reinicio del servidor (Lucky Pig, los Spirits) muestran *esperando un anuncio* hasta que el
 panel los ve anunciados una vez; después calcula los siguientes.
 
-## 9. Las otras pestañas
+## 9. Las otras páginas
 
-| Pestaña | Uso |
+| Página | Uso |
 |---|---|
 | ![Red](img/network.png) | **Red:** ping y pérdida de paquetes hacia el servidor, un gráfico de 2 minutos y el interruptor de Cloudflare WARP. Si tu ping salta o pierdes paquetes, prueba activar WARP (o desactivarlo). |
 | ![Bosses](img/bosses.png) | **Bosses:** cuentas regresivas de respawn. En el juego, abre **Alt+B → Bosses** para actualizarlas. ★ marca favoritos (suena un pitido cuando reaparecen). La primera vez, pulsa **Instalar** ahí (con el juego cerrado): cambia 58 bytes del `interface.u` para que el juego guarde cada página de Alt+B donde el panel la lee. **Quitar** en Opciones → Enlaces deja el original. **🗺 Mapa:** mira más abajo. |
@@ -190,7 +198,7 @@ panel los ve anunciados una vez; después calcula los siguientes.
 
 ![Mapa de bosses](img/bosses_map.png)
 
-En la pestaña **Bosses**, haz clic en **🗺 Mapa**, en el botón 🗺 de la barra de título, o en **🗺 En el mapa** en los
+En la página **Bosses**, haz clic en **🗺 Mapa**, en el botón 🗺 de la barra de título, o en **🗺 En el mapa** en los
 detalles de un boss. El mapa se abre en un **panel lateral pegado al panel** (la ventana crece hacia el lado; « lo cierra),
 con una lista rápida de bosses a la izquierda (con su propia búsqueda) y el mapa a la derecha:
 
@@ -209,38 +217,42 @@ con una lista rápida de bosses a la izquierda (con su propia búsqueda) y el ma
 La primera vez, el panel arma el mapa con los archivos de tu juego (unos 30 segundos). Las distancias son en línea
 recta: el camino real puede ser un poco más largo.
 
-### Spoil
+### Drops
 
-![Pestaña Spoil](img/spoil.png)
+![Página Drops](img/drops.png)
 
-La pestaña **Spoil** es para spoilers (Bounty Hunters / Fortune Seekers):
+La página **Drops** responde "¿dónde consigo esto?" y "¿qué da este mob?", con drop y spoil juntos:
 
-- **Por ítem:** escribe el ítem que quieres (ej. *Asofe*, *Mithril Ore*, una receta). Haz clic en él para ver cada
-  monstruo que lo da, con nivel, zona, probabilidad, cantidad y el **promedio por spoil** (el mejor primero).
-- **Por monstruo / zona:** escribe un monstruo o una zona (ej. *Hardin*) para ver qué da cada monstruo de allí.
-- **Categorías:** Materiales, Intermedios (materiales que también se craftean), Partes de equipo, Recetas, Enchant,
-  Equipo, Tintes y Otros, cada una con su cantidad; recetas, partes y equipo también por **grado** (D … S84). Sin
-  búsqueda, la lista se agrupa por categoría: haz clic en un grupo para abrirlo.
-- **Nivel del monstruo** min / max deja solo los monstruos que puedes farmear; **ordena** por Mejor promedio, Nombre o Nivel del monstruo.
-- Por monstruo, cada fila muestra los iconos de sus mejores spoils.
-- **🗺** abre el mapa lateral con los puntos de aparición (◆ verde) de cada monstruo que da ese ítem, y el camino más
-  rápido hasta el que elijas. Haz clic en otro punto o en otro monstruo de la izquierda para cambiar.
+- **Por ítem:** escribe el ítem que quieres (p. ej. *Steel*, *Asofe*, una receta). Haz clic en él para ver **todos** los
+  mobs que lo dan, con nivel, zona, si es drop o spoil, probabilidad, cantidad y la **media por mob** (los mejores
+  primero). Las listas largas muestran los 40 primeros y un botón **Mostrar todos**.
+- **Por mob / zona:** escribe un mob o una zona (p. ej. *Hardin*) para ver todo lo que da cada mob de allí.
+- **Drop + spoil / Drop / Spoil:** elige qué entra en la lista.
+- **Categorías:** materiales, intermedios (materiales que también se craftean), piezas de equipo, recetas, enchant,
+  equipo, tintes y otros, cada una con su cuenta; recetas, piezas y equipo también por **grado** (D … S84). Sin
+  búsqueda, la lista viene agrupada por categoría: haz clic en un grupo para abrirlo.
+- **Nivel del mob mín / máx** deja solo los mobs que puedes farmear; **ordena** por mejor media, nombre o nivel.
+- Por mob, cada fila muestra los iconos de sus mejores ítems.
+- **🗺** abre el mapa lateral con los puntos de aparición (◆ verde) de todos los mobs que dan ese ítem, y el camino más
+  rápido hasta el elegido. Haz clic en otro punto o en otro mob a la izquierda para cambiar.
+- Un mob **sin zona** (en gris, al final de la lista) es de instancia, misión o evento: el panel no tiene adónde apuntar.
 
-Las probabilidades vienen de los datos oficiales de High Five y se corrigen con lo que miras en el propio servidor:
+Las probabilidades son las oficiales de High Five, corregidas con lo que miras en el propio servidor:
 
-- En el juego, **Alt+B > Database** muestra las listas reales de L2Axis (busca por ítem o por monstruo). Con el panel
-  abierto, **cada página que abres ahí queda guardada** en el panel, sin ningún clic extra. El panel nunca abre una
+- En el juego, **Alt+B > Database** muestra las listas reales de L2Axis (búsqueda por ítem o por mob). Con el panel
+  abierto, **cada página que abras allí queda guardada** en el panel, sin ningún clic más. El panel nunca abre una
   página ni busca por su cuenta: los datos crecen con lo que consultas mientras juegas.
-- En la pestaña Spoil, lo que vino del servidor tiene un **✓** y reemplaza la probabilidad de High Five para ese
-  monstruo. Los monstruos que solo existen en L2Axis aparecen como *Solo L2Axis* (sin 🗺: el panel no sabe dónde aparecen).
-- Las listas de la Database tienen varias páginas. Mientras falten algunas, el ítem dice *Parte de la lista del servidor*;
-  cuando ya se vieron todas las páginas (o las filas coinciden con los totales de la búsqueda del ítem), la lista del servidor reemplaza la de High Five.
-- Por monstruo, la ficha de la Database también dice si el monstruo es **agresivo**, su HP y sus defensas.
-- Abajo, la pestaña muestra cuántos ítems se revisaron y los **Cambios detectados** por el panel (una probabilidad que
-  cambió, un monstruo que entró a una lista o salió de ella).
-- **Craft > Fuentes** muestra las listas de drop y spoil del servidor antes que los datos de High Five.
+- Lo que vino del servidor tiene un **✓** y reemplaza la probabilidad de High Five para ese mob. *Solo L2Axis* aparece
+  únicamente en mobs que High Five no tiene (sin 🗺, porque el panel no sabe dónde aparecen).
+- Las listas del Database tienen varias páginas. Mientras falte alguna, el ítem avisa *parte de la lista del servidor*;
+  cuando todas se hayan visto (o coincidan con el total de la búsqueda por ítem), la lista del servidor reemplaza la
+  de High Five.
+- Por mob, la ficha del Database también dice si el mob es **agresivo**, su HP y sus defensas.
+- Abajo, la página muestra cuántos ítems se han revisado y los **cambios** que vio el panel (una probabilidad que
+  cambió, un mob que entró o salió de una lista).
+- **Craft > Fuentes** muestra el drop y el spoil del servidor antes de los datos de High Five.
 
-En L2Axis, drop, spoil y adena son x8.
+En L2Axis drop, spoil y adena son x8.
 
 ## 10. Actualizar a una versión nueva
 
@@ -277,7 +289,7 @@ Deja un personaje en el juego con su ventana sin minimizar. El panel solo sabe l
 Ese es el límite del servidor. Un 5.º cliente suele ser rechazado en el login.
 
 **Quiero cambiar mi contraseña guardada.**
-⚙ en la tarjeta → escribe la contraseña nueva → Guardar. Para quitarla: ⚙ → **Borrar**.
+👤 en la fila de la cuenta → escribe la contraseña nueva → Guardar. Para quitarla: 👤 → **Borrar**.
 
 **¿Dónde están mis datos?**
 En `data.json`, en la carpeta del panel. No compartas ese archivo: tiene tus logins (las contraseñas van cifradas).

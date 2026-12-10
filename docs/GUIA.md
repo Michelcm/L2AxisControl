@@ -1,6 +1,6 @@
 # L2Axis Control — guia passo a passo
 
-Este guia é para quem **não é programador**. Vai do download até o uso de cada aba.
+Este guia é para quem **não é programador**. Vai do download até o uso de cada página.
 English version: [GUIDE.md](GUIDE.md) · Versión en español: [GUIA-ES.md](GUIA-ES.md).
 
 **Conteúdo**
@@ -13,7 +13,7 @@ English version: [GUIDE.md](GUIDE.md) · Versión en español: [GUIA-ES.md](GUIA
 6. [Login automático](#6-login-automático)
 7. [Avisos](#7-avisos)
 8. [Eventos](#8-eventos)
-9. [As outras abas](#9-as-outras-abas)
+9. [As outras páginas](#9-as-outras-páginas)
 10. [Atualizar para uma versão nova](#10-atualizar-para-uma-versão-nova)
 11. [Problemas e respostas](#11-problemas-e-respostas)
 12. [Desinstalar](#12-desinstalar)
@@ -74,27 +74,32 @@ Básico da janela:
 - **Tamanho:** arraste a borda direita, a de baixo ou o canto inferior direito.
 - **▲ (compacto):** mostra só ping, perda e clientes. Clique de novo para expandir.
 - **_ e ✕:** minimizar e fechar.
-- **Idioma:** aba Opções → Painel → PT-BR / EN / DE / ES.
+- **Menu lateral:** as páginas ficam na coluna da esquerda (Clientes, Rede, Bosses, Craft, Drops, Votos, Eventos,
+  Timers, Opções). Numa janela baixa ficam só os ícones; o nome aparece ao passar o mouse.
+- **Idioma:** Opções → Painel → PT-BR / EN / DE / ES.
 
 ## 5. Clientes: suas janelas do jogo
 
-![Aba Clientes](img/clients.png)
+![Página Clientes](img/clients.png)
 
-Cada **cartão** é uma conta sua. Clique no nome para renomear (o nome aparece também no título da janela do jogo, o
-que ajuda quando há várias abertas). **+ Nova conta** adiciona um cartão (até 10); o **✕** num cartão parado remove.
+Cada **linha** é uma conta sua. Clique no nome para renomear (o nome aparece também no título da janela do jogo, o
+que ajuda quando há várias abertas). **+ Nova conta** adiciona uma linha (até 10); o **✕** numa conta parada remove.
 
-Botões de cada cartão:
+Para mudar a **ordem das contas**, arraste a conta pela alça de pontinhos no começo da linha (ou, com o nome
+selecionado, **Alt+↑** / **Alt+↓**). A conta leva junto o login salvo, a posição salva da janela e o jogo aberto.
+
+Botões de cada linha:
 
 | Botão | O que faz |
 |---|---|
-| **▶ Abrir** | Abre um client do jogo para este cartão. |
-| 👁 (olho) | Traz aquela janela do jogo para a frente. |
+| **▶ Abrir** | Abre um client do jogo para esta conta. |
+| **Trazer** | Traz aquela janela do jogo para a frente. |
 | 🔑 (chave) | Digita agora o login e a senha salvos (na tela de login). |
-| ⚙ (engrenagem) | Configurar a conta: login, senha e opções do login automático. |
 | **_** | Minimiza aquela janela do jogo. |
 | ⏻ (desligar) | Fecha aquele client (pergunta antes). |
+| 👤 (conta) | Configurar a conta: login, senha e opções do login automático. |
 
-A linha embaixo do nome mostra o estado, por exemplo `HP 100% MP 85% · Aden · online 1h12m`:
+A linha embaixo do nome mostra o estado, por exemplo `no jogo · Aden · online 1h12m`, e ao lado as barras de HP e MP:
 
 - **no jogo / região / online** — lido do arquivo de log do próprio jogo. Funciona para os dois primeiros clients
   abertos (o jogo só grava log desses dois).
@@ -107,13 +112,14 @@ A linha embaixo do nome mostra o estado, por exemplo `HP 100% MP 85% · Aden · 
 O **mapa de monitores** mostra seus monitores na posição real (★ = monitor principal), com as contas que estão em cada um.
 
 - **Clique num monitor** para organizar lado a lado todas as janelas do jogo nele.
-- **Arraste uma conta** (o cartão, ou o nome dela no mapa) **até um monitor** para levar aquela janela para lá.
+- **Arraste uma conta** (a linha dela, ou o nome dela no mapa) **até um monitor** para levar aquela janela para lá.
 - **Organizar:** botões prontos com cada jeito de dividir os clients abertos entre os monitores (uma por monitor,
   duas lado a lado num monitor, duas num e uma no outro...). Cada botão é um desenho dos seus monitores com as
   janelas; passe o mouse para ver qual conta vai para qual monitor. A lista muda sozinha quando você abre ou fecha um
   client, e o arranjo atual fica aceso. Aparece com 2 monitores ou mais.
 - Os botões à direita: espalhar as janelas por **todos** os monitores, **salvar** a posição atual, **restaurar** a
   posição salva.
+- **Solte um client sobre outro** no mapa (arrastando pelo nome) para as duas janelas trocarem de lugar.
 
 O servidor aceita até **4 clients por PC (HWID)**; o painel avisa antes de abrir mais.
 
@@ -121,14 +127,14 @@ O servidor aceita até **4 clients por PC (HWID)**; o painel avisa antes de abri
 
 O painel pode digitar o seu login quando um client abre, e até te levar para dentro do jogo.
 
-1. No cartão da conta, clique em ⚙ (engrenagem).
+1. Na linha da conta, clique em 👤 (conta).
 2. Digite o **login** e a **senha** (exatamente como você usa no jogo — o L2Axis cria uma conta nova se o login não
    existir, então confira a digitação).
 3. Marque **Logar automaticamente ao abrir pelo painel**.
 4. Opcional: marque **Depois do login, entrar no jogo com o último personagem usado**.
 5. Clique em **Salvar**.
 
-A partir daí, o **▶ Abrir** daquele cartão:
+A partir daí, o **▶ Abrir** daquela conta:
 
 1. espera o botão **Log In** aparecer e digita login e senha;
 2. espera a lista de servidores e confirma o servidor;
@@ -161,9 +167,9 @@ Cada aviso aparece uma vez e só volta depois que tudo normalizar. Os avisos de 
 
 ## 8. Eventos
 
-![Aba Eventos](img/events.png)
+![Página Eventos](img/events.png)
 
-A aba **Eventos** lista os eventos do servidor, o mais próximo primeiro:
+A página **Eventos** lista os eventos do servidor, o mais próximo primeiro:
 
 - o horário do próximo, **já no seu fuso** (o servidor usa GMT+3; o painel converte);
 - **clique num evento** para ver como participar e as recompensas;
@@ -177,9 +183,9 @@ atualiza os eventos sozinho — inscrições abertas, começou, terminou, cancel
 Os eventos que dependem do restart do servidor (Lucky Pig, Spirits) mostram *aguardando anúncio* até o painel ver o
 anúncio deles uma vez; depois disso ele calcula os próximos.
 
-## 9. As outras abas
+## 9. As outras páginas
 
-| Aba | Para que serve |
+| Página | Para que serve |
 |---|---|
 | ![Rede](img/network.png) | **Rede:** ping e perda de pacotes até o servidor, um gráfico de 2 minutos e o botão do Cloudflare WARP. Se o ping pular ou houver perda, teste o WARP ligado (ou desligado). |
 | ![Bosses](img/bosses.png) | **Bosses:** contagem até o respawn. No jogo, abra **Alt+B → Bosses** para atualizar. A ★ marca favoritos (apita quando nascem). Na primeira vez, clique em **Instalar** ali (com o jogo fechado): troca 58 bytes do `interface.u` para o jogo gravar cada página do Alt+B onde o painel lê. **Remover** em Opções → Links volta o original. **🗺 Mapa:** veja abaixo. |
@@ -192,7 +198,7 @@ anúncio deles uma vez; depois disso ele calcula os próximos.
 
 ![Mapa dos bosses](img/bosses_map.png)
 
-Na aba **Bosses**, clique em **🗺 Mapa**, no botão 🗺 da barra de título, ou em **🗺 Ver no mapa** nos detalhes de um
+Na página **Bosses**, clique em **🗺 Mapa**, no botão 🗺 da barra de título, ou em **🗺 Ver no mapa** nos detalhes de um
 boss. O mapa abre numa **janela lateral acoplada ao painel** (a janela cresce para o lado; o « fecha), com uma lista
 rápida de bosses à esquerda (com busca própria) e o mapa à direita:
 
@@ -211,36 +217,39 @@ rápida de bosses à esquerda (com busca própria) e o mapa à direita:
 Na primeira vez o painel monta o mapa a partir dos arquivos do seu jogo (uns 30 segundos). As distâncias são em linha
 reta: o caminho real pode ser um pouco maior.
 
-### Spoil
+### Drops
 
-![Aba Spoil](img/spoil.png)
+![Página Drops](img/drops.png)
 
-A aba **Spoil** é para quem faz spoil (Bounty Hunter / Fortune Seeker):
+A página **Drops** responde "onde consigo isto?" e "o que este mob dá?", com drop e spoil juntos:
 
-- **Por item:** digite o item que você quer (ex.: *Asofe*, *Mithril Ore*, uma receita). Clique nele para ver todos os mobs
-  que dão esse item, com nível, área, chance, quantidade e a **média por spoil** (os melhores primeiro).
-- **Por mob / área:** digite um mob ou uma área (ex.: *Hardin*) para ver o que cada mob dali dá.
+- **Por item:** digite o item que você quer (ex.: *Steel*, *Asofe*, uma receita). Clique nele para ver **todos** os
+  mobs que dão esse item, com nível, área, se é drop ou spoil, chance, quantidade e a **média por mob** (os melhores
+  primeiro). Listas longas mostram os 40 primeiros e um botão **Mostrar todos**.
+- **Por mob / área:** digite um mob ou uma área (ex.: *Hardin*) para ver tudo o que cada mob dali dá.
+- **Drop + spoil / Drop / Spoil:** escolha o que entra na lista.
 - **Categorias:** materiais, intermediários (materiais que também são craftados), peças de equipamento, receitas,
   enchant, equipamento, tinturas e outros, cada uma com a contagem; receitas, peças e equipamento também por **grau**
   (D … S84). Sem busca, a lista vem agrupada por categoria: clique num grupo para abrir.
 - **Nível do mob min / max** deixa só os mobs que você consegue farmar; **ordene** por melhor média, nome ou nível.
-- Por mob, cada linha mostra os ícones dos melhores spoils dele.
+- Por mob, cada linha mostra os ícones dos melhores itens dele.
 - **🗺** abre o mapa lateral com os pontos de spawn (◆ verde) de todos os mobs que dão aquele item, e o caminho mais
   rápido até o escolhido. Clique em outro ponto ou em outro mob à esquerda para trocar.
+- Mob **sem área** (em cinza, no fim da lista) é de instância, quest ou evento: o painel não tem para onde apontar.
 
 As chances vêm do High Five oficial e são corrigidas pelo que você olha no próprio servidor:
 
 - No jogo, **Alt+B > Database** mostra as listas reais do L2Axis (busca por item ou por mob). Com o painel aberto,
   **cada página que você abrir ali fica guardada** no painel, sem nenhum clique a mais. O painel nunca abre página
   nem faz busca sozinho: os dados crescem com o que você consulta enquanto joga.
-- Na aba Spoil, o que veio do servidor tem **✓** e substitui a chance do High Five daquele mob. Mobs que só existem
-  no L2Axis aparecem como *só no L2Axis* (sem 🗺, porque o painel não sabe onde nascem).
+- O que veio do servidor tem **✓** e substitui a chance do High Five daquele mob. *Só no L2Axis* aparece apenas em
+  mobs que o High Five não tem (sem 🗺, porque o painel não sabe onde nascem).
 - As listas do Database têm várias páginas. Enquanto faltar alguma, o item avisa *parte da lista do servidor*; quando
   todas forem vistas (ou baterem com o total da busca por item), a lista do servidor substitui a do High Five.
 - Por mob, o card do Database também mostra se o mob é **agressivo**, HP e defesas.
-- No rodapé da aba ficam quantos itens já foram conferidos e as **mudanças** que o painel viu (chance que mudou, mob
-  que entrou ou saiu de uma lista).
-- A aba **Craft > Fontes** mostra o drop e o spoil do servidor antes dos dados do High Five.
+- No rodapé da página ficam quantos itens já foram conferidos e as **mudanças** que o painel viu (chance que mudou,
+  mob que entrou ou saiu de uma lista).
+- **Craft > Fontes** mostra o drop e o spoil do servidor antes dos dados do High Five.
 
 No L2Axis drop, spoil e adena são x8.
 
@@ -280,7 +289,7 @@ Deixe um personagem no jogo com a janela não minimizada. O painel só sabe o qu
 É o limite do servidor. Um 5º client normalmente é recusado no login.
 
 **Quero trocar a senha salva.**
-⚙ no cartão → digite a senha nova → Salvar. Para apagar: ⚙ → **Apagar**.
+👤 na linha da conta → digite a senha nova → Salvar. Para apagar: 👤 → **Apagar**.
 
 **Onde ficam os meus dados?**
 No `data.json`, na pasta do painel. Não compartilhe esse arquivo: ele tem os seus logins (senhas criptografadas).

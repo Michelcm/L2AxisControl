@@ -1,6 +1,6 @@
 # L2Axis Control — step-by-step guide
 
-This guide is for players who are **not programmers**. It goes from downloading the panel to using every tab.
+This guide is for players who are **not programmers**. It goes from downloading the panel to using every page.
 Versão em português: [GUIA.md](GUIA.md) · Versión en español: [GUIA-ES.md](GUIA-ES.md).
 
 **Contents**
@@ -13,7 +13,7 @@ Versão em português: [GUIA.md](GUIA.md) · Versión en español: [GUIA-ES.md](
 6. [Auto-login](#6-auto-login)
 7. [Alerts](#7-alerts)
 8. [Events](#8-events)
-9. [The other tabs](#9-the-other-tabs)
+9. [The other pages](#9-the-other-pages)
 10. [Updating to a new version](#10-updating-to-a-new-version)
 11. [Problems and answers](#11-problems-and-answers)
 12. [Uninstall](#12-uninstall)
@@ -72,46 +72,52 @@ Basics of the window:
 - **Resize:** drag the right edge, the bottom edge or the bottom-right corner.
 - **▲ (compact):** shows only ping, loss and clients. Click again to expand.
 - **_ and ✕:** minimize and close.
-- **Language:** Options tab → Panel → PT-BR / EN / DE / ES.
+- **Side menu:** the pages are in the column on the left (Clients, Network, Bosses, Craft, Drops, Votes, Events,
+  Timers, Options). In a short window only the icons show; hover one for its name.
+- **Language:** Options → Panel → PT-BR / EN / DE / ES.
 
 ## 5. Clients: your game windows
 
-![Clients tab](img/clients.png)
+![Clients page](img/clients.png)
 
-Each **card** is one of your accounts. Click the name to rename it (the name also shows in the game window title,
-which helps when you have several open). **+ New account** adds a card (up to 10); **✕** on a stopped card removes it.
+Each **row** is one of your accounts. Click the name to rename it (the name also shows in the game window title,
+which helps when you have several open). **+ New account** adds a row (up to 10); **✕** on a stopped account removes it.
 
-Buttons on each card:
+To change the **order of the accounts**, drag an account by the dotted grip at the start of its row (or, with the
+name selected, **Alt+↑** / **Alt+↓**). The account takes its saved login, saved window position and open game along.
+
+Buttons on each row:
 
 | Button | What it does |
 |---|---|
-| **▶ Open** | Opens a game client for this card. |
-| 👁 (eye) | Brings that game window to the front. |
+| **▶ Open** | Opens a game client for this account. |
+| **Focus** | Brings that game window to the front. |
 | 🔑 (key) | Types the saved login and password now (on the login screen). |
-| ⚙ (gear) | Account settings: login, password and auto-login options. |
 | **_** | Minimizes that game window. |
 | ⏻ (power) | Closes that client (asks first). |
+| 👤 (account) | Set up the account: login, password and the auto-login options. |
 
-The line under the name shows the state, for example `HP 100% MP 85% · Aden · online 1h12m`:
+The line under the name shows the state, for example `in game · Aden · online 1h12m`, with the HP and MP bars beside it:
 
-- **in game / region / online** — read from the game's own log file. Works for the first two clients you open
+- **in game / region / online** — read from the game's own log file. It works for the first two clients opened
   (the game only writes a log for those two).
-- **HP / MP** — read from the bars of the game window. Only while the window is **not minimized** (it can be behind
+- **HP / MP** — read from the bars of the game window. Only while the window is **not minimized** (it may be behind
   other windows or on another monitor).
-- **⚠ DISCONNECTED** (red) — the client lost the connection to the server.
+- **⚠ DISCONNECTED** (red) — the client lost its connection to the server.
 
 ### Monitors
 
 The **monitor map** shows your monitors as they are placed (★ = main monitor), with the accounts that are on each one.
 
 - **Click a monitor** to arrange all the game windows on it side by side.
-- **Drag an account** (its card, or its name on the map) **onto a monitor** to move that window there.
+- **Drag an account** (its row, or its name on the map) **onto a monitor** to move that window there.
 - **Arrange:** ready-made buttons for each way to split the open clients over the monitors (one per monitor, two side
   by side on one monitor, two on one and one on the other...). Each button draws your monitors with the windows; hover
   it to see which account goes to which monitor. The list changes by itself when you open or close a client, and the
   current layout is lit. Shown with 2 monitors or more.
 - The buttons on the right: spread the windows over **all** monitors, **save** the current layout, **restore** the saved
   layout.
+- **Drop one client on another** on the map (drag it by its name) and the two windows trade places.
 
 The server allows up to **4 clients per PC (HWID)**; the panel warns you before opening more.
 
@@ -119,14 +125,14 @@ The server allows up to **4 clients per PC (HWID)**; the panel warns you before 
 
 The panel can type your login when a client opens, and even take you into the game.
 
-1. On the account card, click ⚙ (gear).
+1. On the account's row, click 👤 (account).
 2. Type the **login** and **password** (exactly as you use in the game — L2Axis creates a new account if the login does
    not exist, so double-check the spelling).
 3. Tick **Log in automatically when opened from the panel**.
 4. Optional: tick **After logging in, enter the game with the last character played**.
 5. Click **Save**.
 
-From now on, **▶ Open** on that card:
+From now on, **▶ Open** on that account:
 
 1. waits until the **Log In** button shows up and types login and password;
 2. waits for the server list and confirms the server;
@@ -159,9 +165,9 @@ Each alert fires once and re-arms when things are back to normal. HP/MP/death al
 
 ## 8. Events
 
-![Events tab](img/events.png)
+![Events page](img/events.png)
 
-The **Events** tab lists the server events, the soonest first:
+The **Events** page lists the server events, the soonest first:
 
 - the time of the next one, **already in your time zone** (the server uses GMT+3; the panel converts it);
 - **click an event** to see how to take part and the rewards;
@@ -175,9 +181,9 @@ announcements at the bottom.
 Events that depend on the server restart (Lucky Pig, the Spirits) show *waiting for an announcement* until the panel
 sees them announced once; after that it calculates the next ones.
 
-## 9. The other tabs
+## 9. The other pages
 
-| Tab | Use |
+| Page | Use |
 |---|---|
 | ![Network](img/network.png) | **Network:** ping and packet loss to the server, a 2-minute graph and the Cloudflare WARP switch. If your ping jumps or you lose packets, try WARP on (or off). |
 | ![Bosses](img/bosses.png) | **Bosses:** respawn countdowns. In game, open **Alt+B → Bosses** to refresh them. ★ marks favorites (beep when they respawn). The first time, press **Install** there (with the game closed): it changes 58 bytes of `interface.u` so the game saves each Alt+B page where the panel reads it. **Remove** in Options → Links puts the original back. **🗺 Map:** see below. |
@@ -190,7 +196,7 @@ sees them announced once; after that it calculates the next ones.
 
 ![Bosses map](img/bosses_map.png)
 
-In the **Bosses** tab, click **🗺 Map**, the 🗺 button on the title bar, or **🗺 On the map** in a boss's details. The map
+In the **Bosses** page, click **🗺 Map**, the 🗺 button on the title bar, or **🗺 On the map** in a boss's details. The map
 opens in a **side pane attached to the panel** (the window grows to the side; « closes it), with a quick boss list on
 the left (with its own search) and the map on the right:
 
@@ -209,36 +215,40 @@ the left (with its own search) and the map on the right:
 The first time, the panel builds the map from your game files (about 30 seconds). Distances are in a straight line:
 the real path can be a bit longer.
 
-### Spoil
+### Drops
 
-![Spoil tab](img/spoil.png)
+![Drops page](img/drops.png)
 
-The **Spoil** tab is for spoilers (Bounty Hunters / Fortune Seekers):
+The **Drops** page answers "where do I get this?" and "what does this monster give?", with drop and spoil together:
 
-- **By item:** type the item you want (e.g. *Asofe*, *Mithril Ore*, a recipe). Click it to see every monster that gives
-  it, with level, area, chance, amount and the **average per spoil** (best first).
-- **By monster / area:** type a monster or an area (e.g. *Hardin*) to see what each monster there gives.
+- **By item:** type the item you want (e.g. *Steel*, *Asofe*, a recipe). Click it to see **every** monster that gives
+  it, with level, area, drop or spoil, chance, amount and the **average per monster** (best first). Long lists show
+  the first 40 and a **Show all** button.
+- **By monster / area:** type a monster or an area (e.g. *Hardin*) to see everything each monster there gives.
+- **Drop + spoil / Drop / Spoil:** choose what goes into the list.
 - **Categories:** materials, intermediates (materials that are also crafted), gear parts, recipes, enchant, gear, dyes
-  and other, each with its count; recipes, parts and gear also by **grade** (D … S84). With no search, the list is
+  and other, each with its count; recipes, parts and gear also by **grade** (D … S84). With no search, the list comes
   grouped by category: click a group to open it.
-- **Monster level min / max** keeps only the monsters you can farm; **sort** by best average, name or monster level.
-- By monster, each row shows the icons of its best spoils.
+- **Monster level min / max** keeps only the monsters you can farm; **sort** by best average, name or level.
+- By monster, each row shows the icons of its best items.
 - **🗺** opens the side map with the spawn spots (green ◆) of every monster that gives that item, and the fastest way
-  to the chosen one. Click another spot or another monster on the left to change.
+  to the chosen one. Click another spot, or another monster on the left, to switch.
+- A monster with **no area** (in grey, at the end of the list) belongs to an instance, a quest or an event: the panel
+  has nowhere to point to.
 
-The chances come from the official High Five data and are corrected by what you look at on the server itself:
+The chances are the official High Five ones, corrected by what you look at on the server itself:
 
 - In game, **Alt+B > Database** shows the real L2Axis lists (search by item or by monster). With the panel open,
-  **every page you open there is kept** by the panel, with no extra click. The panel never opens a page or searches by
-  itself: the data grows with what you look up while playing.
-- In the Spoil tab, what came from the server has a **✓** and replaces the High Five chance for that monster. Monsters
-  that exist only on L2Axis show as *L2Axis only* (no 🗺: the panel does not know where they spawn).
-- Database lists have several pages. While some are missing, the item says *part of the server list*; once every
-  page has been seen (or the rows match the item search totals), the server list replaces the High Five one.
+  **every page you open there is kept** by the panel, with no extra click. The panel never opens a page or runs a
+  search by itself: the data grows with what you look up while playing.
+- What came from the server has a **✓** and replaces the High Five chance for that monster. *L2Axis only* is shown
+  only for monsters High Five does not have (no 🗺, because the panel does not know where they spawn).
+- The Database lists have several pages. While one is missing, the item says *part of the server's list*; once all
+  were seen (or match the total of the item search), the server's list replaces the High Five one.
 - By monster, the Database card also tells whether the monster is **aggressive**, its HP and defences.
-- The bottom of the tab shows how many items were checked and the **changes** the panel saw (a chance that changed,
-  a monster that joined or left a list).
-- **Craft > Sources** shows the server's drop and spoil lists before the High Five data.
+- The bottom of the page shows how many items were checked and the **changes** the panel saw (a chance that changed,
+  a monster that entered or left a list).
+- **Craft > Sources** shows the server's drop and spoil before the High Five data.
 
 On L2Axis drop, spoil and adena are x8.
 
@@ -277,7 +287,7 @@ Keep one character in game with its window not minimized. The panel only learns 
 That is the server's limit. A 5th client is usually refused at login.
 
 **I want to change my saved password.**
-⚙ on the card → type the new password → Save. To remove it: ⚙ → **Delete**.
+👤 on the account's row → type the new password → Save. To remove it: 👤 → **Delete**.
 
 **Where are my data?**
 In `data.json`, in the panel folder. Do not share that file: it has your logins (passwords encrypted).
