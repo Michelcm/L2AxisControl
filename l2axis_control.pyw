@@ -4371,8 +4371,15 @@ class Api:
             threading.Thread(target=self._worldmap.build, daemon=True).start()
         if self._zones is None:
             self._zones = load_hunting_zones()
+        points = []
+        for p in self._board_points:  # a teleport that lands inside such a place is drawn at its entrance too
+            place = inside_at(p["x"], p["y"], p.get("z"))
+            if place:
+                ex, ey, ez = INSIDES[place]
+                p = {**p, "x": ex, "y": ey, "z": ez}
+            points.append(p)
         return {"ready": self._worldmap.ready, "x0": MAP_X0, "y0": MAP_Y0, "sx": MAP_SX, "sy": MAP_SY,
-                "towns": self._map_db.get("towns", {}), "zones": self._zones, "points": self._board_points,
+                "towns": self._map_db.get("towns", {}), "zones": self._zones, "points": points,
                 "regions": [{"name": n, "x": x, "y": y} for n, x, y in MAP_REGIONS]}
 
     def _on_board_teleports(self, pts):
