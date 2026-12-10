@@ -1154,7 +1154,11 @@ CHAT_KINDS = [
      "sample": (2261, {"c1": "Player", "s3": "2354", "c2": "Lilim Assassin"})},
     {"key": "dmgIn", "color": "#FF5A5A", "ids": [36, 37, 2262, 2263, 2281, 1016, 1027, 296, 297, 333, 686, 812, 2787],
      "sample": (2262, {"c1": "Player", "s3": "412", "c2": "Lilim Assassin"})},
-    {"key": "skill", "color": "#E6E6E6", "ids": [46], "sample": (46, {"s1": "Bluff"})},
+    # "You use $s1": on screen it is only the skill's name, small and away from the alerts (see
+    # SCREEN_PLACES). The server's "Your attack has failed" (158) carries no name, so this is how
+    # the player sees which skill it was.
+    {"key": "skill", "color": "#E6E6E6", "ids": [46], "sample": (46, {"s1": "Bluff"}), "alert": [46], "sound": "orig",
+     "places": True},
     # A debuff with a chance that landed: L2Axis sends "$s1 has succeeded." (1595, seen in game with
     # Critical Wound; the High Five servers studied send nothing).
     {"key": "land", "color": "#4BFF4B", "ids": [1595], "sample": (1595, {"s1": "Bluff"}),
@@ -1192,6 +1196,7 @@ CHAT_KINDS = [
 ]
 # The big text at the top of the screen, in the panel's language ($s1, $s2: the skill or item).
 SCREEN_TEXT = {
+    46: {"pt": "$s1", "en": "$s1", "de": "$s1", "es": "$s1"},
     139: {"pt": "RESISTIU: $s2", "en": "RESISTED: $s2", "de": "ABGEWEHRT: $s2", "es": "RESISTIÓ: $s2"},
     158: {"pt": "FALHOU!", "en": "FAILED!", "de": "FEHLGESCHLAGEN!", "es": "¡FALLÓ!"},
     2268: {"pt": "FALHOU!", "en": "FAILED!", "de": "FEHLGESCHLAGEN!", "es": "¡FALLÓ!"},
@@ -1269,7 +1274,8 @@ def sysmsg_text_lang(data, lay):
     best, hits = None, 0
     for lang in TEXT_LANGS:
         n = sum(1 for i, t in SHORT_TEXT.items() if i in lay and lang in t and dat_string_at(data, lay[i]["msg"]) == t[lang])
-        n += sum(1 for i, t in SCREEN_TEXT.items() if i in lay and dat_string_at(data, lay[i]["text"]) == t.get(lang))
+        n += sum(1 for i, t in SCREEN_TEXT.items() if i in lay and len(set(t.values())) > 1
+                 and dat_string_at(data, lay[i]["text"]) == t.get(lang))
         if n > hits:
             best, hits = lang, n
     return best
@@ -1278,6 +1284,14 @@ def sysmsg_text_lang(data, lay):
 # window, font, seconds, background, animation: the top of the screen, big letters, 2 s, with the
 # dark band and the game's own animated effect (as its "No-Fly Zone" message).
 SCREEN_LOOK = struct.pack("<5I", 2, 0, 2, 1, 1)
+# A kind with "places" shows somewhere else, chosen by the player: small letters, 2 s, no band, no
+# effect. The windows are the game's own (its file uses 1, 2 and 8; the others are the positions of
+# the server's screen messages): 7 bottom centre, 5 middle, 8 bottom right, 3 top right, 1 top left.
+SCREEN_PLACES = (7, 5, 8, 3, 1)
+
+
+def screen_look(place):
+    return struct.pack("<5I", place, 1, 2, 0, 0)
 # Sounds of the game (Sounds\<package>.uax) a message can play: short system sounds.
 GAME_SOUNDS = [
     "ItemSound3.sys_break", "ItemSound3.sys_shortage", "ItemSound3.sys_enchant_failed",
@@ -4759,6 +4773,10 @@ class Api:
             first = next((i for i in k.get("alert", []) if i in lay), None)
             if first is not None:
                 cat["screen"] = struct.unpack_from("<I", data, lay[first]["look"])[0] != 0
+                if k.get("places"):
+                    at = struct.unpack_from("<I", data, lay[first]["look"])[0]
+                    cat["places"] = list(SCREEN_PLACES)
+                    cat["place"] = at if at in SCREEN_PLACES else SCREEN_PLACES[0]
                 now = text(data, lay, first, "sound")
                 cat["sound"] = "orig" if now == text(orig, olay, first, "sound") else now
                 cat["soundSuggest"] = k["sound"]
@@ -4791,18 +4809,20 @@ class Api:
         lang = self._data.get("chat_lang") or self._data.get("lang", "pt")
         return lang if lang in TEXT_LANGS else "en"
 
-    def apply_chat_colors(self, colors, screen=None, sounds=None, short=None, text_lang=None):
+    def apply_chat_colors(self, colors, screen=None, sounds=None, short=None, text_lang=None, places=None):
         """Write into the game's message file: the chosen colours; for the alert kinds whether
         they also show in big letters at the top of the screen (`screen`: kind -> bool) and their
         sound (`sounds`: kind -> a name of GAME_SOUNDS, or "orig" for the game's own); and whether
         the common combat lines are short (`short`), with the short lines and the screen texts in
-        `text_lang` (the panel's language when not given). What is turned off
+        `text_lang` (the panel's language when not given). `places`: kind -> where on the screen,
+        for the kinds that are not shown at the top (one of SCREEN_PLACES). What is turned off
         gets the game's own text back. A copy of the file as it was before the panel's first
         change is kept, and the new file is read back before it replaces the old one. The game
         shows the changes the next time it starts."""
         wanted = {k: v for k, v in (colors or {}).items() if isinstance(v, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", v)}
         screen = {k: v for k, v in (screen or {}).items() if isinstance(v, bool)}
         sounds = {k: v for k, v in (sounds or {}).items() if v == "orig" or v in GAME_SOUNDS}
+        places = {k: v for k, v in (places or {}).items() if v in SCREEN_PLACES}
         lang = text_lang if text_lang in TEXT_LANGS else self._text_lang()
         try:
             cur = l2_decrypt413(SYSMSG)
@@ -4834,7 +4854,8 @@ class Api:
                     if key in screen:
                         on = screen[key]
                         o = lay[i]["look"]
-                        data[o:o + 20] = SCREEN_LOOK if on else (orig[olay[i]["look"]:olay[i]["look"] + 20] if i in olay else bytes(20))
+                        look = screen_look(places.get(key, SCREEN_PLACES[0])) if k.get("places") else SCREEN_LOOK
+                        data[o:o + 20] = look if on else (orig[olay[i]["look"]:olay[i]["look"] + 20] if i in olay else bytes(20))
                         put(i, "text", SCREEN_TEXT[i].get(lang, SCREEN_TEXT[i]["en"]) if on else original(i, "text"))
                     if key in sounds:
                         put(i, "sound", original(i, "sound") if sounds[key] == "orig" else sounds[key])
