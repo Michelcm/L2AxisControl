@@ -575,6 +575,11 @@
   .spd td.kd { width: 30px; font-size: 9px; color: var(--dim); }
   .spd td.kd.sp { color: var(--spot); }
   .spd tr.noplace td { color: var(--dim); }
+  .spd .sh { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 2px; min-width: 8px; min-height: 12px; }
+  .spd .sh:hover { color: var(--text-hi); }
+  .spd .sh.on { color: var(--gold-hi); }
+  .spd .sh i { font-style: normal; font-size: 8px; }
+  .spd .sh:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
   .spd .more, .srcmore { margin: 3px 0 1px; }
   .spd .more button.b, .srcmore button.b { height: 16px; font-size: 10px; }
   .spd .srvn { padding: 3px 3px 2px; font-size: 10px; color: var(--dim); line-height: 13px; white-space: normal; }
@@ -1471,7 +1476,7 @@ const I18N = {
     tabSpoil: "Drops", spQ: "Item, mob ou área…", spAll: "Tudo", spMat: "Materiais", spRec: "Receitas", spOther: "Outros",
     spByItem: "Por item", spByMob: "Por mob / área", spInfoItems: "{n} itens", spInfoMobs: "{n} mobs", spMobs: "{n} mobs",
     spk_material: "material", spk_recipe: "receita", spk_other: "outro", spNone: "Nada encontrado.", spMissQ: "Falta algum item ou mob do L2Axis? No jogo: Alt+B > Database > procure o item > Show Monsters, e passe as páginas. O painel guarda sozinho.", spNoneQ: "Nada encontrado. Se no L2Axis o item existe, ensine o painel: no jogo, Alt+B > Database > procure o item > Show Monsters, e passe as páginas.",
-    spYieldTip: "Média de itens por mob (chance × quantidade média)", spCount: "{n} pontos de spawn",
+    spYieldTip: "Média de itens por mob (chance × quantidade média)", spSortTip: "Clique para ordenar por esta coluna; de novo, inverte", spCount: "{n} pontos de spawn",
     spPick: "Clique num ponto verde para ver o caminho.", spHMob: "Mob", spHLv: "Nv", spHArea: "Área", spHChance: "Chance", spHQty: "Qtd", spHAvg: "Média", sideSpoil: "Mapa — spoil",
     spNote: "Chances oficiais do High Five (datapack L2J), corrigidas pelo que você abre em Alt+B > Database (✓ = visto no servidor). No L2Axis drop/spoil/adena são x8. A coluna Média é quantos itens saem por mob, em média. Mob sem área é de instância, quest ou evento. 🗺 mostra onde o mob nasce e o caminho.",
     spCustom: "só no L2Axis", spSrvTip: "Visto no Alt+B > Database do servidor", srvOn: "No servidor", srvAggro: "agressivo", srvPassive: "passivo", srvSpoils: "{n} itens de spoil", srvMobHow: "{k} de {n} já vistos. A lista de spoil do card abre numa janela que o painel não lê: os itens entram quando você procura cada item no Database (Show Monsters).",
@@ -1573,7 +1578,7 @@ const I18N = {
     srcBuy: "Troca em NPC", srcInto: "Vira (tirar selo / upgrade)", srcNone: "Nenhum drop ou troca nos dados oficiais: pode vir de quest, evento, Olimpíada ou loja do servidor.",
     srcNoArea: "instância / evento", srcRecipe: "receita", srcNote: "Dados oficiais da High Five (datapack L2J). O L2Axis pode ter rates e drops próprios: use como mapa, não como garantia.",
     cmpMw: "MW", cmpMwTip: "Masterwork: {rarity}% de chance no craft de sair {foundation}; o Blacksmith of Mammon transforma com {varnish} Mammon's Varnish Enhancer.",
-    cmpDmg: "Dano", cmpSpd: "Vel.", cmpCrit: "Crít. {v}", cmpCritAdd: "+{v} dano crít.",
+    cmpDmg: "Dano", cmpSpd: "Vel.", cmpNoteM: "Arma de mago: comparada pelo M.Atk, com o bônus passivo do item (masterwork, SA como Empower); Índice 100 = item desta receita. Cast = bônus de velocidade de conjuração do item (Acumen: +15%), que não entra no índice. Só armas mágicas da mesma empunhadura entram na lista.", cmpIdx: "Índice", cmpCast: "Cast", cmpCrit: "Crít. {v}", cmpCritAdd: "+{v} dano crít.",
     cmpNoteW: "Dano = dano médio por segundo estimado, com o bônus passivo do item (masterwork, SA de boss), soulshot, DEX média e sem buffs; 100 = item desta receita. Base do cliente do jogo; bônus da High Five oficial (datapack L2J).",
     st_pAtk: "P.Atk", st_mAtk: "M.Atk", st_pAtkSpd: "Vel. ataque", st_mAtkSpd: "Vel. conjuração", st_critRate: "Crítico", st_critDmg: "Dano crít.",
     st_critDmgAdd: "Dano crít.", st_maxHp: "HP", st_maxMp: "MP", st_maxCp: "CP", st_pDef: "P.Def", st_mDef: "M.Def", st_accCombat: "Precisão",
@@ -1663,7 +1668,7 @@ const I18N = {
     tabSpoil: "Drops", spQ: "Item, monster or area…", spAll: "All", spMat: "Materials", spRec: "Recipes", spOther: "Other",
     spByItem: "By item", spByMob: "By monster / area", spInfoItems: "{n} items", spInfoMobs: "{n} monsters", spMobs: "{n} monsters",
     spk_material: "material", spk_recipe: "recipe", spk_other: "other", spNone: "Nothing found.", spMissQ: "Missing an L2Axis item or monster? In game: Alt+B > Database > search the item > Show Monsters, and go through the pages. The panel keeps them by itself.", spNoneQ: "Nothing found. If the item exists on L2Axis, teach the panel: in game, Alt+B > Database > search the item > Show Monsters, and go through the pages.",
-    spYieldTip: "Average items per monster (chance × average amount)", spCount: "{n} spawn points",
+    spYieldTip: "Average items per monster (chance × average amount)", spSortTip: "Click to sort by this column; again to reverse", spCount: "{n} spawn points",
     spPick: "Click a green spot to see the way.", spHMob: "Monster", spHLv: "Lv", spHArea: "Area", spHChance: "Chance", spHQty: "Qty", spHAvg: "Avg", sideSpoil: "Map — spoil",
     spNote: "Official High Five chances (L2J datapack), corrected by what you open in Alt+B > Database (✓ = seen on the server). On L2Axis drop/spoil/adena are x8. Average is how many items one monster gives, on average. A monster with no area is an instance, quest or event one. 🗺 shows where the monster spawns and the way there.",
     spCustom: "L2Axis only", spSrvTip: "Seen in the server's Alt+B > Database", srvOn: "On the server", srvAggro: "aggressive", srvPassive: "passive", srvSpoils: "{n} spoil items", srvMobHow: "{k} of {n} seen. The card's spoil list opens in a window the panel cannot read: items come in when you search each item in the Database (Show Monsters).",
@@ -1765,7 +1770,7 @@ const I18N = {
     srcBuy: "NPC exchange", srcInto: "Turns into (unseal / upgrade)", srcNone: "No drop or exchange in the official data: it may come from a quest, event, the Olympiad or a server shop.",
     srcNoArea: "instance / event", srcRecipe: "recipe", srcNote: "Official High Five data (L2J datapack). L2Axis may use its own rates and drops: treat it as a map, not a promise.",
     cmpMw: "MW", cmpMwTip: "Masterwork: {rarity}% chance when crafting to get {foundation}; the Blacksmith of Mammon turns it into this with {varnish} Mammon's Varnish Enhancer.",
-    cmpDmg: "Dmg", cmpSpd: "Spd", cmpCrit: "Crit {v}", cmpCritAdd: "+{v} crit dmg",
+    cmpDmg: "Dmg", cmpSpd: "Spd", cmpNoteM: "A mage's weapon: compared by M.Atk, with the item's passive bonus (masterwork, an SA such as Empower); Index 100 = this recipe's item. Cast = the item's casting speed bonus (Acumen: +15%), which is not part of the index. Only magic weapons held the same way are listed.", cmpIdx: "Index", cmpCast: "Cast", cmpCrit: "Crit {v}", cmpCritAdd: "+{v} crit dmg",
     cmpNoteW: "Dmg = estimated average damage per second, with the item's passive bonus (masterwork, boss SA), soulshots, average DEX and no buffs; 100 = this recipe's item. Base stats from the game client; bonuses from official High Five (L2J datapack).",
     st_pAtk: "P.Atk", st_mAtk: "M.Atk", st_pAtkSpd: "Atk. Spd", st_mAtkSpd: "Casting Spd", st_critRate: "Critical", st_critDmg: "Crit dmg",
     st_critDmgAdd: "Crit dmg", st_maxHp: "HP", st_maxMp: "MP", st_maxCp: "CP", st_pDef: "P.Def", st_mDef: "M.Def", st_accCombat: "Accuracy",
@@ -1855,7 +1860,7 @@ const I18N = {
     tabSpoil: "Drops", spQ: "Item, Monster oder Gebiet…", spAll: "Alle", spMat: "Materialien", spRec: "Rezepte", spOther: "Andere",
     spByItem: "Nach Item", spByMob: "Nach Monster / Gebiet", spInfoItems: "{n} Items", spInfoMobs: "{n} Monster", spMobs: "{n} Monster",
     spk_material: "Material", spk_recipe: "Rezept", spk_other: "anderes", spNone: "Nichts gefunden.", spMissQ: "Fehlt ein L2Axis-Item oder -Monster? Im Spiel: Alt+B > Database > Item suchen > Show Monsters, und die Seiten durchgehen. Das Panel speichert sie selbst.", spNoneQ: "Nichts gefunden. Gibt es das Item auf L2Axis, zeig es dem Panel: im Spiel Alt+B > Database > Item suchen > Show Monsters und die Seiten durchblättern.",
-    spYieldTip: "Items pro Mob im Mittel (Chance × mittlere Menge)", spCount: "{n} Spawnpunkte",
+    spYieldTip: "Items pro Mob im Mittel (Chance × mittlere Menge)", spSortTip: "Klicken, um nach dieser Spalte zu sortieren; nochmal kehrt um", spCount: "{n} Spawnpunkte",
     spPick: "Klick auf einen grünen Punkt zeigt den Weg.", spHMob: "Monster", spHLv: "Lv", spHArea: "Gebiet", spHChance: "Chance", spHQty: "Menge", spHAvg: "Ø", sideSpoil: "Karte — Spoil",
     spNote: "Offizielle High-Five-Chancen (L2J-Datapack), korrigiert durch das, was du in Alt+B > Database öffnest (✓ = auf dem Server gesehen). Auf L2Axis sind Drop/Spoil/Adena x8. Schnitt: wie viele Items ein Mob im Mittel gibt. Ein Mob ohne Gebiet gehört zu Instanz, Quest oder Event. 🗺 zeigt, wo der Mob spawnt, und den Weg dorthin.",
     spCustom: "nur auf L2Axis", spSrvTip: "Im Alt+B > Database des Servers gesehen", srvOn: "Auf dem Server", srvAggro: "aggressiv", srvPassive: "passiv", srvSpoils: "{n} Spoil-Items", srvMobHow: "{k} von {n} gesehen. Die Spoil-Liste der Karte öffnet sich in einem Fenster, das das Panel nicht liest: Items kommen dazu, wenn du jedes Item in der Database suchst (Show Monsters).",
@@ -1957,7 +1962,7 @@ const I18N = {
     srcBuy: "NPC-Tausch", srcInto: "Wird zu (Entsiegeln / Upgrade)", srcNone: "Kein Drop oder Tausch in den offiziellen Daten: evtl. Quest, Event, Olympiade oder Server-Shop.",
     srcNoArea: "Instanz / Event", srcRecipe: "Rezept", srcNote: "Offizielle High-Five-Daten (L2J-Datapack). L2Axis kann eigene Raten und Drops haben: als Karte nutzen, nicht als Garantie.",
     cmpMw: "MW", cmpMwTip: "Masterwork: {rarity}% Chance beim Craften auf {foundation}; der Blacksmith of Mammon macht daraus mit {varnish} Mammon's Varnish Enhancer dieses Item.",
-    cmpDmg: "Schaden", cmpSpd: "Tempo", cmpCrit: "Krit. {v}", cmpCritAdd: "+{v} Krit.-Schaden",
+    cmpDmg: "Schaden", cmpSpd: "Tempo", cmpNoteM: "Magierwaffe: nach M.Atk verglichen, mit dem passiven Bonus des Items (Masterwork, SA wie Empower); Index 100 = Item dieses Rezepts. Zauber = Zaubertempo-Bonus des Items (Acumen: +15%), der nicht in den Index eingeht. Nur magische Waffen gleicher Führung stehen in der Liste.", cmpIdx: "Index", cmpCast: "Zauber", cmpCrit: "Krit. {v}", cmpCritAdd: "+{v} Krit.-Schaden",
     cmpNoteW: "Schaden = geschätzter Durchschnittsschaden pro Sekunde, mit dem passiven Bonus des Items (Masterwork, Boss-SA), Soulshots, mittlerer DEX und ohne Buffs; 100 = Item dieses Rezepts. Basiswerte aus dem Client, Boni aus offiziellem High Five (L2J-Datapack).",
     st_pAtk: "P.Atk", st_mAtk: "M.Atk", st_pAtkSpd: "Angriffstempo", st_mAtkSpd: "Zaubertempo", st_critRate: "Kritisch", st_critDmg: "Krit.-Schaden",
     st_critDmgAdd: "Krit.-Schaden", st_maxHp: "HP", st_maxMp: "MP", st_maxCp: "CP", st_pDef: "P.Def", st_mDef: "M.Def", st_accCombat: "Genauigkeit",
@@ -2047,7 +2052,7 @@ const I18N = {
     tabSpoil: "Drops", spQ: "Ítem, monstruo o zona…", spAll: "Todo", spMat: "Materiales", spRec: "Recetas", spOther: "Otros",
     spByItem: "Por ítem", spByMob: "Por monstruo / zona", spInfoItems: "{n} ítems", spInfoMobs: "{n} monstruos", spMobs: "{n} monstruos",
     spk_material: "material", spk_recipe: "receta", spk_other: "otro", spNone: "No se encontró nada.", spMissQ: "¿Falta un ítem o monstruo de L2Axis? En el juego: Alt+B > Database > busca el ítem > Show Monsters, y recorre las páginas. El panel los guarda solo.", spNoneQ: "No se encontró nada. Si el ítem existe en L2Axis, enséñaselo al panel: en el juego, Alt+B > Database > busca el ítem > Show Monsters, y pasa las páginas.",
-    spYieldTip: "Media de ítems por mob (probabilidad × cantidad media)", spCount: "{n} puntos de aparición",
+    spYieldTip: "Media de ítems por mob (probabilidad × cantidad media)", spSortTip: "Clic para ordenar por esta columna; otra vez, invierte", spCount: "{n} puntos de aparición",
     spPick: "Haz clic en un punto verde para ver el camino.", spHMob: "Monstruo", spHLv: "Nv", spHArea: "Zona", spHChance: "Prob.", spHQty: "Cant.", spHAvg: "Prom.", sideSpoil: "Mapa — spoil",
     spNote: "Probabilidades oficiales de High Five (datapack L2J), corregidas con lo que abres en Alt+B > Database (✓ = visto en el servidor). En L2Axis drop/spoil/adena son x8. Media: cuántos ítems da un mob de media. Un mob sin zona es de instancia, misión o evento. 🗺 muestra dónde aparece el mob y el camino.",
     spCustom: "Solo L2Axis", spSrvTip: "Visto en Alt+B > Database del servidor", srvOn: "En el servidor", srvAggro: "agresivo", srvPassive: "pasivo", srvSpoils: "{n} ítems de spoil", srvMobHow: "{k} de {n} vistos. La lista de spoil de la ficha se abre en una ventana que el panel no puede leer: los ítems se agregan cuando buscas cada uno en la Database (Show Monsters).",
@@ -2149,7 +2154,7 @@ const I18N = {
     srcBuy: "Intercambio NPC", srcInto: "Se convierte en (quitar sello / mejora)", srcNone: "Sin drop ni intercambio en los datos oficiales: puede venir de una quest, un evento, la Olympiad o una tienda del servidor.",
     srcNoArea: "instancia / evento", srcRecipe: "receta", srcNote: "Datos oficiales de High Five (datapack L2J). L2Axis puede usar sus propios rates y drops: tómalo como un mapa, no como una promesa.",
     cmpMw: "MW", cmpMwTip: "Masterwork: {rarity}% de probabilidad al craftear de obtener {foundation}; el Blacksmith of Mammon lo convierte en este con {varnish} Mammon's Varnish Enhancer.",
-    cmpDmg: "Daño", cmpSpd: "Vel", cmpCrit: "Crít {v}", cmpCritAdd: "+{v} daño crít",
+    cmpDmg: "Daño", cmpSpd: "Vel", cmpNoteM: "Arma de mago: comparada por M.Atk, con el bono pasivo del ítem (masterwork, SA como Empower); Índice 100 = ítem de esta receta. Casteo = bono de velocidad de casteo del ítem (Acumen: +15%), que no entra en el índice. Solo aparecen armas mágicas de la misma empuñadura.", cmpIdx: "Índice", cmpCast: "Casteo", cmpCrit: "Crít {v}", cmpCritAdd: "+{v} daño crít",
     cmpNoteW: "Daño = daño promedio estimado por segundo, con el bono pasivo del ítem (masterwork, SA de boss), soulshots, DEX promedio y sin buffs; 100 = el ítem de esta receta. Stats base del cliente del juego; bonos de High Five oficial (datapack L2J).",
     st_pAtk: "P.Atk", st_mAtk: "M.Atk", st_pAtkSpd: "Vel. ataque", st_mAtkSpd: "Vel. casteo", st_critRate: "Crítico", st_critDmg: "Daño crít.",
     st_critDmgAdd: "Daño crít.", st_maxHp: "HP", st_maxMp: "MP", st_maxCp: "CP", st_pDef: "P.Def", st_mDef: "M.Def", st_accCombat: "Precisión",
@@ -3607,6 +3612,26 @@ const SP_ROWS = 40;  // sources shown at first in an open row
 const spKinds = () => spKind === "all" ? ["drop", "spoil"] : [spKind];
 // the rows of a monster in the chosen lists: [item, chance, min, max, seen on the server, kind]
 const spRows = m => spKinds().flatMap(k => (m[k] || []).map(e => [e[0], e[1], e[2], e[3], e[4], k]));
+// The table of an open row sorts by the column clicked (again: the other way). null: the order it
+// comes in, the monsters a player can walk to first and then the best average.
+let spSortBy = null;
+const SP_ASC = ["name", "area", "kind"];   // text columns start from A; numbers from the biggest
+function spTh(key, label, cls = "") {
+  const on = spSortBy && spSortBy.key === key;
+  return `<td class="${cls}"${on ? ` aria-sort="${spSortBy.dir > 0 ? "ascending" : "descending"}"` : ""}><button class="sh${on ? " on" : ""}" data-spsort="${key}" title="${esc(t("spSortTip"))}">${esc(label)}${on ? `<i>${spSortBy.dir > 0 ? "▴" : "▾"}</i>` : ""}</button></td>`;
+}
+// rows: [id, chance, min, max, seen on the server, kind]; `info(id)`: { name, level, area } of the row's monster or item
+function spSortRows(rows, info) {
+  if (!spSortBy) return rows;
+  const { key, dir } = spSortBy;
+  const val = r => key === "chance" ? r[1] : key === "qty" ? Math.max(r[2], r[3]) : key === "avg" ? spYield(r[1], r[2], r[3])
+    : key === "kind" ? r[5] : key === "lv" ? (info(r[0]).level ?? 0)
+    : String(info(r[0])[key] ?? "").toLowerCase().replace(/^—$/, "￿");   // no area: after the named ones
+  return rows.slice().sort((a, b) => {
+    const x = val(a), y = val(b);
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || spYield(b[1], b[2], b[3]) - spYield(a[1], a[2], a[3]);
+  });
+}
 const spKindTag = k => `<td class="kd ${k === "spoil" ? "sp" : ""}">${esc(t(k === "spoil" ? "srcSpoil" : "srcDrop"))}</td>`;
 async function loadSpoil() {
   if (!SPOIL) SPOIL = await api.spoil_db();
@@ -3660,7 +3685,7 @@ const spItemOk = iid => {
   const it = SPOIL.items[iid] || {};
   return (!spCat || spCatOf(it) === spCat) && (spGrade === "" || String(it.grade ?? 0) === spGrade);
 };
-const spSig = () => [LANG, spMode, spKind, spFull, $("#spQ").value.trim().toLowerCase(), spCat, spGrade, $("#spSort").value, $("#spGroup").value,
+const spSig = () => [LANG, spMode, spKind, spFull, spSortBy && spSortBy.key + spSortBy.dir, $("#spQ").value.trim().toLowerCase(), spCat, spGrade, $("#spSort").value, $("#spGroup").value,
   $("#spMin").value, $("#spMax").value, spOpen, [...spCollapsed].join()].join("|");
 // the monsters (in the level range) that give an item, best first
 function spItemSources(iid) {
@@ -3683,10 +3708,11 @@ function spSrvNote(it) {
 }
 function spItemDetail(iid) {
   const mobs = SPOIL.mobs;
-  const all = spItemSources(iid), both = spKind === "all";
+  const both = spKind === "all";
+  const all = spSortRows(spItemSources(iid), mid => ({ name: mobs[mid].name, level: mobs[mid].level, area: spArea(mobs[mid]) }));
   const shown = spFull === iid ? all : all.slice(0, SP_ROWS);
-  return `<div class="spd">${spSrvNote(SPOIL.items[iid])}<table><tr class="small"><td>${esc(t("spHMob"))}</td><td class="r">${esc(t("spHLv"))}</td><td>${esc(t("spHArea"))}</td>
-    ${both ? "<td></td>" : ""}<td class="r">${esc(t("spHChance"))}</td><td class="sv"></td><td class="r">${esc(t("spHQty"))}</td><td class="g">${esc(t("spHAvg"))}</td><td></td></tr>` +
+  return `<div class="spd">${spSrvNote(SPOIL.items[iid])}<table><tr class="small">${spTh("name", t("spHMob"))}${spTh("lv", t("spHLv"), "r")}${spTh("area", t("spHArea"))}
+    ${both ? spTh("kind", "") : ""}${spTh("chance", t("spHChance"), "r")}<td class="sv"></td>${spTh("qty", t("spHQty"), "r")}${spTh("avg", t("spHAvg"), "g")}<td></td></tr>` +
     shown.map(([mid, c, lo, hi, srv, k]) => {
       const m = mobs[mid], placed = m.spots && m.spots.length;
       return `<tr class="${placed || m.custom ? "" : "noplace"}"><td>${m.boss ? "♛ " : ""}${esc(m.name)}</td><td class="r">${m.level}</td><td class="a" title="${esc(spArea(m))}">${esc(spArea(m))}</td>
@@ -3714,8 +3740,10 @@ function spSrvMob(m) {
 function spMobDetail(mid) {
   const items = SPOIL.items, m = SPOIL.mobs[mid];
   const both = spKind === "all";
-  return `<div class="spd">${spSrvMob(m)}<table>` + spRows(m).filter(([iid]) => spItemOk(iid))
-    .sort((a, b) => spYield(b[1], b[2], b[3]) - spYield(a[1], a[2], a[3]))
+  const rows = spSortRows(spRows(m).filter(([iid]) => spItemOk(iid)).sort((a, b) => spYield(b[1], b[2], b[3]) - spYield(a[1], a[2], a[3])),
+    iid => ({ name: (items[iid] || {}).name || String(iid), level: (items[iid] || {}).grade ?? -1, area: t("spc_" + spCatOf(items[iid] || {})) }));
+  return `<div class="spd">${spSrvMob(m)}<table><tr class="small">${spTh("lv", "")}${spTh("name", t("cmpItem"))}${spTh("area", "")}
+    ${both ? spTh("kind", "") : ""}${spTh("chance", t("spHChance"), "r")}<td class="sv"></td>${spTh("qty", t("spHQty"), "r")}${spTh("avg", t("spHAvg"), "g")}</tr>` + rows
     .map(([iid, c, lo, hi, srv, k]) => `<tr><td>${spGradeBadge(items[iid] || {})}</td><td>${ico(iid)} ${esc((items[iid] || {}).name || iid)}</td>
       <td class="k">${esc(t("spc_" + spCatOf(items[iid] || {})))}</td>${both ? spKindTag(k) : ""}<td class="r">${fmtChance(c)}</td><td class="sv">${spSrvMark(srv)}</td>
       <td class="r">${spQty(lo, hi)}</td><td class="g">${spYield(c, lo, hi).toFixed(2)}</td></tr>`).join("") + `</table></div>`;
@@ -3925,6 +3953,13 @@ function initSpoil() {
   $("#spList").addEventListener("click", e => {
     const mapBtn = e.target.closest("[data-spmap]");
     if (mapBtn) { openSpoilMap(mapBtn.dataset.spitem || null, mapBtn.dataset.spmap); return; }
+    const sortBtn = e.target.closest("[data-spsort]");
+    if (sortBtn) {
+      const key = sortBtn.dataset.spsort;
+      spSortBy = spSortBy && spSortBy.key === key ? { key, dir: -spSortBy.dir } : { key, dir: SP_ASC.includes(key) ? 1 : -1 };
+      renderSpoil().then(() => { const again = $(`#spList .spd [data-spsort="${key}"]`); if (again) again.focus(); });
+      return;
+    }
     const fullBtn = e.target.closest("[data-spfull]");
     if (fullBtn) { spFull = fullBtn.dataset.spfull; renderSpoil(); return; }
     if (e.target.closest(".spd")) return;  // inside an open row: not a click on the row
@@ -4710,19 +4745,23 @@ function bonusLine(list, extra = []) {
 // weapons: final P.Atk and speed with the passive bonus, critical and the estimated damage index
 function compareWeaponsHtml() {
   const rows = craftCmp.data.rows, max = Math.max(...rows.map(x => x.final.index), 1);
-  let html = `<div class="cmp w chead"><span></span><span>${esc(t("cmpItem"))}</span><span class="v">P.Atk</span>
-    <span class="v">${esc(t("cmpSpd"))}</span><span class="v">${esc(t("cmpDmg"))}</span></div>`;
+  const magic = craftCmp.data.magic;   // a mage's weapon: M.Atk and casting speed, not P.Atk and attack speed
+  let html = `<div class="cmp w chead"><span></span><span>${esc(t("cmpItem"))}</span><span class="v">${magic ? "M.Atk" : "P.Atk"}</span>
+    <span class="v">${esc(t(magic ? "cmpCast" : "cmpSpd"))}</span><span class="v">${esc(t(magic ? "cmpIdx" : "cmpDmg"))}</span></div>`;
   rows.forEach(x => {
     const f = x.final, extra = [];
-    if ((x.bonus || []).some(([, s]) => s === "critRate")) extra.push(t("cmpCrit", { v: f.critStatus }));
-    if (f.critAdd) extra.push(t("cmpCritAdd", { v: f.critAdd }));
-    (x.bonus || []).forEach(([op, s, v]) => { if (s === "pAtkSpd" || s === "pAtk") extra.push(bonusText(op, s, v)); });
+    if (!magic) {
+      if ((x.bonus || []).some(([, s]) => s === "critRate")) extra.push(t("cmpCrit", { v: f.critStatus }));
+      if (f.critAdd) extra.push(t("cmpCritAdd", { v: f.critAdd }));
+      (x.bonus || []).forEach(([op, s, v]) => { if (s === "pAtkSpd" || s === "pAtk") extra.push(bonusText(op, s, v)); });
+    }
+    const v1 = magic ? f.matk : f.patk, v2 = magic ? (f.cast > 1 ? "+" + Math.round((f.cast - 1) * 100) + "%" : "—") : f.speed;
     html += `<div class="cmp w ${x.me || x.mine ? "me" : ""}">${srcBadge(x)}
       <span class="lb" title="${esc(x.label)}" data-src="${x.id}">${ico(x.id)}${esc(x.label)}</span>
-      <span class="v">${f.patk}</span><span class="v">${f.speed}</span><span class="idx">${f.index}</span>
+      <span class="v">${v1}</span><span class="v">${v2}</span><span class="idx">${f.index}</span>
       ${bonusLine(x.bonus, extra)}<span></span><span class="bar"><i style="width:${Math.round(f.index / max * 100)}%"></i></span></div>`;
   });
-  return html + `<div class="small" style="margin-top:5px;line-height:13px">${esc(t("cmpNoteW"))}</div>`;
+  return html + `<div class="small" style="margin-top:5px;line-height:13px">${esc(t(magic ? "cmpNoteM" : "cmpNoteW"))}</div>`;
 }
 
 function treeHtml(node, depth = 0) {

@@ -2384,6 +2384,18 @@ def weapon_final(it, effects):
             "critAdd": round(crit_add), "dps": per_hit * speed}
 
 
+def magic_final(it, effects):
+    """A magic weapon's numbers with the item's passive skill: its M.Atk (Empower adds to it) and
+    what the skill does to the casting speed (Acumen: x1.15). Mages' weapons are measured by M.Atk."""
+    matk, cast = float(it["matk"]), 1.0
+    for op, stat, val in effects:
+        if stat == "mAtk":
+            matk = matk * val if op == "mul" else matk + val
+        elif stat == "mAtkSpd" and op == "mul":
+            cast *= val
+    return {"matk": round(matk), "cast": round(cast, 3)}
+
+
 # ---------------------------------------------------------------- character classes (High Five 3rd classes)
 # client weapon type codes (weapongrp): 1 sword, 2 blunt, 3 dagger, 4 pole, 5 fist, 6 bow, 8 dual swords,
 # 11 rapier, 12 crossbow, 13 ancient sword, 15 dual daggers, 0 shield. Speed 325 = two-handed.
@@ -2620,10 +2632,17 @@ class RecipeBook:
         craftable = set(self.by_product)
         extra = extra or {}
         jewel = False
+        magic = False
         if me["kind"] == "weapon":
-            # same weapon type and attack speed (separates one-handed from two-handed)
-            same = lambda it: it["kind"] == "weapon" and it["wtype"] == me["wtype"] and it["speed"] == me["speed"]
-            key = lambda it: (it["patk"], it["matk"])
+            my_cat = weapon_cat(me)
+            magic = my_cat in MAGIC
+            if my_cat:
+                # the same kind of weapon: a mage's weapon with mages' weapons (sword or blunt alike),
+                # a sword with swords, one-handed apart from two-handed
+                same = lambda it: it["kind"] == "weapon" and weapon_cat(it) == my_cat
+            else:  # a type the panel does not name: same weapon type and attack speed
+                same = lambda it: it["kind"] == "weapon" and it["wtype"] == me["wtype"] and it["speed"] == me["speed"]
+            key = (lambda it: (it["matk"], it["patk"])) if magic else (lambda it: (it["patk"], it["matk"]))
         else:
             slot = item_slot(me["name"], recipe["product"])
             jewel = slot in ("earring", "necklace", "ring")
@@ -2666,18 +2685,19 @@ class RecipeBook:
                    "unsealed": bool(unsealed_name) and plain(it["name"]) == unsealed_name,
                    "unsealCraft": not mw and item_id not in craftable and plain(it["name"]) in unseal_craft}
             if me["kind"] == "weapon":
-                row["final"] = weapon_final(it, effects)
+                row["final"] = magic_final(it, effects) if magic else weapon_final(it, effects)
             rows.append(row)
         # "Name - Special Ability" copies have the base item's stats: keep only the base item
         # (masterworks are named the same way but are real upgrades)
         bases = {r["name"] for r in rows}
         rows = [r for r in rows if r["me"] or r["mw"] or " - " not in r["name"] or r["name"].split(" - ")[0] not in bases]
         if me["kind"] == "weapon":
-            base = next((r["final"]["dps"] for r in rows if r["me"]), 0) or 1
+            power = "matk" if magic else "dps"   # what the index compares: M.Atk for a mage's weapon
+            base = next((r["final"][power] for r in rows if r["me"]), 0) or 1
             for r in rows:
-                r["final"]["index"] = round(r["final"]["dps"] / base * 100)
-                del r["final"]["dps"]
-            key = lambda r: (r["final"]["index"], r["matk"])
+                r["final"]["index"] = round(r["final"][power] / base * 100)
+                r["final"].pop("dps", None)
+            key = (lambda r: (r["final"]["matk"], r["final"]["cast"], r["patk"])) if magic else (lambda r: (r["final"]["index"], r["matk"]))
         else:
             hp = lambda r: sum(v for op, s, v in r["bonus"] if s == "maxHp")
             key = lambda r: (r["mdef"] if jewel else r["pdef"], hp(r), r["mp"])
@@ -2687,7 +2707,7 @@ class RecipeBook:
             keep = [r for r in rows if pinned(r)]
             top = [r for r in rows if not pinned(r)][:limit - len(keep)]
             rows = sorted(top + keep, key=key, reverse=True)
-        return {"kind": me["kind"], "rows": rows}
+        return {"kind": me["kind"], "magic": magic, "rows": rows}
 
     def char_plan(self, cls, stats_db, extra=None, per_slot=5):
         """Best items for a class, slot by slot, and how to get each one (craft, craft + unseal,
