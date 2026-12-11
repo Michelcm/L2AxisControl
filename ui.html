@@ -190,6 +190,7 @@
   .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tab:hover { color: var(--text-hi); background: var(--surface); }
   .tab.sel { color: var(--gold-hi); background: var(--btn-on); }
+  .tab:active { background: var(--surface-2); }
   @media (max-height: 600px) {   /* a short window: icons only (the names stay as tooltips) */
     .tab span { display: none; }
     .tab { padding: 6px 0; }
@@ -222,6 +223,9 @@
   .crow.dc .nm, .crow.dc .cst { color: var(--bad-hi); }
   .crow .mbar { flex: none; width: 92px; height: 13px; }
   .crow .mbar b { font: 10px/11px var(--font); }
+  .crow > * { pointer-events: none; }   /* the line itself takes the click, whatever is drawn on it */
+  .crow:active { background: var(--surface-2); }
+  .slot .bars { pointer-events: none; }  /* redrawn as the bars move: never what the pointer is pressing */
 
   /* ------------------------------------------------ components */
   .osec { margin: 12px 2px 5px; display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; color: var(--gold); }
@@ -586,6 +590,7 @@
   .spi { display: flex; align-items: center; gap: 5px; padding: 4px 6px; cursor: pointer; border-bottom: 1px solid var(--hair);
          content-visibility: auto; contain-intrinsic-size: auto 21px; }
   .spi:hover { background: rgba(201,165,90,.06); }
+  .spi:active, .boss:active, .recipe:active, .ev:active, .sb:active { background: rgba(201,165,90,.14); }
   .spi.open { background: rgba(201,165,90,.1); }
   .spi .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .spi .k { font-size: 9px; color: var(--dim); }
@@ -3536,16 +3541,36 @@ function render() {
   setText($("#oHotkeyMsg"), S.hotkey ? t(S.hotkeyOk === false ? "optHotkeyBusy" : "optHotkeyOn") : "");
   $("#bCompact").classList.toggle("on", S.compact);
 
-  // compact: a line per open client (state, name, HP and MP); a click brings it to the front
-  setHTML($("#cstrip"), S.compact ? S.slots.map((c, i) => {
-    if (!c.pid) return "";
-    const lost = c.net === "lost", dead = c.inWorld && c.bars && c.bars.hp === 0;
-    const bars = c.inWorld && c.bars && !lost ? ["hp", "mp"].map(k => {
-      const v = Math.max(0, Math.min(100, c.bars[k] ?? 0));
-      return `<span class="mbar ${k}${v <= 30 ? " low" : ""}"><i style="transform:scaleX(${v / 100})"></i><b>${k.toUpperCase()} ${v}%</b></span>`;
-    }).join("") : `<span class="cst">${esc(lost ? "⚠ " + t("stDc") : c.inWorld ? t("stInGame") : c.net === "game" ? t("stLoading") : t("stLobby"))}</span>`;
-    return `<div class="crow${lost ? " dc" : ""}" data-cfocus="${i}" title="${esc(t("tipFocus"))}"><i class="dot ${lost ? "r" : c.inWorld ? "g" : "y"}"></i><span class="nm">${dead ? "☠ " : ""}${esc(c.name)}</span>${bars}</div>`;
-  }).join("") : "");
+  // compact: a line per open client (state, name, HP and MP); a click brings it to the front.
+  // The lines are built when the set of open clients changes and then only updated: a line rebuilt
+  // under the pointer between press and release would swallow the click.
+  const cs = $("#cstrip"), openIds = S.compact ? S.slots.map((c, i) => c.pid ? i : -1).filter(i => i >= 0) : [];
+  if (cs.dataset.ids !== openIds.join()) {
+    cs.dataset.ids = openIds.join();
+    cs.innerHTML = openIds.map(i => `<div class="crow" data-cfocus="${i}"><i class="dot"></i><span class="nm"></span>` +
+      `<span class="mbar hp"><i></i><b></b></span><span class="mbar mp"><i></i><b></b></span><span class="cst"></span></div>`).join("");
+  }
+  openIds.forEach(i => {
+    const c = S.slots[i], row = cs.querySelector(`[data-cfocus="${i}"]`);
+    if (!row) return;
+    const lost = c.net === "lost", dead = c.inWorld && c.bars && c.bars.hp === 0, bars = !!(c.inWorld && c.bars && !lost);
+    setClass(row, "crow" + (lost ? " dc" : ""));
+    setTitle(row, t("tipFocus"));
+    setClass(row.querySelector(".dot"), "dot " + (lost ? "r" : c.inWorld ? "g" : "y"));
+    setText(row.querySelector(".nm"), (dead ? "☠ " : "") + c.name);
+    ["hp", "mp"].forEach(k => {
+      const bar = row.querySelector(".mbar." + k), v = bars ? Math.max(0, Math.min(100, c.bars[k] ?? 0)) : 0;
+      if (bar.hidden !== !bars) bar.hidden = !bars;
+      if (!bars) return;
+      setClass(bar, `mbar ${k}${v <= 30 ? " low" : ""}`);
+      const fill = `scaleX(${v / 100})`;
+      if (bar.firstChild.style.transform !== fill) bar.firstChild.style.transform = fill;
+      setText(bar.lastChild, `${k.toUpperCase()} ${v}%`);
+    });
+    const st = row.querySelector(".cst");
+    if (st.hidden !== bars) st.hidden = bars;
+    setText(st, bars ? "" : lost ? "⚠ " + t("stDc") : c.inWorld ? t("stInGame") : c.net === "game" ? t("stLoading") : t("stLobby"));
+  });
 
   // clients
   if (builtSlots !== S.slots.length) buildSlots();
@@ -5176,16 +5201,33 @@ function drawGraph(samples) {
 }
 
 let loopTimer = null;
+// stateGen goes up when a call that changes something starts and again when it ends. A picture of
+// the state is only used if nothing changed while it travelled; its notices are kept either way
+// (the panel hands each notice out once).
+let stateGen = 0, refreshTimer = null, heldAlerts = [];
+function takeState(st, gen) {
+  if (gen !== stateGen) { heldAlerts.push(...(st.alerts || [])); return false; }
+  if (heldAlerts.length) { st.alerts = heldAlerts.concat(st.alerts || []); heldAlerts = []; }
+  S = st;
+  return true;
+}
 async function loopNow() {
-  try { S = await api.get_state(); render(); } catch (_) {}
+  clearTimeout(refreshTimer);
+  for (let k = 0; k < 3; k++) {   // again if something changed meanwhile
+    const gen = stateGen;
+    let st;
+    try { st = await api.get_state(); } catch (_) { return; }
+    if (takeState(st, gen)) { try { render(); } catch (_) {} return; }
+  }
 }
 
 let loopFails = 0, lastRenderErr = "";
 const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 async function loop() {
-  let ok = false;
+  let ok = false, fresh = false;
   try {
-    S = await withTimeout(api.get_state(), 8000);
+    const gen = stateGen;
+    fresh = takeState(await withTimeout(api.get_state(), 8000), gen);   // not fresh: the refresh after that change brings the picture
     ok = true;
   } catch (e) {
     console.error(e);
@@ -5197,8 +5239,9 @@ async function loop() {
     loopFails = 0;
     $("#conn").classList.remove("show");
     try {
+      if (!S) { setTimeout(loop, 200); return; }
       if (!built) build();
-      render();
+      if (fresh) render();
     } catch (e) {
       const msg = "render: " + (e && (e.stack || e.message) || e);
       console.error(e);
@@ -5210,10 +5253,26 @@ async function loop() {
 
 // the interface talks to Python over local HTTP (works with or without administrator rights)
 const TOKEN = new URLSearchParams(location.search).get("t");
+// Calls that only read, or change nothing the state carries. Every other call changes something:
+// a picture of the state asked for before it finished is out of date (see takeState), and a fresh
+// one is fetched as soon as it is done, so what a click did shows at once.
+const API_READS = new Set(["get_state", "log_js", "hover", "events_viewed", "spoil_db", "item_sources", "recipes_list", "class_list",
+  "char_plan", "recipe_tree", "recipe_compare", "map_info", "route_to", "chat_colors", "get_account", "game_marks", "mark_search",
+  "play_game_sound", "open_link", "open_folder", "open_inner_map", "drag_start", "resize_start", "ui_ready", "minimize_self", "quit",
+  "save_marks_draft"]);
 api = new Proxy({}, {
-  get: (_, name) => (...args) => fetch("/api/" + name, {
-    method: "POST", headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(args),
-  }).then(r => { if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`); return r.json(); }),
+  get: (_, name) => (...args) => {
+    const write = !API_READS.has(name);
+    if (write) stateGen++;
+    const call = fetch("/api/" + name, {
+      method: "POST", headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(args),
+    }).then(r => { if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`); return r.json(); });
+    if (write) {   // attached before the caller's own "then", so the caller already sees the change counted
+      const done = () => { stateGen++; clearTimeout(refreshTimer); refreshTimer = setTimeout(loopNow, 20); };
+      call.then(done, done);
+    }
+    return call;
+  },
 });
 window.onerror = (m, src, l, c, e) => { try { api.log_js(`${m} @${l}:${c} ${e && e.stack || ""}`); } catch (_) {} };
 document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown", e => {
