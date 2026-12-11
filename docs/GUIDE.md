@@ -119,7 +119,7 @@ The **monitor map** shows your monitors as they are placed (★ = main monitor),
   layout.
 - **Drop one client on another** on the map (drag it by its name) and the two windows trade places.
 
-The server allows up to **4 clients per PC (HWID)**; the panel warns you before opening more.
+The server allows up to **5 clients per PC (HWID)**; the panel warns you before opening more.
 
 ## 6. Auto-login
 
@@ -287,7 +287,7 @@ monitor. If you moved the status window in the game, the panel finds the new pla
 **Events say "waiting for an announcement" / the announcement list is empty.**
 Keep one character in game with its window not minimized. The panel only learns what the chat shows.
 
-**"The server allows up to 4 clients per HWID".**
+**"The server allows up to 5 clients per HWID".**
 That is the server's limit. A 5th client is usually refused at login.
 
 **I want to change my saved password.**

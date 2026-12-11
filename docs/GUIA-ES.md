@@ -121,7 +121,7 @@ El **mapa de monitores** muestra tus monitores como están ubicados (★ = monit
   **restaurar** la disposición guardada.
 - **Suelta un cliente sobre otro** en el mapa (arrastrándolo por su nombre) y las dos ventanas cambian de lugar.
 
-El servidor permite hasta **4 clientes por PC (HWID)**; el panel te avisa antes de abrir más.
+El servidor permite hasta **5 clientes por PC (HWID)**; el panel te avisa antes de abrir más.
 
 ## 6. Login automático
 
@@ -289,7 +289,7 @@ ventanas o en otro monitor. Si moviste la ventana de estado en el juego, el pane
 **Los eventos dicen "esperando un anuncio" / la lista de anuncios está vacía.**
 Deja un personaje en el juego con su ventana sin minimizar. El panel solo sabe lo que muestra el chat.
 
-**"El servidor permite hasta 4 clientes por HWID".**
+**"El servidor permite hasta 5 clientes por HWID".**
 Ese es el límite del servidor. Un 5.º cliente suele ser rechazado en el login.
 
 **Quiero cambiar mi contraseña guardada.**

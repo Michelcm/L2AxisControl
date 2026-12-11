@@ -172,6 +172,8 @@
   .dot.y { background: var(--warn); }
   .dot.r { background: var(--bad); }
   .toast { color: var(--gold-hi); font-size: 11px; display: none; }
+  .toast.go { cursor: pointer; }
+  .toast.go:hover { text-decoration: underline; }
 
   /* ------------------------------------------------ side rail (the pages) and the page area */
   .main { flex: 1; min-height: 0; display: flex; }
@@ -691,6 +693,13 @@
   .ev .top { display: flex; align-items: center; gap: 6px; }
   .ev .nm { flex: 1; color: var(--gold-hi); }
   .ev .when { font-size: 11px; text-align: right; }
+  .ev .bell { all: unset; flex: none; width: 18px; height: 16px; display: grid; place-items: center; cursor: pointer;
+              color: var(--ink-off); border-radius: var(--r); transition: color .15s, background .15s; }
+  .ev .bell svg { width: 12px; height: 12px; }
+  .ev .bell:hover { background: var(--surface-2); color: var(--text); }
+  .ev .bell.on { color: var(--gold-hi); }
+  .ev .bell:not(.on) svg { opacity: .7; }
+  .ev .bell:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
   .ev .when.now { color: var(--good); font-weight: bold; }
   .ev .when.soon { color: var(--warn); }
   .ev .det { display: none; font-size: 10px; color: var(--dim); margin-top: 3px; line-height: 1.35; }
@@ -1293,6 +1302,7 @@
 
         <div class="osec" data-i18n="secAlerts"></div>
         <label class="chk"><input type="checkbox" id="oBars"><i></i><span data-i18n="optBars"></span></label>
+        <label class="chk"><input type="checkbox" id="oTicks"><i></i><span data-i18n="optTicks"></span></label>
         <label class="chk"><input type="checkbox" id="oEvAlerts"><i></i><span data-i18n="optEvAlerts"></span></label>
       </div>
 
@@ -1456,8 +1466,8 @@ const I18N = {
     evCancelled: "cancelado ({at})", evEnded: "terminou há {t}", evFeed: "Últimos anúncios do servidor",
     evFeedEmpty: "Nenhum anúncio lido ainda.", evChatOn: "Lendo o chat do jogo: os anúncios atualizam os eventos sozinhos.",
     evChatOff: "Para ler os anúncios, deixe um personagem no jogo com a janela não minimizada.",
-    optEvAlerts: "Avisar quando abrir a inscrição ou começar um evento (lido no chat)",
-    a_evReg: "{name}: inscrições abertas", a_evStart: "{name} começou", evChat: "horário anunciado no chat", evReg: "inscrições abertas · começa em {t}",
+    optEvAlerts: "Avisar dos eventos: inscrição aberta ou início (lido no chat) e antes dos de horário fixo. Escolha quais pelo sino de cada um na página Eventos", toastGo: "Clique para trazer esse client para a frente", optTicks: "Depois do som de um aviso sobre um client, tocar bipes curtos conforme a posição da conta na lista (1 a 5), para saber qual é sem olhar",
+    a_evReg: "{name}: inscrições abertas", a_evStart: "{name} começou", a_evSoon: "{name} começa em {min} min", evChat: "horário anunciado no chat", evBellOff: "Avisos de {name}: desligados. Clique para ligar.", evBellOn: "Avisos de {name}: ligados. Clique para desligar.", evReg: "inscrições abertas · começa em {t}",
     ev_royale: "PvP individual em 2 rodadas; os campeões das rodadas fazem a final. Inscrição com o Augustus em Giran (abre 30 min antes), mínimo 4 jogadores. 1 personagem por IP/HWID.",
     ev_fakes: "25 jogadores falsos aparecem num local anunciado no chat; 30 min para caçá-los. Nível mínimo 65; fique online e dentro da área. Os 2 que mais matarem fazem um duelo valendo um prêmio aleatório.",
     ev_rats: "Ratos gigantes invadem uma zona sorteada (Ancient Evil's Village, Ixion's Nest, Pendragon's Lair, Sea of Spores ou Fafurion's Nest). Aviso no chat 30 min antes dizendo onde. Horários 13:00 e 20:00 EST.",
@@ -1520,7 +1530,7 @@ const I18N = {
     tipDrag: "Arraste para um monitor; sobre outro client do mapa, para os dois trocarem de lugar; ou para a linha de outra conta, se este jogo for dela", winSwapped: "As duas janelas trocaram de lugar.", tipGrip: "Arraste para mudar a ordem das contas (ou Alt+↑ / Alt+↓ com o nome selecionado)", dropHere: "Solte num monitor para levar a janela, ou na linha da conta certa para trocar",
     accountTip: "Conta: {login}{auto}", autoLoginTag: " (login automático)",
     external: "{n} cliente(s) fora dos slots: PID {pids}",
-    hwidWarn: "O servidor permite até {n} clientes por HWID — o 5º slot deve ser recusado no login.",
+    hwidWarn: "O servidor permite até {n} clientes por HWID — os que passarem disso devem ser recusados no login.",
     notAdmin: "⚠ Painel sem administrador: o Windows vai pedir UAC a cada cliente e o login automático não funciona. Abra pelo atalho da Área de Trabalho.",
     confirmLimit: "Já existem {n} clientes abertos.\nO servidor permite {max} por HWID — o próximo deve ser recusado no login.\n\nAbrir mesmo assim?",
     confirmLimitAll: "Abrir {n} clientes passa do limite de {max} por HWID.\n\nOK = abrir só {room}\nCancelar = abrir todos os {n}",
@@ -1648,8 +1658,8 @@ const I18N = {
     evCancelled: "cancelled ({at})", evEnded: "ended {t} ago", evFeed: "Latest server announcements",
     evFeedEmpty: "No announcement read yet.", evChatOn: "Reading the game chat: announcements update the events by themselves.",
     evChatOff: "To read the announcements, keep a character in game with its window not minimized.",
-    optEvAlerts: "Warn when an event opens registration or starts (read in the chat)",
-    a_evReg: "{name}: registration open", a_evStart: "{name} started", evChat: "time announced in chat", evReg: "registration open · starts in {t}",
+    optEvAlerts: "Event alerts: registration open or start (read in the chat) and ahead of the ones with a fixed time. Choose which with each one's bell on the Events page", toastGo: "Click to bring that client to the front", optTicks: "After the sound of an alert about a client, play short ticks for the account's place in the list (1 to 5), to know which one without looking",
+    a_evReg: "{name}: registration open", a_evStart: "{name} started", a_evSoon: "{name} starts in {min} min", evChat: "time announced in chat", evBellOff: "Alerts for {name}: off. Click to turn on.", evBellOn: "Alerts for {name}: on. Click to turn off.", evReg: "registration open · starts in {t}",
     ev_royale: "Solo PvP in 2 rounds; the round champions meet in the final. Register with Augustus in Giran (opens 30 min before), at least 4 players. 1 character per IP/HWID.",
     ev_fakes: "25 fake players appear at a location announced in chat; 30 min to hunt them. Minimum level 65; stay online and inside the area. The top 2 killers duel for a random grand prize.",
     ev_rats: "Giant rats invade a random zone (Ancient Evil's Village, Ixion's Nest, Pendragon's Lair, Sea of Spores or Fafurion's Nest). Chat warns 30 min before, saying where. At 1:00 PM and 8:00 PM EST.",
@@ -1712,7 +1722,7 @@ const I18N = {
     tipDrag: "Drag onto a monitor; onto another client on the map, so the two trade places; or onto another account’s row if this game is that account’s", winSwapped: "The two windows traded places.", tipGrip: "Drag to change the order of the accounts (or Alt+↑ / Alt+↓ with the name selected)", dropHere: "Drop on a monitor to move the window, or on the right account’s row to swap",
     accountTip: "Account: {login}{auto}", autoLoginTag: " (auto login)",
     external: "{n} client(s) outside the slots: PID {pids}",
-    hwidWarn: "The server allows up to {n} clients per HWID — the 5th slot will likely be refused at login.",
+    hwidWarn: "The server allows up to {n} clients per HWID — any beyond that will likely be refused at login.",
     notAdmin: "⚠ Panel not running as administrator: Windows will ask for UAC on every client and auto login won't work. Use the desktop shortcut.",
     confirmLimit: "{n} clients are already open.\nThe server allows {max} per HWID — the next one will likely be refused at login.\n\nOpen anyway?",
     confirmLimitAll: "Opening {n} clients exceeds the limit of {max} per HWID.\n\nOK = open only {room}\nCancel = open all {n}",
@@ -1840,8 +1850,8 @@ const I18N = {
     evCancelled: "abgesagt ({at})", evEnded: "vor {t} beendet", evFeed: "Letzte Server-Ankündigungen",
     evFeedEmpty: "Noch keine Ankündigung gelesen.", evChatOn: "Lese den Spiel-Chat: Ankündigungen aktualisieren die Events selbst.",
     evChatOff: "Um Ankündigungen zu lesen, einen Charakter im Spiel lassen (Fenster nicht minimiert).",
-    optEvAlerts: "Warnen, wenn ein Event die Anmeldung öffnet oder beginnt (aus dem Chat)",
-    a_evReg: "{name}: Anmeldung offen", a_evStart: "{name} hat begonnen", evChat: "Zeit wird im Chat angekündigt", evReg: "Anmeldung offen · beginnt in {t}",
+    optEvAlerts: "Event-Hinweise: Anmeldung offen oder Beginn (aus dem Chat) und vor denen mit fester Zeit. Welche, wählst du mit der Glocke jedes Events auf der Seite Events", toastGo: "Klicken, um diesen Client nach vorn zu holen", optTicks: "Nach dem Ton eines Hinweises zu einem Client kurze Ticks für den Platz des Kontos in der Liste (1 bis 5) spielen, um ohne Hinsehen zu wissen, welcher es ist",
+    a_evReg: "{name}: Anmeldung offen", a_evStart: "{name} hat begonnen", a_evSoon: "{name} beginnt in {min} Min", evChat: "Zeit wird im Chat angekündigt", evBellOff: "Hinweise für {name}: aus. Klicken zum Einschalten.", evBellOn: "Hinweise für {name}: an. Klicken zum Ausschalten.", evReg: "Anmeldung offen · beginnt in {t}",
     ev_royale: "Solo-PvP in 2 Runden; die Rundensieger treffen sich im Finale. Anmeldung bei Augustus in Giran (öffnet 30 Min. vorher), mindestens 4 Spieler. 1 Charakter pro IP/HWID.",
     ev_fakes: "25 falsche Spieler erscheinen an einem im Chat angekündigten Ort; 30 Min. Jagdzeit. Mindestlevel 65; online und im Gebiet bleiben. Die 2 besten Jäger duellieren sich um einen zufälligen Hauptpreis.",
     ev_rats: "Riesenratten überfallen eine zufällige Zone (Ancient Evil's Village, Ixion's Nest, Pendragon's Lair, Sea of Spores oder Fafurion's Nest). Chat-Warnung 30 Min. vorher mit dem Ort. Um 13:00 und 20:00 EST.",
@@ -1904,7 +1914,7 @@ const I18N = {
     tipDrag: "Auf einen Monitor ziehen; auf einen anderen Client der Karte, damit beide die Plätze tauschen; oder auf die Zeile eines anderen Kontos, wenn dieses Spiel zu ihm gehört", winSwapped: "Die beiden Fenster haben die Plätze getauscht.", tipGrip: "Ziehen, um die Reihenfolge der Konten zu ändern (oder Alt+↑ / Alt+↓ bei ausgewähltem Namen)", dropHere: "Auf einen Monitor ziehen, um das Fenster zu verschieben, oder auf die Zeile des richtigen Kontos zum Tauschen",
     accountTip: "Konto: {login}{auto}", autoLoginTag: " (Auto-Login)",
     external: "{n} Client(s) außerhalb der Slots: PID {pids}",
-    hwidWarn: "Der Server erlaubt bis zu {n} Clients pro HWID — der 5. Slot wird beim Login wahrscheinlich abgelehnt.",
+    hwidWarn: "Der Server erlaubt bis zu {n} Clients pro HWID — weitere werden beim Login wahrscheinlich abgelehnt.",
     notAdmin: "⚠ Panel läuft nicht als Administrator: Windows fragt bei jedem Client nach UAC und Auto-Login funktioniert nicht. Über die Desktop-Verknüpfung öffnen.",
     confirmLimit: "Es sind bereits {n} Clients offen.\nDer Server erlaubt {max} pro HWID — der nächste wird wahrscheinlich abgelehnt.\n\nTrotzdem öffnen?",
     confirmLimitAll: "{n} Clients überschreiten das Limit von {max} pro HWID.\n\nOK = nur {room} öffnen\nAbbrechen = alle {n} öffnen",
@@ -2032,8 +2042,8 @@ const I18N = {
     evCancelled: "cancelado ({at})", evEnded: "terminó hace {t}", evFeed: "Últimos anuncios del servidor",
     evFeedEmpty: "Aún no se leyó ningún anuncio.", evChatOn: "Leyendo el chat del juego: los anuncios actualizan los eventos solos.",
     evChatOff: "Para leer los anuncios, deja un personaje en el juego con su ventana sin minimizar.",
-    optEvAlerts: "Avisar cuando un evento abre inscripciones o empieza (leído en el chat)",
-    a_evReg: "{name}: inscripciones abiertas", a_evStart: "{name} empezó", evChat: "hora anunciada en el chat", evReg: "inscripciones abiertas · empieza en {t}",
+    optEvAlerts: "Avisos de eventos: inscripción abierta o inicio (leído en el chat) y antes de los de horario fijo. Elige cuáles con la campana de cada uno en la página Eventos", toastGo: "Clic para traer ese cliente al frente", optTicks: "Después del sonido de un aviso sobre un cliente, tocar pitidos cortos según el lugar de la cuenta en la lista (1 a 5), para saber cuál es sin mirar",
+    a_evReg: "{name}: inscripciones abiertas", a_evStart: "{name} empezó", a_evSoon: "{name} empieza en {min} min", evChat: "hora anunciada en el chat", evBellOff: "Avisos de {name}: desactivados. Clic para activar.", evBellOn: "Avisos de {name}: activados. Clic para desactivar.", evReg: "inscripciones abiertas · empieza en {t}",
     ev_royale: "PvP individual en 2 rondas; los campeones de cada ronda se enfrentan en la final. Inscríbete con Augustus en Giran (abre 30 min antes), mínimo 4 jugadores. 1 personaje por IP/HWID.",
     ev_fakes: "Aparecen 25 jugadores falsos en un lugar anunciado en el chat; tienes 30 min para cazarlos. Nivel mínimo 65; quédate conectado y dentro del área. Los 2 que más maten se enfrentan en duelo por un gran premio al azar.",
     ev_rats: "Las Giant Rats invaden una zona al azar (Ancient Evil's Village, Ixion's Nest, Pendragon's Lair, Sea of Spores o Fafurion's Nest). El chat avisa 30 min antes y dice dónde. A la 1:00 PM y a las 8:00 PM EST.",
@@ -2096,7 +2106,7 @@ const I18N = {
     tipDrag: "Arrastra a un monitor; sobre otro cliente del mapa, para que los dos cambien de lugar; o a la fila de otra cuenta si este juego es de esa cuenta", winSwapped: "Las dos ventanas cambiaron de lugar.", tipGrip: "Arrastra para cambiar el orden de las cuentas (o Alt+↑ / Alt+↓ con el nombre seleccionado)", dropHere: "Suelta en un monitor para mover la ventana, o en la fila de la cuenta correcta para intercambiar",
     accountTip: "Cuenta: {login}{auto}", autoLoginTag: " (login automático)",
     external: "{n} cliente(s) fuera de los slots: PID {pids}",
-    hwidWarn: "El servidor permite hasta {n} clientes por HWID — el 5.º slot probablemente será rechazado en el login.",
+    hwidWarn: "El servidor permite hasta {n} clientes por HWID — los que pasen de eso probablemente serán rechazados en el login.",
     notAdmin: "⚠ El panel no se está ejecutando como administrador: Windows pedirá UAC en cada cliente y el login automático no funcionará. Usa el acceso directo del escritorio.",
     confirmLimit: "Ya hay {n} clientes abiertos.\nEl servidor permite {max} por HWID — el siguiente probablemente será rechazado en el login.\n\n¿Abrir de todos modos?",
     confirmLimitAll: "Abrir {n} clientes supera el límite de {max} por HWID.\n\nOK = abrir solo {room}\nCancelar = abrir los {n}",
@@ -2378,6 +2388,7 @@ document.addEventListener("click", e => {
   const host = e.target.closest && e.target.closest(".ev, .maplegend");
   if (host) setTimeout(() => { if (host.matches(".ev")) syncExpanded(host); host.querySelectorAll(".lgh").forEach(syncExpanded); }, 0);
 });
+let toastSlot = null;   // the account the notice on show is about: a click brings its game to the front
 let api, S = null, built = false, toastUntil = 0, bossFilter = "all", openBoss = null;
 // craft tab state
 let RECIPES = null, craftFamily = "", openRecipe = null, craftQty = 1, craftFull = true, craftView = "plan", craftData = null, craftCmp = null,
@@ -2830,6 +2841,7 @@ $("#bCompact").onclick = () => {
 // ================================================= icons (stroke = current text colour, so they follow the theme)
 const SVG = body => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const ICON = {
+  bell: SVG('<path d="M4 11.5V7.3a4 4 0 0 1 8 0v4.2l1.2 1.3H2.8zM6.6 14.2a1.5 1.5 0 0 0 2.8 0"/>'),
   play: SVG('<path d="M5 3l8 5-8 5z" fill="currentColor" stroke="none"/>'),
   // a window coming to the front of another
   front: SVG('<rect x="1.5" y="1.8" width="8.5" height="6.4" rx="1"/><rect x="5.5" y="6.6" width="9" height="7" rx="1" fill="currentColor" fill-opacity=".35"/>'),
@@ -3168,6 +3180,9 @@ function build() {
   $("#oCharsel").onchange = e => api.set_option("toCharselect", e.target.checked);
   $("#oBars").checked = S.barAlerts;
   $("#oBars").onchange = e => api.set_option("barAlerts", e.target.checked);
+  $("#oTicks").checked = S.alertTicks;
+  $("#oTicks").onchange = e => api.set_option("alertTicks", e.target.checked);
+  $("#toast").onclick = () => { if (toastSlot != null) api.focus(toastSlot); };
   $("#oEvAlerts").checked = S.eventAlerts;
   $("#oEvAlerts").onchange = e => api.set_option("eventAlerts", e.target.checked);
   $("#oDelay").value = S.loginDelay;
@@ -3374,6 +3389,10 @@ function render() {
   if (S.alerts.length) {
     setText($("#toast"), "🔔 " + S.alerts.map(a => t("a_" + a.k, a)).join(" · "));
     toastUntil = Date.now() + 15000;
+    const about = [...S.alerts].reverse().find(a => a.si != null);   // the last one about a client
+    toastSlot = about ? about.si : null;
+    $("#toast").classList.toggle("go", toastSlot != null);
+    setTitle($("#toast"), toastSlot != null ? t("toastGo") : "");
   }
   $("#toast").style.display = Date.now() < toastUntil ? "block" : "none";
   $("#bPin").classList.toggle("on", S.topmost);
@@ -3552,7 +3571,7 @@ function renderEvents() {
   const sig = evs.map(e => e.key).join(",") + LANG;
   if (box.dataset.sig !== sig) {
     box.dataset.sig = sig;
-    box.innerHTML = evs.map(e => `<div class="ev" data-ev="${e.key}"><div class="top"><span class="nm"></span><span class="when"></span></div>
+    box.innerHTML = evs.map(e => `<div class="ev" data-ev="${e.key}"><div class="top"><span class="nm"></span><button class="bell" data-evbell="${e.key}">${ICON.bell}</button><span class="when"></span></div>
       <div class="det"><div class="how"></div><div><b>${esc(t("evRewards"))}:</b> <span class="drops"></span></div></div></div>`).join("");
     S.events.forEach(e => {
       const el = box.querySelector(`[data-ev="${e.key}"]`);
@@ -3561,8 +3580,21 @@ function renderEvents() {
       el.querySelector(".drops").textContent = e.drops;
       el.classList.toggle("open", evOpen.has(e.key));
       el.onclick = () => { evOpen.has(e.key) ? evOpen.delete(e.key) : evOpen.add(e.key); el.classList.toggle("open"); };
+      el.querySelector(".bell").onclick = async ev => {   // alerts of this event on or off
+        ev.stopPropagation();
+        const cur = S.events.find(x => x.key === e.key);
+        await api.event_alert(e.key, !(cur && cur.alert));
+        loopNow();
+      };
     });
   }
+  S.events.forEach(e => {
+    const b = box.querySelector(`[data-evbell="${e.key}"]`);
+    if (!b) return;
+    setClass(b, "bell" + (e.alert ? " on" : ""));
+    setTitle(b, t(e.alert ? "evBellOn" : "evBellOff", { name: e.name }));
+    if (b.getAttribute("aria-pressed") !== String(!!e.alert)) b.setAttribute("aria-pressed", String(!!e.alert));
+  });
   S.events.forEach(e => {
     const w = box.querySelector(`[data-ev="${e.key}"] .when`);
     setText(w, sts[e.key].txt);

@@ -64,7 +64,7 @@ WARP_CLI = Path(r"C:\Program Files\Cloudflare\Cloudflare WARP\warp-cli.exe")
 SERVER_IP = "148.251.46.248"
 MAX_SLOTS = 5      # default number of account slots for a new install
 SLOT_CAP = 10      # the player can add slots up to this (the server still limits clients per HWID)
-HWID_LIMIT = 4
+HWID_LIMIT = 5
 VOTE_COOLDOWN = 12 * 3600
 PING_INTERVAL = 2.0
 PING_HISTORY = 60
@@ -3683,12 +3683,14 @@ class Api:
         self._gone_slot = {}
         self._last_watch = {}
         self._event_live = {}           # event key -> {"state", "at", "start"} from the announcements
+        self._event_reminded = set()    # (event key, start) already announced ahead of time
         self._announces = deque(maxlen=30)
         self._chat = ChatReader(self._chat_hwnd, self._on_announcement)
         self._events_seen = 0.0  # last time the Events tab was on screen
         self._chat.wanted = lambda: self._data.get("event_alerts", True) or time.time() - self._events_seen < 60
         self._chat.start()
         self._flows = LoginFlows(lambda: self._data.get("lang", "pt"))
+        self._flows.on_focus = self.focus   # a click on a row of the notice brings that client to the front
         self._had_window = [False] * len(self._data["slots"])
         self._autologin_slots = set()  # slots opened by the panel that should log in by themselves
         self._login_lock = threading.Lock()  # one automatic login at a time
@@ -3790,7 +3792,7 @@ class Api:
             if seen(dead, 3, 2.9) and steady("mp", 3) and steady("cp", 3):  # a dead character does not regenerate
                 if armed["dead"]:
                     armed["dead"] = False
-                    self._alert("dead", slot=name)
+                    self._alert("dead", si=i, slot=name)
                     self._flows.set(i, name, "f_dead", "fail")
                     self._keep_bar_picture(name, cap, recent)
             elif bars["hp"] > 5:
@@ -3798,12 +3800,12 @@ class Api:
             hp_low = self._data.get("hp_alert", 30)
             if seen(lambda x: 0 < x["hp"] < hp_low, 2) and armed["hp"]:
                 armed["hp"] = False
-                self._alert("hpLow", slot=name, pct=bars["hp"])
+                self._alert("hpLow", si=i, slot=name, pct=bars["hp"])
             elif bars["hp"] >= min(100, hp_low + 20):
                 armed["hp"] = True
             if seen(lambda x: x["mp"] < 10 and x["hp"] > 0, 2) and armed["mp"]:
                 armed["mp"] = False
-                self._alert("mpLow", slot=name, pct=bars["mp"])
+                self._alert("mpLow", si=i, slot=name, pct=bars["mp"])
             elif bars["mp"] >= 30:
                 armed["mp"] = True
 
@@ -3851,8 +3853,44 @@ class Api:
             if state == "started" and "restart" in ev:  # learn when it spawns
                 self._data.setdefault("event_seen", {})[key] = at
                 self._save()
-            if state in ("reg", "started") and prev.get("state") != state and self._data.get("event_alerts", True):
+            if state in ("reg", "started") and prev.get("state") != state and self._event_wanted(key):
                 self._alert("evReg" if state == "reg" else "evStart", name=ev["name"])
+
+    def _event_wanted(self, key):
+        """Does the player want the alerts of this event? All of them, until one bell is turned off."""
+        keys = self._data.get("event_keys")
+        return self._data.get("event_alerts", True) and (keys is None or key in keys)
+
+    def event_alert(self, key, on):
+        """Turn the alerts of one event on or off (its bell on the Events page)."""
+        known = [e["key"] for e in SERVER_EVENTS]
+        if key not in known:
+            return False
+        with self._lock:
+            keys = set(known if self._data.get("event_keys") is None else self._data["event_keys"])
+            (keys.add if on else keys.discard)(key)
+            self._data["event_keys"] = [k for k in known if k in keys]
+            if on:
+                self._data["event_alerts"] = True  # a bell turned on means alerts are wanted
+            self._save()
+        return True
+
+    def _events_state(self):
+        """The server's events with their last and next start and whether the player wants their
+        alerts; an event whose start is known ahead is announced before it (when its registration
+        opens, or 10 minutes before)."""
+        now, out = time.time(), []
+        for e in SERVER_EVENTS:
+            last, nxt = event_times(e, self._data.get("restart_at"), seen=self._data.get("event_seen", {}).get(e["key"]))
+            wanted = self._event_wanted(e["key"])
+            lead = max(10, e.get("reg", 0)) * 60
+            if wanted and nxt and 0 < nxt - now <= lead and (e["key"], round(nxt / 60)) not in self._event_reminded:
+                self._event_reminded.add((e["key"], round(nxt / 60)))
+                self._alert("evSoon", name=e["name"], min=max(1, round((nxt - now) / 60)))
+            out.append({"key": e["key"], "name": e["name"], "drops": e["drops"], "last": last, "next": nxt,
+                        "kind": "chat" if e.get("chat") else "restart" if "restart" in e else "timed",
+                        "dur": e.get("dur", 120 if "weekly" in e else 30), "reg": e.get("reg", 0), "alert": wanted})
+        return out
 
     def _check_restart(self, when):
         """Every client dropped at once: a server restart, unless it is this PC's internet."""
@@ -3864,9 +3902,15 @@ class Api:
                 self._data.pop("event_seen", None)
                 self._save()
 
-    def _alert(self, key, **args):
-        """Alerts are sent as a code + parameters; the interface translates them."""
+    def _alert(self, key, si=None, **args):
+        """Alerts are sent as a code + parameters; the interface translates them. `si`: the place in
+        the list of the account it is about, so the notice can bring that client to the front and
+        the ticks after the sound say which one it is."""
         winsound.MessageBeep(winsound.MB_ICONASTERISK)
+        if si is not None:
+            args["si"] = si
+            if self._data.get("alert_ticks", True):
+                threading.Thread(target=slot_ticks, args=(si + 1,), daemon=True).start()
         self._alerts.append({"k": key, **args})
 
     def _hwnd(self, i):
@@ -3953,7 +3997,7 @@ class Api:
         for pid in self._watch.crashed:
             k = self._gone_slot.get(pid)
             if k is not None and k < len(self._data["slots"]):
-                self._alert("crashed", slot=self._data["slots"][k])
+                self._alert("crashed", si=k, slot=self._data["slots"][k])
                 self._flows.set(k, self._data["slots"][k], "f_crash", "fail")
         self._gone_slot = {}
         self._check_bars(watch)
@@ -3964,7 +4008,7 @@ class Api:
             threading.Thread(target=self._check_restart, args=(time.time(),), daemon=True).start()
         for pid in dropped:
             k = self._slot_pid.index(pid)
-            self._alert("disconnected", slot=self._data["slots"][k])
+            self._alert("disconnected", si=k, slot=self._data["slots"][k])
             self._flows.set(k, self._data["slots"][k], "f_dc", "fail")
         slots = []
         for i in range(len(self._slot_pid)):
@@ -4592,14 +4636,9 @@ class Api:
                 "toCharselect": self._data.get("to_charselect", True),
                 "restartAt": self._data.get("restart_at"),
                 "barAlerts": self._data.get("bar_alerts", True),
+                "alertTicks": self._data.get("alert_ticks", True),
                 "eventAlerts": self._data.get("event_alerts", True),
-                "events": [dict(zip(("key", "name", "drops", "last", "next", "kind", "dur", "reg"),
-                                    (e["key"], e["name"], e["drops"],
-                                     *event_times(e, self._data.get("restart_at"),
-                                                  seen=self._data.get("event_seen", {}).get(e["key"])),
-                                     "chat" if e.get("chat") else "restart" if "restart" in e else "timed",
-                                     e.get("dur", 120 if "weekly" in e else 30), e.get("reg", 0))))
-                           for e in SERVER_EVENTS],
+                "events": self._events_state(),
                 "eventLive": self._event_live,
                 "announces": list(self._announces)[-12:],
                 "chatReading": self._chat.active,
@@ -5515,6 +5554,8 @@ class Api:
                 threading.Timer(0.3, self._apply_shape).start()
             elif key == "eventAlerts":
                 self._data["event_alerts"] = bool(value)
+            elif key == "alertTicks":
+                self._data["alert_ticks"] = bool(value)
             elif key == "barAlerts":
                 self._data["bar_alerts"] = bool(value)
             elif key == "restartAt":
@@ -5760,6 +5801,15 @@ def make_server(api, token):
     return server
 
 
+def slot_ticks(n):
+    """After the sound of an alert about a client: as many short ticks as that account's place in
+    the list (1 to 5), so the ear knows which client it is."""
+    time.sleep(0.45)
+    for _ in range(max(1, min(5, n))):
+        winsound.Beep(1245, 55)
+        time.sleep(0.09)
+
+
 # ---------------------------------------------------------------- login progress popup
 FLOW_TEXT = {
     "pt": {"title": "L2Axis · Avisos", "wait": "Esperando a tela de login", "typing": "Digitando login",
@@ -5806,13 +5856,13 @@ html,body{margin:0;background:#12100c;height:100%;font:13px 'Segoe UI',system-ui
 .hd{display:flex;align-items:center;gap:8px;color:#f0cf7e;font:15px 'Palatino Linotype','Book Antiqua',Georgia,serif;margin-bottom:4px}
 .hd span{flex:1}.x{cursor:pointer;color:#9c937c;font:12px 'Segoe UI',sans-serif;padding:2px 6px;border-radius:4px}.x:hover{color:#fff;background:#8a2e22}
 .r{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #3a3226}
-.r:first-of-type{border-top:0}.n{font-weight:600;color:#f3e9cc;min-width:86px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r{cursor:pointer}.r:hover .n{color:#f0cf7e}.r:first-of-type{border-top:0}.n{font-weight:600;color:#f3e9cc;min-width:86px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m{flex:1;color:#cbbf9f}.d{width:8px;height:8px;border-radius:50%;flex:none}
 .run .d{background:#f0cf7e;animation:p 1s infinite}.ok .d{background:#7fd36b}.fail .d{background:#e45a4a}
 .fail .m{color:#f08a7a}@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.run .d{animation:none}}
 </style></head><body><div class="box"><div class="hd"><span id="t"></span><b class="x" onclick="pywebview.api.close()">&#10005;</b></div><div id="l"></div></div>
 <script>function set(s){document.getElementById('t').textContent=s.title;
-document.getElementById('l').innerHTML=s.rows.map(r=>'<div class="r '+r.state+'"><i class="d"></i><span class="n"></span><span class="m"></span></div>').join('');
+document.getElementById('l').innerHTML=s.rows.map(r=>'<div class="r '+r.state+'" onclick="pywebview.api.focus('+(+r.slot)+')"><i class="d"></i><span class="n"></span><span class="m"></span></div>').join('');
 [...document.querySelectorAll('.r')].forEach((e,k)=>{e.querySelector('.n').textContent=s.rows[k].name;e.querySelector('.m').textContent=s.rows[k].msg;});
 return Math.ceil(document.getElementById('l').getBoundingClientRect().bottom)+10;}
 </script></body></html>"""
@@ -6397,8 +6447,8 @@ class LoginFlows:
             now = time.time()
             # finished fine for a few seconds: drop the row
             self._flows = {k: f for k, f in self._flows.items() if not (f["state"] == "ok" and now - f["at"] > 6)}
-            rows = [{"name": f["name"], "state": f["state"], "msg": txt.get(f["key"], f["key"])}
-                    for _, f in sorted(self._flows.items())]
+            rows = [{"slot": k, "name": f["name"], "state": f["state"], "msg": txt.get(f["key"], f["key"])}
+                    for k, f in sorted(self._flows.items())]
         return {"title": txt["title"], "rows": rows}
 
     def _place(self, n):
@@ -6475,6 +6525,14 @@ class _FlowApi:
 
     def close(self):
         self._flows.close()
+
+    def focus(self, slot):
+        """A row of the notice was clicked: bring that account's game window to the front."""
+        cb = getattr(self._flows, "on_focus", None)
+        try:
+            return bool(cb and cb(int(slot)))
+        except (TypeError, ValueError):
+            return False
 
 
 def already_running():
