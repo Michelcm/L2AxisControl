@@ -98,6 +98,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
+  img { -webkit-user-drag: none; }   /* a press on a picture that moves a little is a click, not a drag */
   /* dark background: only visible in the leftovers of the window shape, around the medallion */
   html, body { background: var(--base); height: 100%; overflow: hidden; }
   body {
@@ -5275,6 +5276,20 @@ api = new Proxy({}, {
   },
 });
 window.onerror = (m, src, l, c, e) => { try { api.log_js(`${m} @${l}:${c} ${e && e.stack || ""}`); } catch (_) {} };
+// A press that moves a few pixels before the release is still a click. The browser makes it a drag
+// (and the click is lost) when it begins on something draggable: any picture, such as an item icon,
+// and the whole row of an open client, its buttons included. Only what is meant to be dragged
+// starts a drag: the grip, the client chips on the monitors, and the row of an open client taken
+// by its free area.
+let pressEl = null;
+document.addEventListener("mousedown", e => { pressEl = e.target; }, true);
+document.addEventListener("dragstart", e => {
+  const el = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  const own = el && el.closest('[draggable="true"]');
+  const press = pressEl && pressEl.nodeType === 1 ? pressEl : pressEl && pressEl.parentElement;
+  const onControl = own && own.classList.contains("slot") && press && own.contains(press) && press.closest("button, input, select, textarea, .movers");
+  if (!own || onControl) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown", e => {
   if (e.button === 0 && !e.target.closest(".tbtn, button, input")) { e.preventDefault(); api.drag_start(); }
 }));
