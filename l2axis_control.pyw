@@ -912,6 +912,13 @@ def wait_for_anchor(hwnd_of, name, alive, timeout, interval=0.8):
 _BAR_X0, _BAR_X1 = 20, 173
 _BAR_ROWS = {"cp": 29, "hp": 43, "mp": 56}
 _BAR_GAPS = (34, 47, 60)
+# The rows right above and below the CP and HP bars and above the MP bar: dark too, and out of reach
+# of the XP bar, whose frame blinks light over the line under the MP bar when XP is at 100%.
+_BAR_EDGES = (23, 34, 36, 47, 49)
+_BAR_NEAR = {"cp": (23, 34), "hp": (36, 47), "mp": (49,)}
+# The rows of each bar under its light top edge. The label and the numbers are drawn over them
+# with a dark edge, so no single row is free of holes: a column is judged over all of them.
+_BAR_BODY = {"cp": range(26, 34), "hp": range(39, 47), "mp": range(52, 60)}
 _status_pos = {"mtime": None, "pos": (0, 0)}
 
 
@@ -971,31 +978,60 @@ def parse_bars(raw, w):
         o = (y * w + x) * 4
         return raw[o + 2], raw[o + 1], raw[o]  # r, g, b
 
-    # the dark lines between the bars must be there along the whole width
-    for y in _BAR_GAPS:
-        if any(max(px_at(x, y)) > 0x48 for x in range(_BAR_X0, _BAR_X1, 6)):
-            return None
+    def is_fill(name, r, g, bl):
+        """The colour of a filled bar: CP and HP are red-yellow, MP is blue."""
+        return (r > bl + 50) if name != "mp" else (bl > r + 50)
+
     # the bars themselves (filled or empty) are never black; a loading screen is
     for y in _BAR_ROWS.values():
         if sum(max(px_at(x, y)) for x in range(_BAR_X0, _BAR_X1, 8)) / len(range(_BAR_X0, _BAR_X1, 8)) < 0x30:
             return None
-    out = {}
-    for name, y in _BAR_ROWS.items():
-        filled, text = [], 0
+    out, fills = {}, {}
+    for name, body in _BAR_BODY.items():
+        cols = []  # per column: True filled, None letters or numbers, False neither
         for x in range(_BAR_X0, _BAR_X1):
-            r, g, bl = px_at(x, y)
-            if min(r, g, bl) > 0xB0:  # the white numbers drawn over the bar: neither full nor empty
-                filled.append(None)
-                text += 1
-                continue
-            filled.append((r > bl + 50) if name != "mp" else (bl > r + 50))
+            fill = text = 0
+            for y in body:
+                r, g, bl = px_at(x, y)
+                if min(r, g, bl) > 0xB0:  # the white of the letters and numbers
+                    text += 1
+                elif is_fill(name, r, g, bl):
+                    fill += 1
+            cols.append(True if fill >= 3 else None if text else False)
+        # the dark edge of a letter: a column with neither, right beside one with text
+        filled = [None if c is False and None in cols[max(0, i - 1):i + 2] else c for i, c in enumerate(cols)]
+        # under the label the bar only shows on its last row: enough to tell where a short bar ends
+        filled = [True if c is None and is_fill(name, *px_at(_BAR_X0 + i, body[-1])) else c for i, c in enumerate(filled)]
         last = max((i for i, f in enumerate(filled) if f), default=-1)
         if last >= 0:
-            # a bar fills from the left: before its end, (almost) everything that is not text is filled
+            # a bar fills from its own left end: its first column is filled and nothing is just before
+            # it (a status window a few pixels aside would give numbers a little off)
+            before = sum(1 for y in body if is_fill(name, *px_at(_BAR_X0 - 2, y)))
+            if filled[0] is not True or before >= 3:
+                return None
+            # before its end, (almost) everything that is not text is filled
             span = [f for f in filled[:last + 1] if f is not None]
             if span and sum(span) / len(span) < 0.8:
                 return None
         out[name] = round(100 * (last + 1) / (_BAR_X1 - _BAR_X0))
+        fills[name] = filled
+    # The window is really there: the dark lines between the bars, along the whole width...
+    if any(max(px_at(x, y)) > 0x48 for y in _BAR_GAPS for x in range(_BAR_X0, _BAR_X1, 6)):
+        # ...or, when the line under the MP bar is lit (the XP bar at 100% blinks) or the lines are a
+        # little lighter, the dark rows around the bars, with at least one bar seen standing out
+        # from its own: a filled stretch clearly brighter than the rows right above and below it.
+        if any(max(px_at(x, y)) > 0x60 for y in _BAR_EDGES for x in range(_BAR_X0, _BAR_X1, 6)):
+            return None
+
+        def stands_out(name):
+            cols = [x for x in range(_BAR_X0, _BAR_X1, 3) if fills[name][x - _BAR_X0]]
+            if len(cols) < 6:
+                return False
+            ok = sum(1 for x in cols
+                     if all(max(px_at(x, y)) <= 0.7 * max(max(px_at(x, yy)) for yy in _BAR_BODY[name]) for y in _BAR_NEAR[name]))
+            return ok >= 0.9 * len(cols)
+        if not any(stands_out(name) for name in _BAR_ROWS):
+            return None
     if out["hp"] == 0:
         # an empty HP bar is an even dark track at both ends (the numbers are in the middle)
         ends = [px_at(x, _BAR_ROWS["hp"]) for x in list(range(_BAR_X0 + 3, _BAR_X0 + 31)) + list(range(_BAR_X1 - 31, _BAR_X1 - 3))]
