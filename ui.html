@@ -602,6 +602,21 @@
   .spd td.kd { width: 30px; font-size: 9px; color: var(--dim); }
   .spd td.kd.sp { color: var(--spot); }
   .spd tr.noplace td { color: var(--dim); }
+  /* the wish list: a star on each item, and the starred items above the Wishes view */
+  .spi .fav { all: unset; flex: none; width: 14px; text-align: center; cursor: pointer; color: var(--fav-off); }
+  .spi .fav:hover { color: var(--text-hi); }
+  .spi .fav.on { color: var(--gold-hi); }
+  .spi .fav:focus-visible { outline: 1px solid var(--focus); }
+  .spwish { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 5px; font-size: 10px; color: var(--dim); }
+  .spwish .wi { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 2px 0 3px; border: 1px solid var(--line); border-radius: var(--r); color: var(--text); }
+  .spwish .wi .ico { width: 14px; height: 14px; }
+  .spwish .wi button { all: unset; width: 14px; height: 14px; display: grid; place-items: center; cursor: pointer; color: var(--dim); border-radius: 3px; }
+  .spwish .wi button:hover { color: #fff; background: var(--close-hover-hi); }
+  .spwish .wi button svg { width: 8px; height: 8px; }
+  .spwish button.b { height: 19px; font-size: 10px; }
+  .spi .wv { display: inline-flex; align-items: center; gap: 2px; font-size: 9px; color: var(--dim); }
+  .spi .wv .ico { width: 16px; height: 16px; }
+  .spi .wv.sp { color: var(--spot); }
   .spd .sh { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 2px; min-width: 8px; min-height: 12px; }
   .spd .sh:hover { color: var(--text-hi); }
   .spd .sh.on { color: var(--gold-hi); }
@@ -1181,12 +1196,14 @@
       <div class="bmode">
         <button class="b on" data-spm="item" data-i18n="spByItem"></button>
         <button class="b" data-spm="mob" data-i18n="spByMob"></button>
+        <button class="b" data-spm="wish" data-i18n="spByWish"></button>
         <span class="bsep"></span>
         <button class="b on" data-spk="all" data-i18n="spKAll"></button>
         <button class="b" data-spk="drop" data-i18n="srcDrop"></button>
         <button class="b" data-spk="spoil" data-i18n="srcSpoil"></button>
         <span class="small" id="spInfo"></span>
       </div>
+      <div class="spwish" id="spWish" hidden></div>
       <div class="panel" style="padding:2px" id="spList"></div>
       <div class="small" style="margin-top:3px" data-i18n="spNote"></div>
       <div class="spsrv" id="spSrv"></div>
@@ -1527,7 +1544,7 @@ const I18N = {
     spc_enchant: "Enchant", spc_gear: "Equipamento", spc_dye: "Tinturas", spc_other: "Outros",
     spLvTip: "Nível dos mobs que dão o item", spBestTip: "Melhor chance entre esses mobs",
     tabSpoil: "Drops", spQ: "Item, mob ou área…", spAll: "Tudo", spMat: "Materiais", spRec: "Receitas", spOther: "Outros",
-    spByItem: "Por item", spByMob: "Por mob / área", spInfoItems: "{n} itens", spInfoMobs: "{n} mobs", spMobs: "{n} mobs",
+    spByItem: "Por item", spByMob: "Por mob / área", spWishMap: "Os {n} melhores no mapa", spWishNone: "Nenhum mob nesta faixa de nível dá os itens marcados.", spWishEmpty: "Marque com ★ os itens que você quer, na lista Por item. Aqui aparecem os mobs que dão mais deles juntos, na faixa de nível escolhida.", spWishOff: "Tirar da lista de desejos", spWishOn: "Pôr na lista de desejos", spByWish: "★ Desejos", spInfoItems: "{n} itens", spInfoMobs: "{n} mobs", spMobs: "{n} mobs",
     spk_material: "material", spk_recipe: "receita", spk_other: "outro", spNone: "Nada encontrado.", spMissQ: "Falta algum item ou mob do L2Axis? No jogo: Alt+B > Database > procure o item > Show Monsters, e passe as páginas. O painel guarda sozinho.", spNoneQ: "Nada encontrado. Se no L2Axis o item existe, ensine o painel: no jogo, Alt+B > Database > procure o item > Show Monsters, e passe as páginas.",
     spYieldTip: "Média de itens por mob (chance × quantidade média)", spSortTip: "Clique para ordenar por esta coluna; de novo, inverte", spCount: "{n} pontos de spawn",
     spPick: "Clique num ponto verde para ver o caminho.", spHMob: "Mob", spHLv: "Nv", spHArea: "Área", spHChance: "Chance", spHQty: "Qtd", spHAvg: "Média", sideSpoil: "Mapa — spoil",
@@ -1719,7 +1736,7 @@ const I18N = {
     spc_enchant: "Enchant", spc_gear: "Gear", spc_dye: "Dyes", spc_other: "Other",
     spLvTip: "Level of the monsters that give it", spBestTip: "Best chance among these monsters",
     tabSpoil: "Drops", spQ: "Item, monster or area…", spAll: "All", spMat: "Materials", spRec: "Recipes", spOther: "Other",
-    spByItem: "By item", spByMob: "By monster / area", spInfoItems: "{n} items", spInfoMobs: "{n} monsters", spMobs: "{n} monsters",
+    spByItem: "By item", spByMob: "By monster / area", spWishMap: "The best {n} on the map", spWishNone: "No monster in this level range gives the starred items.", spWishEmpty: "Star the items you want with ★ in the By item list. Here you get the monsters that give the most of them together, in the level range you choose.", spWishOff: "Take off the wish list", spWishOn: "Put on the wish list", spByWish: "★ Wishes", spInfoItems: "{n} items", spInfoMobs: "{n} monsters", spMobs: "{n} monsters",
     spk_material: "material", spk_recipe: "recipe", spk_other: "other", spNone: "Nothing found.", spMissQ: "Missing an L2Axis item or monster? In game: Alt+B > Database > search the item > Show Monsters, and go through the pages. The panel keeps them by itself.", spNoneQ: "Nothing found. If the item exists on L2Axis, teach the panel: in game, Alt+B > Database > search the item > Show Monsters, and go through the pages.",
     spYieldTip: "Average items per monster (chance × average amount)", spSortTip: "Click to sort by this column; again to reverse", spCount: "{n} spawn points",
     spPick: "Click a green spot to see the way.", spHMob: "Monster", spHLv: "Lv", spHArea: "Area", spHChance: "Chance", spHQty: "Qty", spHAvg: "Avg", sideSpoil: "Map — spoil",
@@ -1911,7 +1928,7 @@ const I18N = {
     spc_enchant: "Enchant", spc_gear: "Ausrüstung", spc_dye: "Färbemittel", spc_other: "Andere",
     spLvTip: "Level der Monster, die es geben", spBestTip: "Beste Chance unter diesen Mobs",
     tabSpoil: "Drops", spQ: "Item, Monster oder Gebiet…", spAll: "Alle", spMat: "Materialien", spRec: "Rezepte", spOther: "Andere",
-    spByItem: "Nach Item", spByMob: "Nach Monster / Gebiet", spInfoItems: "{n} Items", spInfoMobs: "{n} Monster", spMobs: "{n} Monster",
+    spByItem: "Nach Item", spByMob: "Nach Monster / Gebiet", spWishMap: "Die besten {n} auf der Karte", spWishNone: "Kein Mob in diesem Levelbereich gibt die markierten Items.", spWishEmpty: "Markiere mit ★ die gewünschten Items in der Liste Nach Item. Hier stehen die Mobs, die am meisten davon zusammen geben, im gewählten Levelbereich.", spWishOff: "Von der Wunschliste nehmen", spWishOn: "Auf die Wunschliste", spByWish: "★ Wünsche", spInfoItems: "{n} Items", spInfoMobs: "{n} Monster", spMobs: "{n} Monster",
     spk_material: "Material", spk_recipe: "Rezept", spk_other: "anderes", spNone: "Nichts gefunden.", spMissQ: "Fehlt ein L2Axis-Item oder -Monster? Im Spiel: Alt+B > Database > Item suchen > Show Monsters, und die Seiten durchgehen. Das Panel speichert sie selbst.", spNoneQ: "Nichts gefunden. Gibt es das Item auf L2Axis, zeig es dem Panel: im Spiel Alt+B > Database > Item suchen > Show Monsters und die Seiten durchblättern.",
     spYieldTip: "Items pro Mob im Mittel (Chance × mittlere Menge)", spSortTip: "Klicken, um nach dieser Spalte zu sortieren; nochmal kehrt um", spCount: "{n} Spawnpunkte",
     spPick: "Klick auf einen grünen Punkt zeigt den Weg.", spHMob: "Monster", spHLv: "Lv", spHArea: "Gebiet", spHChance: "Chance", spHQty: "Menge", spHAvg: "Ø", sideSpoil: "Karte — Spoil",
@@ -2103,7 +2120,7 @@ const I18N = {
     spc_enchant: "Enchant", spc_gear: "Equipo", spc_dye: "Tintes", spc_other: "Otros",
     spLvTip: "Nivel de los monstruos que lo dan", spBestTip: "Mejor probabilidad entre estos mobs",
     tabSpoil: "Drops", spQ: "Ítem, monstruo o zona…", spAll: "Todo", spMat: "Materiales", spRec: "Recetas", spOther: "Otros",
-    spByItem: "Por ítem", spByMob: "Por monstruo / zona", spInfoItems: "{n} ítems", spInfoMobs: "{n} monstruos", spMobs: "{n} monstruos",
+    spByItem: "Por ítem", spByMob: "Por monstruo / zona", spWishMap: "Los {n} mejores en el mapa", spWishNone: "Ningún mob de este rango de nivel da los ítems marcados.", spWishEmpty: "Marca con ★ los ítems que quieres en la lista Por ítem. Aquí salen los mobs que dan más de ellos juntos, en el rango de nivel elegido.", spWishOff: "Quitar de la lista de deseos", spWishOn: "Poner en la lista de deseos", spByWish: "★ Deseos", spInfoItems: "{n} ítems", spInfoMobs: "{n} monstruos", spMobs: "{n} monstruos",
     spk_material: "material", spk_recipe: "receta", spk_other: "otro", spNone: "No se encontró nada.", spMissQ: "¿Falta un ítem o monstruo de L2Axis? En el juego: Alt+B > Database > busca el ítem > Show Monsters, y recorre las páginas. El panel los guarda solo.", spNoneQ: "No se encontró nada. Si el ítem existe en L2Axis, enséñaselo al panel: en el juego, Alt+B > Database > busca el ítem > Show Monsters, y pasa las páginas.",
     spYieldTip: "Media de ítems por mob (probabilidad × cantidad media)", spSortTip: "Clic para ordenar por esta columna; otra vez, invierte", spCount: "{n} puntos de aparición",
     spPick: "Haz clic en un punto verde para ver el camino.", spHMob: "Monstruo", spHLv: "Nv", spHArea: "Zona", spHChance: "Prob.", spHQty: "Cant.", spHAvg: "Prom.", sideSpoil: "Mapa — spoil",
@@ -3753,6 +3770,48 @@ function renderTimers() {
 }
 
 // ================================================= spoil
+const wishHas = iid => (S.wish || []).includes(+iid);
+// star or unstar an item; the lists show it at once and the panel keeps it
+async function wishToggle(iid) {
+  const on = !wishHas(iid);
+  S.wish = on ? [...(S.wish || []), +iid] : S.wish.filter(x => x !== +iid);
+  renderSpoil();
+  S.wish = await api.wish(+iid, on);
+  renderSpoil();
+}
+// Wishes: the monsters (in the level range and the lists on show) that give starred items. First the
+// ones a player can walk to, then by how many different starred items they give, then by how good they
+// are at it (each item's average against the best monster for that item).
+function spWishRows(q) {
+  const wish = new Set((S.wish || []).filter(id => SPOIL.items[id]));
+  const per = {}, best = {};
+  for (const [mid, m] of Object.entries(SPOIL.mobs)) {
+    if (!spLevelOk(m.level)) continue;
+    if (q && !m.name.toLowerCase().includes(q) && !(m.area || "").toLowerCase().includes(q)) continue;
+    for (const r of spRows(m)) {
+      if (!wish.has(r[0])) continue;
+      (per[mid] = per[mid] || []).push(r);
+      best[r[0]] = Math.max(best[r[0]] || 0, spYield(r[1], r[2], r[3]));
+    }
+  }
+  return Object.entries(per).map(([mid, rs]) => {
+    const top = {};   // the best row of each item for this monster
+    for (const r of rs) if (!top[r[0]] || spYield(r[1], r[2], r[3]) > spYield(top[r[0]][1], top[r[0]][2], top[r[0]][3])) top[r[0]] = r;
+    const rows = Object.values(top).sort((a, b) => spYield(b[1], b[2], b[3]) / best[b[0]] - spYield(a[1], a[2], a[3]) / best[a[0]]);
+    const m = SPOIL.mobs[mid];
+    return { mid, m, rows, score: rows.reduce((n, r) => n + spYield(r[1], r[2], r[3]) / (best[r[0]] || 1), 0), placed: m.spots.length ? 1 : 0 };
+  }).sort((a, b) => b.placed - a.placed || b.rows.length - a.rows.length || b.score - a.score || a.m.level - b.m.level);
+}
+function spWishBar(list) {
+  const box = $("#spWish"), wish = (S.wish || []).filter(id => SPOIL.items[id]);
+  box.hidden = spMode !== "wish";
+  if (box.hidden) return;
+  const placed = list.filter(x => x.placed).slice(0, 12).map(x => x.mid);
+  setHTML(box, wish.length
+    ? wish.map(id => `<span class="wi">${ico(id)}${esc(SPOIL.items[id].name)}<button data-spwish="${id}" title="${esc(t("spWishOff"))}" aria-label="${esc(t("spWishOff") + ": " + SPOIL.items[id].name)}">${SVG_X}</button></span>`).join("") +
+      (placed.length ? `<button class="b" data-spwishmap="${placed.join(",")}">🗺 ${esc(t("spWishMap", { n: placed.length }))}</button>` : "")
+    : esc(t("spWishEmpty")));
+}
 let SPOIL = null, spMode = "item", spOpen = null, spKind = "all", spFull = null;  // spFull: the open row shows every source
 const SP_ROWS = 40;  // sources shown at first in an open row
 const spKinds = () => spKind === "all" ? ["drop", "spoil"] : [spKind];
@@ -3831,7 +3890,7 @@ const spItemOk = iid => {
   const it = SPOIL.items[iid] || {};
   return (!spCat || spCatOf(it) === spCat) && (spGrade === "" || String(it.grade ?? 0) === spGrade);
 };
-const spSig = () => [LANG, spMode, spKind, spFull, spSortBy && spSortBy.key + spSortBy.dir, $("#spQ").value.trim().toLowerCase(), spCat, spGrade, $("#spSort").value, $("#spGroup").value,
+const spSig = () => [LANG, spMode, spKind, spFull, (S.wish || []).join(), spSortBy && spSortBy.key + spSortBy.dir, $("#spQ").value.trim().toLowerCase(), spCat, spGrade, $("#spSort").value, $("#spGroup").value,
   $("#spMin").value, $("#spMax").value, spOpen, [...spCollapsed].join()].join("|");
 // the monsters (in the level range) that give an item, best first
 function spItemSources(iid) {
@@ -3924,7 +3983,7 @@ function spToggle(row) {
   spFull = null;
   if (spOpen) {
     row.classList.add("open");
-    row.insertAdjacentHTML("afterend", spMode === "item" ? spItemDetail(id) : spMobDetail(id));
+    row.insertAdjacentHTML("afterend", spMode === "item" ? spItemDetail(id) : spMobDetail(id));  // Wishes lists monsters too
     const n = row.querySelector(".n");
     if (n) n.setAttribute("aria-expanded", "true");
   }
@@ -3937,6 +3996,9 @@ async function renderSpoil() {
   spSrvLine();
   const q = $("#spQ").value.trim().toLowerCase(), sort = $("#spSort").value, group = $("#spGroup").value;
   $("#spGroup").style.display = spMode === "item" ? "" : "none";  // the monster list has no groups
+  $("#spSort").style.display = spMode === "wish" ? "none" : "";    // Wishes has its own order
+  ["#spCats", "#spGrades"].forEach(id => { $(id).style.display = spMode === "wish" ? "none" : ""; });
+  if (spMode !== "wish") spWishBar([]);
   const box = $("#spList");
   const sig = spSig();
   if (box.dataset.sig === sig) return;
@@ -3962,7 +4024,7 @@ async function renderSpoil() {
                      grade: (a, b) => (b.it.grade ?? -1) - (a.it.grade ?? -1) || b.best - a.best || a.it.name.localeCompare(b.it.name) }[sort] || ((a, b) => b.best - a.best);
     rows.sort(sorter);
     setText($("#spInfo"), t("spInfoItems", { n: rows.length }));
-    const rowHtml = r => `<div class="spi ${spOpen === r.iid ? "open" : ""}" data-spi="${r.iid}">${spGradeBadge(r.it)}${ico(r.iid)}
+    const rowHtml = r => `<div class="spi ${spOpen === r.iid ? "open" : ""}" data-spi="${r.iid}"><button class="fav${wishHas(r.iid) ? " on" : ""}" data-spwish="${r.iid}" aria-pressed="${wishHas(r.iid)}" title="${esc(t(wishHas(r.iid) ? "spWishOff" : "spWishOn"))}">★</button>${spGradeBadge(r.it)}${ico(r.iid)}
         <span class="sv"${r.it.srv ? ` title="${esc(t("spSrvTip"))}"` : ""}>${r.it.srv ? "✓" : ""}</span><span class="n">${esc(r.it.name)}${r.it.rate && r.it.rate < 100 && !/%/.test(r.it.name) ? ` <span class="rt">${r.it.rate}%</span>` : ""}</span>
         <span class="lv2" title="${esc(t("spLvTip"))}">${r.lo === r.hi ? r.lo : r.lo + "–" + r.hi}</span>
         <span class="bc" title="${esc(t("spBestTip"))}">${fmtChance(r.bestChance)}</span>
@@ -3983,6 +4045,17 @@ async function renderSpoil() {
           (closed ? "" : g.map(rowHtml).join(""));
       }).join("");
     }
+  } else if (spMode === "wish") {
+    const list = spWishRows(q);
+    spWishBar(list);
+    setText($("#spInfo"), t("spInfoMobs", { n: list.length }));
+    const showT = esc(t("bmShow"));
+    html = list.map(({ mid, m, rows }) => `<div class="spi ${spOpen === mid ? "open" : ""}" data-spi="${mid}"><span class="c" style="width:18px">${m.level}</span>
+        <span class="n">${m.boss ? "♛ " : ""}${esc(m.name)}</span><span class="spvs">${rows.slice(0, 5).map(([iid, c, lo, hi, , k]) =>
+          `<span class="wv${k === "spoil" ? " sp" : ""}" title="${esc((items[iid] || {}).name + " · " + t(k === "spoil" ? "srcSpoil" : "srcDrop") + " · " + fmtChance(c) + (Math.max(lo, hi) > 1 ? " · " + spQty(lo, hi) : ""))}">${ico(iid)}${fmtChance(c)}</span>`).join("")}</span>
+        <span class="k">${esc(spArea(m))}</span>
+        ${m.spots && m.spots.length ? `<button class="b" data-spmap="${mid}" title="${showT}" aria-label="${showT}">🗺</button>` : ""}</div>` + (spOpen === mid ? spMobDetail(mid) : "")).join("");
+    if (!(S.wish || []).length) html = "";
   } else {
     // monsters (or an area) -> what they give
     const list = Object.entries(mobs).filter(([, m]) => spLevelOk(m.level) &&
@@ -4017,7 +4090,7 @@ async function renderSpoil() {
   }
   // what the panel cannot know until the player opens it in game
   if (html && q) html += `<div class="small" style="padding:4px 6px">${esc(t("spMissQ"))}</div>`;
-  box.innerHTML = html || `<div class="small" style="padding:6px">${esc(t(q ? "spNoneQ" : "spNone"))}</div>`;
+  box.innerHTML = html || `<div class="small" style="padding:6px">${esc(t(spMode === "wish" ? ((S.wish || []).length ? "spWishNone" : "spWishEmpty") : q ? "spNoneQ" : "spNone"))}</div>`;
 }
 // open the side map on a monster's spawn spots (with every monster that gives the item, if one is chosen)
 function openSpoilMap(itemId, mobId) {
@@ -4073,7 +4146,7 @@ function renderSpoilMap() {
     lb.dataset.sig = lsig;
     const rows = spoilMap.mobs.map(mid => {
       const m = SPOIL.mobs[mid];
-      const sp = spoilMap.item ? m.spoil.find(([i]) => String(i) === String(spoilMap.item)) : null;
+      const sp = spoilMap.item ? spRows(m).find(([i]) => String(i) === String(spoilMap.item)) : null;
       return { mid, m, y: sp ? spYield(sp[1], sp[2], sp[3]) : 0, c: sp ? sp[1] : null };
     }).sort((a, b) => b.y - a.y);
     lb.innerHTML = (spoilMap.item ? `<div class="sb" style="cursor:default">${ico(spoilMap.item)}<b class="n">${esc((SPOIL.items[spoilMap.item] || {}).name || "")}</b></div>` : "") +
@@ -4091,7 +4164,19 @@ function renderSpoilMap() {
   layoutMap();
   renderRoute();
 }
+function openWishMap(ids) {   // the best monsters of the wish list on the side map
+  const m = SPOIL.mobs[ids[0]];
+  spoilMap = { item: null, mobs: ids, mob: ids[0], spot: m && m.spots[0] ? m.spots[0].slice(0, 3) : null };
+  setBossMode("map", false, true);
+  setTimeout(() => { centerOnPoint(spoilMap.spot); loadRoute(); }, 350);
+}
 function initSpoil() {
+  $("#spWish").addEventListener("click", e => {
+    const off = e.target.closest("[data-spwish]");
+    if (off) { wishToggle(off.dataset.spwish); return; }
+    const map = e.target.closest("[data-spwishmap]");
+    if (map) openWishMap(map.dataset.spwishmap.split(","));
+  });
   ["#spQ", "#spMin", "#spMax"].forEach(id => $(id).oninput = () => renderSpoil());
   $("#spSort").onchange = () => renderSpoil();
   $("#spGroup").onchange = () => renderSpoil();
@@ -4099,6 +4184,8 @@ function initSpoil() {
   $("#spList").addEventListener("click", e => {
     const mapBtn = e.target.closest("[data-spmap]");
     if (mapBtn) { openSpoilMap(mapBtn.dataset.spitem || null, mapBtn.dataset.spmap); return; }
+    const star = e.target.closest("[data-spwish]");
+    if (star) { wishToggle(star.dataset.spwish); return; }
     const sortBtn = e.target.closest("[data-spsort]");
     if (sortBtn) {
       const key = sortBtn.dataset.spsort;

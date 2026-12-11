@@ -66,6 +66,7 @@ MAX_SLOTS = 5      # default number of account slots for a new install
 SLOT_CAP = 10      # the player can add slots up to this (the server still limits clients per HWID)
 HWID_LIMIT = 5
 GROUP_CAP = 8   # named groups of accounts
+WISH_CAP = 40   # items on the wish list of the Drops page
 VOTE_COOLDOWN = 12 * 3600
 PING_INTERVAL = 2.0
 PING_HISTORY = 60
@@ -4573,6 +4574,22 @@ class Api:
         err = board_reader_set(bool(on))
         return {"ok": err is None, "error": err, "state": board_reader_state()}
 
+    def wish(self, item_id, on):
+        """Put an item on the wish list of the Drops page, or take it off. Returns the list."""
+        with self._lock:
+            wish = [int(i) for i in self._data.get("wish", [])]
+            try:
+                item_id = int(item_id)
+            except (TypeError, ValueError):
+                return wish
+            if on and item_id not in wish and len(wish) < WISH_CAP:
+                wish.append(item_id)
+            elif not on and item_id in wish:
+                wish.remove(item_id)
+            self._data["wish"] = wish
+            self._save()
+            return wish
+
     def boss_fav(self, bid, fav):
         with self._lock:
             if bid in self._data["bosses"]:
@@ -4641,6 +4658,7 @@ class Api:
                 "barAlerts": self._data.get("bar_alerts", True),
                 "alertTicks": self._data.get("alert_ticks", True),
                 "groups": self._data.get("groups", []), "groupCap": GROUP_CAP,
+                "wish": self._data.get("wish", []),
                 "eventAlerts": self._data.get("event_alerts", True),
                 "events": self._events_state(),
                 "eventLive": self._event_live,
