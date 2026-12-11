@@ -3694,6 +3694,9 @@ class Api:
         self._chat.start()
         self._flows = LoginFlows(lambda: self._data.get("lang", "pt"))
         self._flows.on_focus = self.focus   # a click on a row of the notice brings that client to the front
+        self._hotkey = PanelHotkey(self._toggle_shown)
+        if self._data.get("hotkey") in HOTKEYS:
+            self._hotkey.choose(self._data["hotkey"])
         self._had_window = [False] * len(self._data["slots"])
         self._autologin_slots = set()  # slots opened by the panel that should log in by themselves
         self._login_lock = threading.Lock()  # one automatic login at a time
@@ -4658,6 +4661,8 @@ class Api:
                 "barAlerts": self._data.get("bar_alerts", True),
                 "alertTicks": self._data.get("alert_ticks", True),
                 "groups": self._data.get("groups", []), "groupCap": GROUP_CAP,
+                "idleOpacity": self._data.get("idle_opacity", 1.0),
+                "hotkey": self._data.get("hotkey", ""), "hotkeyOk": self._hotkey.ok, "hotkeys": list(HOTKEYS),
                 "wish": self._data.get("wish", []),
                 "eventAlerts": self._data.get("event_alerts", True),
                 "events": self._events_state(),
@@ -5635,6 +5640,12 @@ class Api:
             elif key == "opacity":
                 self._data["opacity"] = max(0.5, min(1.0, float(value)))
                 self._apply_opacity()
+            elif key == "idleOpacity":
+                self._data["idle_opacity"] = max(0.2, min(1.0, float(value)))
+                self._apply_opacity()
+            elif key == "hotkey":
+                self._data["hotkey"] = value if value in HOTKEYS else ""
+                self._hotkey.choose(self._data["hotkey"])
             elif key == "char" and isinstance(value, dict):
                 cls = value.get("cls") if value.get("cls") in CHAR_CLASSES else ""
                 race = value.get("race") if value.get("race") in {c[0] for c in CHAR_CLASSES.values()} else ""
@@ -5712,16 +5723,67 @@ class Api:
         self._apply_opacity(hwnd)
         return True
 
-    def _apply_opacity(self, hwnd=None):
-        """Whole-window transparency (layered window alpha): the only kind WebView2 honours."""
-        hwnd = hwnd or self._own_hwnd()
+    def _panel_hwnd(self):
+        """The panel's own window, also while the show/hide key has it hidden."""
+        hwnd = self._own_hwnd()
+        if hwnd:
+            self._main_hwnd = hwnd
+            return hwnd
+        hwnd = getattr(self, "_main_hwnd", None)
+        return hwnd if hwnd and user32.IsWindow(hwnd) else None
+
+    def _toggle_shown(self):
+        """The show/hide key: hide the panel (it keeps running and warning), or bring it back as
+        it was, without taking the keyboard from the game."""
+        hwnd = self._panel_hwnd()
+        if not hwnd:
+            return
+        if user32.IsWindowVisible(hwnd) and not user32.IsIconic(hwnd):
+            user32.ShowWindow(hwnd, 0)   # SW_HIDE
+        else:
+            user32.ShowWindow(hwnd, 4)   # SW_SHOWNOACTIVATE (also brings a minimized window back)
+
+    def _alpha_target(self):
+        """How opaque the window should be now (0..255): the chosen transparency, or the fainter
+        one while the pointer is away from the panel."""
+        opacity = max(0.5, min(1.0, float(self._data.get("opacity", 1.0))))
+        idle = max(0.2, min(1.0, float(self._data.get("idle_opacity", 1.0))))
+        if not getattr(self, "_hovered", True):
+            opacity = min(opacity, idle)
+        return int(round(255 * opacity))
+
+    def _apply_opacity(self, hwnd=None, smooth=False):
+        """Whole-window transparency (layered window alpha): the only kind WebView2 honours.
+        `smooth`: go there in a few steps (the pointer came or went)."""
+        hwnd = hwnd or self._panel_hwnd()
         if not hwnd:
             return
         ex = user32.GetWindowLongW(hwnd, -20)  # GWL_EXSTYLE
         if not ex & 0x80000:  # WS_EX_LAYERED
             user32.SetWindowLongW(hwnd, -20, ex | 0x80000)
-        alpha = int(round(255 * max(0.5, min(1.0, float(self._data.get("opacity", 1.0))))))
-        user32.SetLayeredWindowAttributes(hwnd, 0, alpha, 2)  # LWA_ALPHA
+        target = self._alpha_target()
+        start = getattr(self, "_alpha", target)
+        self._alpha = target
+        if not smooth or start == target:
+            user32.SetLayeredWindowAttributes(hwnd, 0, target, 2)  # LWA_ALPHA
+            return
+
+        def ramp():
+            for k in range(1, 7):
+                if self._alpha != target:   # the pointer changed its mind: the newer ramp wins
+                    return
+                user32.SetLayeredWindowAttributes(hwnd, 0, round(start + (target - start) * k / 6), 2)
+                time.sleep(0.025)
+        threading.Thread(target=ramp, daemon=True).start()
+
+    def hover(self, on):
+        """The pointer came over the panel (or the panel has the keyboard), or left it."""
+        on = bool(on)
+        if on != getattr(self, "_hovered", True):
+            self._hovered = on
+            if float(self._data.get("idle_opacity", 1.0)) < 1.0:
+                self._apply_opacity(smooth=True)
+        return on
 
     def ui_ready(self):
         """Called by the interface once it is built: applies the window shape."""
@@ -5873,6 +5935,65 @@ def make_server(api, token):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+# The key that shows or hides the panel: choice in Options -> (modifiers, virtual key).
+# Modifiers: Alt 1, Ctrl 2, Shift 4; 0x4000 = no repeat while held.
+HOTKEYS = {
+    "ctrl+alt+l": (0x4003, 0x4C),
+    "ctrl+alt+space": (0x4003, 0x20),
+    "ctrl+shift+f12": (0x4006, 0x7B),
+    "pause": (0x4000, 0x13),
+}
+
+
+class PanelHotkey(threading.Thread):
+    """One system-wide key for the panel (RegisterHotKey): Windows itself hands the key over when
+    it is pressed. Nothing is watched, and nothing goes to the game."""
+
+    def __init__(self, on_press):
+        super().__init__(daemon=True)
+        self._on = on_press
+        self._want = ""
+        self.ok = None          # None: no key asked for; True / False: Windows gave it or refused (in use)
+        self._tid = None
+        self._up = threading.Event()
+
+    def choose(self, choice):
+        self._want = choice if choice in HOTKEYS else ""
+        if not self.is_alive():
+            self.start()
+            self._up.wait(2)
+        else:
+            user32.PostThreadMessageW(self._tid, 0x8000, 0, 0)  # WM_APP: the choice changed
+
+    def run(self):
+        msg = wintypes.MSG()
+        user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)   # gives this thread its message queue
+        self._tid = kernel32.GetCurrentThreadId()
+        held = False
+
+        def register():
+            nonlocal held
+            if held:
+                user32.UnregisterHotKey(None, 1)
+                held = False
+            if self._want:
+                mods, key = HOTKEYS[self._want]
+                held = bool(user32.RegisterHotKey(None, 1, mods, key))
+                self.ok = held
+            else:
+                self.ok = None
+        register()
+        self._up.set()
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            if msg.message == 0x0312:      # WM_HOTKEY
+                try:
+                    self._on()
+                except Exception:
+                    log_error("hotkey", traceback.format_exc())
+            elif msg.message == 0x8000:
+                register()
 
 
 def slot_ticks(n):

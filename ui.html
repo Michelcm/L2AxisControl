@@ -375,8 +375,10 @@
   /* named groups of accounts: one button opens the group, the small one beside it edits it */
   .groups { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 5px; }
   .groups .grp { display: inline-flex; }
-  .groups .grp button.b:first-child { border-radius: var(--r) 0 0 var(--r); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .groups .grp button.b:first-child i { font-style: normal; color: var(--dim); margin-left: 4px; }
+  .groups .grp button.b:first-child { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--r) 0 0 var(--r); max-width: 170px; white-space: nowrap; }
+  .groups .grp button.b:first-child svg { flex: none; width: 9px; height: 9px; }
+  .groups .grp button.b:first-child span { overflow: hidden; text-overflow: ellipsis; }
+  .groups .grp button.b:first-child i { font-style: normal; color: var(--dim); }
   .groups .grp button.b.ico { border-left: 0; border-radius: 0 var(--r) var(--r) 0; width: 20px; }
   .groups .grp button.b.ico svg { width: 11px; height: 11px; }
   .groups button.b { height: 19px; font-size: 10px; }
@@ -1334,6 +1336,11 @@
         <label class="chk"><input type="checkbox" id="oTop"><i></i><span data-i18n="optTop"></span></label>
         <div class="orow"><label class="lbl small" for="oOpacity" data-i18n="optOpacity"></label>
           <input type="range" id="oOpacity" min="0.5" max="1" step="0.01"><span class="pct" id="oOpacityPct"></span></div>
+        <div class="orow"><label class="lbl small" for="oIdle" data-i18n="optIdle"></label>
+          <input type="range" id="oIdle" min="0.2" max="1" step="0.01"><span class="pct" id="oIdlePct"></span></div>
+        <div class="orow"><label class="lbl small" for="oHotkey" data-i18n="optHotkey"></label>
+          <select class="e" id="oHotkey"></select></div>
+        <div class="small" id="oHotkeyMsg"></div>
         <div class="orow" role="group" aria-labelledby="lblScale"><span class="lbl small" id="lblScale" data-i18n="optScale"></span>
           <button class="b" data-scale="1">100%</button><button class="b" data-scale="1.15">115%</button>
           <button class="b" data-scale="1.3">130%</button></div>
@@ -1698,7 +1705,7 @@ const I18N = {
     rdDone: "Instalado. Abra o jogo de novo e entre em Alt+B → Bosses.",
     rdRemoved: "Removido: o interface.u original voltou. Abra o jogo de novo.",
     optTop: "Sempre por cima dos outros programas", optAbout: "Sobre o painel e créditos",
-    optOpacity: "Transparência do painel", sysMessage: "Mensagem do Sistema",
+    optOpacity: "Transparência do painel", keySpace: "Espaço", optHotkeyBusy: "Essa tecla já está em uso por outro programa: escolha outra.", optHotkeyOn: "Escondido, o painel continua rodando e avisando. A mesma tecla, ou abrir o atalho de novo, traz ele de volta.", optHotkeyOff: "nenhuma", optHotkey: "Tecla para mostrar / esconder o painel", optIdle: "Com o mouse fora do painel", sysMessage: "Mensagem do Sistema",
     aboutGenericName: "L2Axis Control", aboutGenericServer: "Painel da comunidade · L2Axis High Five x15",
     aboutGenericThanks: "Feito por jogadores para a comunidade L2Axis.", aboutSign: "— os jogadores do L2Axis",
     tipGm: "GM {name} — L2Axis", aboutTitle: "Sobre", linkMail: "E-mail do GM",
@@ -1890,7 +1897,7 @@ const I18N = {
     rdDone: "Installed. Start the game again and open Alt+B → Bosses.",
     rdRemoved: "Removed: the original interface.u is back. Start the game again.",
     optTop: "Always on top of other programs", optAbout: "About the panel & credits",
-    optOpacity: "Panel transparency", sysMessage: "System Message",
+    optOpacity: "Panel transparency", keySpace: "Space", optHotkeyBusy: "That key is already taken by another program: choose another.", optHotkeyOn: "While hidden, the panel keeps running and warning. The same key, or opening the shortcut again, brings it back.", optHotkeyOff: "none", optHotkey: "Key to show / hide the panel", optIdle: "With the pointer away from the panel", sysMessage: "System Message",
     aboutGenericName: "L2Axis Control", aboutGenericServer: "Community panel · L2Axis High Five x15",
     aboutGenericThanks: "Made by players for the L2Axis community.", aboutSign: "— the players of L2Axis",
     tipGm: "GM {name} — L2Axis", aboutTitle: "About", linkMail: "Email the GM",
@@ -2082,7 +2089,7 @@ const I18N = {
     rdDone: "Installiert. Starte das Spiel neu und öffne Alt+B → Bosses.",
     rdRemoved: "Entfernt: die originale interface.u ist zurück. Starte das Spiel neu.",
     optTop: "Immer über anderen Programmen", optAbout: "Über das Panel & Credits",
-    optOpacity: "Transparenz des Panels", sysMessage: "Systemnachricht",
+    optOpacity: "Transparenz des Panels", keySpace: "Leertaste", optHotkeyBusy: "Diese Taste ist schon von einem anderen Programm belegt: wähle eine andere.", optHotkeyOn: "Verborgen läuft das Panel weiter und warnt. Dieselbe Taste oder ein erneutes Öffnen der Verknüpfung holt es zurück.", optHotkeyOff: "keine", optHotkey: "Taste zum Zeigen / Verbergen des Panels", optIdle: "Wenn der Zeiger nicht über dem Panel ist", sysMessage: "Systemnachricht",
     aboutGenericName: "L2Axis Control", aboutGenericServer: "Community-Panel · L2Axis High Five x15",
     aboutGenericThanks: "Von Spielern für die L2Axis-Community gemacht.", aboutSign: "— die Spieler von L2Axis",
     tipGm: "GM {name} — L2Axis", aboutTitle: "Über", linkMail: "GM per E-Mail",
@@ -2274,7 +2281,7 @@ const I18N = {
     rdDone: "Instalado. Reinicia el juego y abre Alt+B → Bosses.",
     rdRemoved: "Quitado: volvió el interface.u original. Reinicia el juego.",
     optTop: "Siempre encima de otros programas", optAbout: "Acerca del panel y créditos",
-    optOpacity: "Transparencia del panel", sysMessage: "System Message",
+    optOpacity: "Transparencia del panel", keySpace: "Espacio", optHotkeyBusy: "Esa tecla ya la usa otro programa: elige otra.", optHotkeyOn: "Oculto, el panel sigue funcionando y avisando. La misma tecla, o abrir el acceso directo otra vez, lo trae de vuelta.", optHotkeyOff: "ninguna", optHotkey: "Tecla para mostrar / ocultar el panel", optIdle: "Con el ratón fuera del panel", sysMessage: "System Message",
     aboutGenericName: "L2Axis Control", aboutGenericServer: "Panel de la comunidad · L2Axis High Five x15",
     aboutGenericThanks: "Hecho por jugadores para la comunidad de L2Axis.", aboutSign: "— los jugadores de L2Axis",
     tipGm: "GM {name} — L2Axis", aboutTitle: "Acerca de", linkMail: "Escribir al GM",
@@ -3027,7 +3034,7 @@ function renderGroups() {
     box.dataset.sig = sig;
     box.innerHTML = groups.map((g, k) => {
       const names = g.slots.map(i => (S.slots[i] || {}).name).filter(Boolean).join(", ");
-      return `<span class="grp"><button class="b gold" data-gopen="${k}" title="${esc(t("grpOpenTip", { names }))}">${ICON.play} ${esc(g.name)}<i>${g.slots.length}</i></button><button class="b ico" data-gedit="${k}" title="${esc(t("grpEditTip"))}" aria-label="${esc(t("grpEditTip") + ": " + g.name)}">${ICON.edit}</button></span>`;
+      return `<span class="grp"><button class="b gold" data-gopen="${k}" title="${esc(t("grpOpenTip", { names }))}">${ICON.play}<span>${esc(g.name)}</span><i>${g.slots.length}</i></button><button class="b ico" data-gedit="${k}" title="${esc(t("grpEditTip"))}" aria-label="${esc(t("grpEditTip") + ": " + g.name)}">${ICON.edit}</button></span>`;
     }).join("") + (groups.length < (S.groupCap || 8) ? `<button class="b add" data-gedit="-1">${esc(t("grpNew"))}</button>` : "");
     box.querySelectorAll("[data-gedit]").forEach(b => b.onclick = () => groupDlg(+b.dataset.gedit));
     box.querySelectorAll("[data-gopen]").forEach(b => b.onclick = () => openGroup(+b.dataset.gopen));
@@ -3315,6 +3322,16 @@ function build() {
   };
   $("#oTop").checked = S.topmost;
   $("#oTop").onchange = e => api.set_option("topmost", e.target.checked);
+  // fainter while the pointer is away (100% = as chosen above)
+  const showIdle = v => { $("#oIdlePct").textContent = +v >= 1 ? "—" : Math.round(v * 100) + "%"; };
+  $("#oIdle").value = S.idleOpacity; showIdle(S.idleOpacity);
+  let idleTimer = null;
+  $("#oIdle").oninput = e => { showIdle(e.target.value); clearTimeout(idleTimer); idleTimer = setTimeout(() => api.set_option("idleOpacity", e.target.value), 40); };
+  // the key that shows or hides the panel
+  const keyName = k => k.split("+").map(p => ({ ctrl: "Ctrl", alt: "Alt", shift: "Shift", space: t("keySpace"), pause: "Pause" }[p] || p.toUpperCase())).join(" + ");
+  $("#oHotkey").innerHTML = `<option value="">${esc(t("optHotkeyOff"))}</option>` + (S.hotkeys || []).map(k => `<option value="${k}">${esc(keyName(k))}</option>`).join("");
+  $("#oHotkey").value = S.hotkey || "";
+  $("#oHotkey").onchange = async e => { await api.set_option("hotkey", e.target.value); loopNow(); };
   $("#oAbout").onclick = () => $("#gmBadge").click();
   document.documentElement.style.setProperty("--op", 1);
   const applyScale = v => {
@@ -3516,6 +3533,7 @@ function render() {
   document.querySelector(".status").classList.toggle("toasting", Date.now() < toastUntil);
   $("#bPin").classList.toggle("on", S.topmost);
   $("#oTop").checked = S.topmost;
+  setText($("#oHotkeyMsg"), S.hotkey ? t(S.hotkeyOk === false ? "optHotkeyBusy" : "optHotkeyOn") : "");
   $("#bCompact").classList.toggle("on", S.compact);
 
   // compact: a line per open client (state, name, HP and MP); a click brings it to the front
@@ -5202,6 +5220,17 @@ document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown"
   if (e.button === 0 && !e.target.closest(".tbtn, button, input")) { e.preventDefault(); api.drag_start(); }
 }));
 loop();
+
+let overPanel = true, hoverSent = true, hoverTimer = null;
+function reportHover() {
+  clearTimeout(hoverTimer);
+  const on = overPanel || document.hasFocus();
+  hoverTimer = setTimeout(() => { if (on !== hoverSent) { hoverSent = on; api.hover(on); } }, on ? 0 : 600);   // leaving waits a little
+}
+document.documentElement.addEventListener("mouseenter", () => { overPanel = true; reportHover(); });
+document.documentElement.addEventListener("mouseleave", () => { overPanel = false; reportHover(); });
+window.addEventListener("focus", reportHover);
+window.addEventListener("blur", reportHover);
 
 // ------------------------------------------------ pixel art
 // Sprites baked by the scripts in tools/pixelart/. Nothing here runs at rest: the animation loop only lives
