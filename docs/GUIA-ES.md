@@ -70,7 +70,8 @@ Lo básico de la ventana:
 
 - **Mover:** arrastra la barra de título.
 - **Cambiar el tamaño:** arrastra el borde derecho, el borde inferior o la esquina inferior derecha.
-- **▲ (Modo compacto):** muestra solo ping, pérdida y clientes. Haz clic de nuevo para expandir.
+- **▲ (Modo compacto):** muestra solo ping, pérdida y clientes, y una línea por cliente abierto con su HP y MP; haz clic
+  en una línea para traer ese cliente al frente. Haz clic en ▲ de nuevo para expandir.
 - **_ y ✕:** minimizar y cerrar.
 - **Menú lateral:** las páginas están en la columna de la izquierda (Clientes, Red, Bosses, Craft, Drops, Votos,
   Eventos, Timers, Opciones). En una ventana baja solo se ven los iconos; pasa el ratón para ver el nombre.
@@ -87,6 +88,10 @@ de la ventana del juego, lo que ayuda cuando tienes varias abiertas). **+ Nueva 
 Para cambiar el **orden de las cuentas**, arrastra la cuenta por el asa de puntos al inicio de su fila (o, con el
 nombre seleccionado, **Alt+↑** / **Alt+↓**). La cuenta se lleva su login guardado, la posición guardada de la ventana
 y el juego abierto.
+
+**Grupos:** con **+ Grupo** le das un nombre a un conjunto de cuentas (por ejemplo *Farm* o *PvP*). El botón del grupo
+abre esas cuentas juntas, cada una con su login automático, y cuando todas tengan ventana las posiciones guardadas
+vuelven solas. El lápiz de al lado edita o borra el grupo.
 
 Botones de cada fila:
 
@@ -165,6 +170,10 @@ necesitan la ventana del juego **sin minimizar**. Puedes desactivar las alertas 
 
 ![Ventana de alertas](img/alerts.png)
 
+Un aviso sobre un cliente (murió, HP o MP bajo, se cayó, se cerró) lleva hasta él: **haz clic en el aviso**, en el
+panel o en la ventanita de la esquina, y ese juego viene al frente. Después del sonido suenan pitidos cortos según el
+lugar de la cuenta en la lista (1 a 5), para saber cuál es sin mirar; se puede desactivar en Opciones → Panel → Avisos.
+
 ## 8. Eventos
 
 ![Página Eventos](img/events.png)
@@ -183,6 +192,10 @@ actualiza los eventos solo — inscripciones abiertas, empezó, terminó, cancel
 Los eventos que dependen del reinicio del servidor (Lucky Pig, los Spirits) muestran *esperando un anuncio* hasta que el
 panel los ve anunciados una vez; después calcula los siguientes.
 
+Cada evento tiene una **campana**: déjala encendida solo en los que quieres que te avisen (por ejemplo Super Lucky Pig
+y Zombie Apocalypse). Los de horario fijo también avisan antes de empezar (cuando abre la inscripción, o 10 minutos
+antes), incluso sin leer el chat.
+
 ## 9. Las otras páginas
 
 | Página | Uso |
@@ -192,7 +205,7 @@ panel los ve anunciados una vez; después calcula los siguientes.
 | ![Craft](img/craft.png) | **Craft:** elige tu raza y tu clase arriba. **Recetas** muestra los ítems top; haz clic en uno para ver el paso a paso, los materiales y dónde dropean. **Mi plan** muestra el mejor ítem para cada slot de tu clase. En **Comparar**, un arma de mago se mide por M.Atk (con la velocidad de casteo al lado); las demás, por daño estimado. |
 | ![Votos](img/votes.png) | **Votos:** haz clic en **Votar** en un sitio para abrirlo e iniciar su temporizador de 12 horas. **Abrir disponibles ★** abre los principales. Luego escribe **.vote** en el juego. Vota con WARP/VPN **desactivado**: los sitios de votación revisan tu IP. |
 | ![Timers](img/timers.png) | **Timers:** escribe un nombre y un tiempo (`1:30` = 1 h 30 min) y haz clic en **Agregar**, o usa uno predefinido. Suena un pitido cuando termina. |
-| ![Opciones](img/options.png) | **Opciones**, en cuatro partes. **Panel:** idioma, siempre encima, transparencia, tamaño del texto, login automático y alertas. **Chat y avisos:** perfiles listos (Original del juego, PvP, Farm, Spoil) para los colores del chat, mensajes cortos y avisos arriba en la pantalla con sonido (skill que entró, resistida o esquivada, shots agotados, buff quitado, spoil activado), con una vista previa y **Personalizar** para ajustar cada ítem; se ve la próxima vez que inicies el juego. **Mobs e ítems:** busca un ítem (ej. Steel Mold) y márcalo; los monstruos que lo dan por spoil muestran el título sobre la cabeza (en L2Axis, el "Lv 85*" del servidor) en el color elegido, y el nombre del ítem lleva una marca y el color de los ítems top (se ve rosa/morado). Vaciar la lista y aplicar deja todo como estaba. En **En el objetivo**, "Iconos de Spoil y Drop en el objetivo" le pone al objetivo dos iconos con lo que dice el Alt+B del servidor sobre el monstruo: solo filas exactas que abriste en Alt+B (páginas de ítems en Database), y el texto dice cuántos ítems faltan por conocer. **Enlaces:** enlaces de L2Axis y accesos directos a las carpetas del juego. **Acerca del panel y créditos** muestra los créditos. En **Personalizar**, *Skill usada → En pantalla* muestra el nombre de cada skill que usas, pequeño y en el lugar de la pantalla que elijas: cuando salga ¡FALLÓ! arriba, se ve qué skill fue. |
+| ![Opciones](img/options.png) | **Opciones**, en cuatro partes. **Panel:** idioma, siempre encima, transparencia, tamaño del texto, login automático y alertas. **Chat y avisos:** perfiles listos (Original del juego, PvP, Farm, Spoil) para los colores del chat, mensajes cortos y avisos arriba en la pantalla con sonido (skill que entró, resistida o esquivada, shots agotados, buff quitado, spoil activado), con una vista previa y **Personalizar** para ajustar cada ítem; se ve la próxima vez que inicies el juego. **Mobs e ítems:** busca un ítem (ej. Steel Mold) y márcalo; los monstruos que lo dan por spoil muestran el título sobre la cabeza (en L2Axis, el "Lv 85*" del servidor) en el color elegido, y el nombre del ítem lleva una marca y el color de los ítems top (se ve rosa/morado). Vaciar la lista y aplicar deja todo como estaba. En **En el objetivo**, "Iconos de Spoil y Drop en el objetivo" le pone al objetivo dos iconos con lo que dice el Alt+B del servidor sobre el monstruo: solo filas exactas que abriste en Alt+B (páginas de ítems en Database), y el texto dice cuántos ítems faltan por conocer. **Enlaces:** enlaces de L2Axis y accesos directos a las carpetas del juego. **Acerca del panel y créditos** muestra los créditos. En **Personalizar**, *Skill usada → En pantalla* muestra el nombre de cada skill que usas, pequeño y en el lugar de la pantalla que elijas: cuando salga ¡FALLÓ! arriba, se ve qué skill fue. En **Panel → Ventana** hay una **tecla para mostrar / ocultar el panel** y una transparencia propia para cuando el ratón no está encima. |
 
 ### Mapa de bosses
 
@@ -228,6 +241,8 @@ La página **Drops** responde "¿dónde consigo esto?" y "¿qué da este mob?", 
   primero). Las listas largas muestran los 40 primeros y un botón **Mostrar todos**.
 - **Por mob / zona:** escribe un mob o una zona (p. ej. *Hardin*) para ver todo lo que da cada mob de allí.
 - **Drop + spoil / Drop / Spoil:** elige qué entra en la lista.
+- **★ Deseos:** marca con ★ los ítems que quieres; la vista Deseos muestra los mobs que dan más de ellos juntos, en el
+  rango de nivel elegido, y abre los mejores en el mapa.
 - **Categorías:** materiales, intermedios (materiales que también se craftean), piezas de equipo, recetas, enchant,
   equipo, tintes y otros, cada una con su cuenta; recetas, piezas y equipo también por **grado** (D … S84). Sin
   búsqueda, la lista viene agrupada por categoría: haz clic en un grupo para abrirlo.

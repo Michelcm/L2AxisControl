@@ -70,7 +70,8 @@ Basics of the window:
 
 - **Move:** drag the title bar.
 - **Resize:** drag the right edge, the bottom edge or the bottom-right corner.
-- **▲ (compact):** shows only ping, loss and clients. Click again to expand.
+- **▲ (compact):** shows only ping, loss and clients, and a line per open client with its HP and MP; click a line to
+  bring that client to the front. Click ▲ again to expand.
 - **_ and ✕:** minimize and close.
 - **Side menu:** the pages are in the column on the left (Clients, Network, Bosses, Craft, Drops, Votes, Events,
   Timers, Options). In a short window only the icons show; hover one for its name.
@@ -85,6 +86,10 @@ which helps when you have several open). **+ New account** adds a row (up to 10)
 
 To change the **order of the accounts**, drag an account by the dotted grip at the start of its row (or, with the
 name selected, **Alt+↑** / **Alt+↓**). The account takes its saved login, saved window position and open game along.
+
+**Groups:** with **+ Group** you give a name to a set of accounts (for example *Farm* or *PvP*). The group's button
+opens those accounts together, each with its own auto-login, and once all of them have a window the saved positions
+come back by themselves. The pencil beside it edits or deletes the group.
 
 Buttons on each row:
 
@@ -163,6 +168,10 @@ Each alert fires once and re-arms when things are back to normal. HP/MP/death al
 
 ![Alerts window](img/alerts.png)
 
+An alert about a client (died, HP or MP low, dropped, closed) leads to it: **click the notice**, in the panel or in
+the small corner window, and that game comes to the front. After the sound, short ticks play for the account's place
+in the list (1 to 5), so you know which one without looking; this can be turned off in Options → Panel → Alerts.
+
 ## 8. Events
 
 ![Events page](img/events.png)
@@ -181,6 +190,10 @@ announcements at the bottom.
 Events that depend on the server restart (Lucky Pig, the Spirits) show *waiting for an announcement* until the panel
 sees them announced once; after that it calculates the next ones.
 
+Each event has a **bell**: leave it lit only on the ones you want to be told about (for example Super Lucky Pig and
+Zombie Apocalypse). The ones with a fixed time also warn before they start (when registration opens, or 10 minutes
+before), even without reading the chat.
+
 ## 9. The other pages
 
 | Page | Use |
@@ -190,7 +203,7 @@ sees them announced once; after that it calculates the next ones.
 | ![Craft](img/craft.png) | **Craft:** choose your race and class at the top. **Recipes** lists the top items; click one for the step-by-step, the materials and where they drop. **My plan** shows the best item for each slot of your class. In **Compare**, a mage's weapon is measured by M.Atk (with the casting speed beside it); the others by estimated damage. |
 | ![Votes](img/votes.png) | **Votes:** click **Vote** on a site to open it and start its 12-hour timer. **Open available ★** opens the main ones. Then type **.vote** in game. Vote with WARP/VPN **off**: the vote sites check your IP. |
 | ![Timers](img/timers.png) | **Timers:** type a name and a time (`1:30` = 1 h 30 min) and click **Add**, or use a preset. It beeps when it ends. |
-| ![Options](img/options.png) | **Options**, in four parts. **Panel:** language, always on top, transparency, text size, auto-login and alert settings. **Chat & alerts:** ready-made profiles (Game default, PvP, Farm, Spoil) for the chat colours, short messages and alerts at the top of the screen with a sound (skill landed, resisted or dodged, shots running out, buff removed, spoil activated), with a preview and **Customise** to set each item; it shows the next time the game starts. **Mobs & items:** search an item (e.g. Steel Mold) and mark it; the monsters that give it by spoil get the title over their head (on L2Axis, the server's "Lv 85*") in the chosen colour, and the item's name gets a mark and the top items' colour (it shows pink/purple). Emptying the list and applying puts everything back. Under **On the target**, "Spoil and Drop icons on the target" gives the target two icons with what the server's Alt+B says about the monster: only exact rows you have opened in Alt+B (item pages in Database), and the text says how many items are still unknown. **Links:** L2Axis links and shortcuts to the game folders. **About** shows the credits. Under **Customize**, *Skill used → On screen* shows the name of every skill you use, small and in the place of the screen you choose: when FAILED! comes up at the top, you can see which skill it was. |
+| ![Options](img/options.png) | **Options**, in four parts. **Panel:** language, always on top, transparency, text size, auto-login and alert settings. **Chat & alerts:** ready-made profiles (Game default, PvP, Farm, Spoil) for the chat colours, short messages and alerts at the top of the screen with a sound (skill landed, resisted or dodged, shots running out, buff removed, spoil activated), with a preview and **Customise** to set each item; it shows the next time the game starts. **Mobs & items:** search an item (e.g. Steel Mold) and mark it; the monsters that give it by spoil get the title over their head (on L2Axis, the server's "Lv 85*") in the chosen colour, and the item's name gets a mark and the top items' colour (it shows pink/purple). Emptying the list and applying puts everything back. Under **On the target**, "Spoil and Drop icons on the target" gives the target two icons with what the server's Alt+B says about the monster: only exact rows you have opened in Alt+B (item pages in Database), and the text says how many items are still unknown. **Links:** L2Axis links and shortcuts to the game folders. **About** shows the credits. Under **Customize**, *Skill used → On screen* shows the name of every skill you use, small and in the place of the screen you choose: when FAILED! comes up at the top, you can see which skill it was. Under **Panel → Window** there is a **key to show / hide the panel** and a transparency of its own for when the pointer is not over it. |
 
 ### Bosses map
 
@@ -226,6 +239,8 @@ The **Drops** page answers "where do I get this?" and "what does this monster gi
   the first 40 and a **Show all** button.
 - **By monster / area:** type a monster or an area (e.g. *Hardin*) to see everything each monster there gives.
 - **Drop + spoil / Drop / Spoil:** choose what goes into the list.
+- **★ Wishes:** star the items you want with ★; the Wishes view shows the monsters that give the most of them
+  together, in the level range you choose, and opens the best ones on the map.
 - **Categories:** materials, intermediates (materials that are also crafted), gear parts, recipes, enchant, gear, dyes
   and other, each with its count; recipes, parts and gear also by **grade** (D … S84). With no search, the list comes
   grouped by category: click a group to open it.
