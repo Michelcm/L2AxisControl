@@ -372,6 +372,18 @@
   .slot .movers button.b { height: 16px; min-width: 18px; padding: 0 4px; font-size: 10px; }
   .slot[draggable="true"] { cursor: grab; }
   .slot.dragging { opacity: .45; }
+  /* named groups of accounts: one button opens the group, the small one beside it edits it */
+  .groups { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 5px; }
+  .groups .grp { display: inline-flex; }
+  .groups .grp button.b:first-child { border-radius: var(--r) 0 0 var(--r); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .groups .grp button.b:first-child i { font-style: normal; color: var(--dim); margin-left: 4px; }
+  .groups .grp button.b.ico { border-left: 0; border-radius: 0 var(--r) var(--r) 0; width: 20px; }
+  .groups .grp button.b.ico svg { width: 11px; height: 11px; }
+  .groups button.b { height: 19px; font-size: 10px; }
+  .groups .add { color: var(--dim); border-style: dashed; }
+  .gaccs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin: 4px 0; max-height: 132px; overflow-y: auto; }
+  .gaccs label.chk { margin: 2px 0; color: var(--text); min-width: 0; }
+  .gaccs label.chk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .slot .grip { flex: none; width: 7px; height: 11px; cursor: grab; opacity: .6;
                 background: radial-gradient(circle, var(--dim) 1px, transparent 1.3px) 0 0 / 4px 4px; }
   .slot .grip:hover { opacity: 1; background-image: radial-gradient(circle, var(--gold-hi) 1px, transparent 1.3px); }
@@ -1076,6 +1088,7 @@
         <button class="b" id="bMinAll" data-i18n="btnMinAll"></button>
         <button class="b" id="bCloseAll" data-i18n="btnCloseAll"></button>
       </div>
+      <div class="groups" id="groups"></div>
       <div id="slots" class="slots"></div>
       <div class="small" id="external"></div>
       <div class="warn" id="hwidWarn"></div>
@@ -1404,6 +1417,22 @@
   </div>
   </div>
 
+  <div class="modal" id="grpModal">
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+      <div class="title"><div class="name" style="text-align:center" id="gTitle" data-i18n="grpTitle"></div></div>
+      <div class="form">
+        <div class="f"><label for="gName" data-i18n="grpName"></label><input class="e" id="gName" maxlength="20" spellcheck="false" autocomplete="off"></div>
+        <div class="gaccs" id="gAccs"></div>
+        <div class="note" data-i18n="grpNote"></div>
+      </div>
+      <div class="row">
+        <button class="b gold" id="gSave" data-i18n="btnSave"></button>
+        <button class="b" id="gDel" data-i18n="btnDelete"></button>
+        <button class="b" id="gCancel" data-i18n="btnCancel"></button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="accModal">
     <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="aTitle">
       <div class="title"><div class="name" style="text-align:center" id="aTitle"></div></div>
@@ -1541,7 +1570,7 @@ const I18N = {
     stopped: "parado", opening: "abrindo…", runningInfo: "PID {pid} · RAM {ram} · aberto há {up}", auto: "auto",
     optBars: "Avisar quando um personagem morrer ou ficar com HP/MP baixo (só com a janela do jogo não minimizada)",
     stInGame: "no jogo", stLoading: "conectado, fora do jogo", stDc: "DESCONECTADO", stOnline: "online {t}",
-    tipDrag: "Arraste para um monitor; sobre outro client do mapa, para os dois trocarem de lugar; ou para a linha de outra conta, se este jogo for dela", winSwapped: "As duas janelas trocaram de lugar.", tipGrip: "Arraste para mudar a ordem das contas (ou Alt+↑ / Alt+↓ com o nome selecionado)", dropHere: "Solte num monitor para levar a janela, ou na linha da conta certa para trocar",
+    tipDrag: "Arraste para um monitor; sobre outro client do mapa, para os dois trocarem de lugar; ou para a linha de outra conta, se este jogo for dela", winSwapped: "As duas janelas trocaram de lugar.", tipGrip: "Arraste para mudar a ordem das contas (ou Alt+↑ / Alt+↓ com o nome selecionado)", grpNote: "O botão do grupo abre essas contas juntas, cada uma com o seu login automático. Quando todas tiverem janela, as posições salvas em Salvar posições voltam sozinhas.", grpAllOpen: "As contas de {name} já estão abertas.", grpEditTip: "Editar o grupo", grpOpenTip: "Abrir juntas: {names}", grpNew: "+ Grupo", grpName: "Nome", grpTitle: "Grupo de contas", dropHere: "Solte num monitor para levar a janela, ou na linha da conta certa para trocar",
     accountTip: "Conta: {login}{auto}", autoLoginTag: " (login automático)",
     external: "{n} cliente(s) fora dos slots: PID {pids}",
     hwidWarn: "O servidor permite até {n} clientes por HWID — os que passarem disso devem ser recusados no login.",
@@ -1733,7 +1762,7 @@ const I18N = {
     stopped: "stopped", opening: "opening…", runningInfo: "PID {pid} · RAM {ram} · up {up}", auto: "auto",
     optBars: "Warn when a character dies or runs low on HP/MP (only while its game window is not minimized)",
     stInGame: "in game", stLoading: "connected, not in game", stDc: "DISCONNECTED", stOnline: "online {t}",
-    tipDrag: "Drag onto a monitor; onto another client on the map, so the two trade places; or onto another account’s row if this game is that account’s", winSwapped: "The two windows traded places.", tipGrip: "Drag to change the order of the accounts (or Alt+↑ / Alt+↓ with the name selected)", dropHere: "Drop on a monitor to move the window, or on the right account’s row to swap",
+    tipDrag: "Drag onto a monitor; onto another client on the map, so the two trade places; or onto another account’s row if this game is that account’s", winSwapped: "The two windows traded places.", tipGrip: "Drag to change the order of the accounts (or Alt+↑ / Alt+↓ with the name selected)", grpNote: "The group's button opens these accounts together, each with its own auto-login. Once all of them have a window, the positions kept by Save positions come back by themselves.", grpAllOpen: "The accounts of {name} are already open.", grpEditTip: "Edit the group", grpOpenTip: "Open together: {names}", grpNew: "+ Group", grpName: "Name", grpTitle: "Group of accounts", dropHere: "Drop on a monitor to move the window, or on the right account’s row to swap",
     accountTip: "Account: {login}{auto}", autoLoginTag: " (auto login)",
     external: "{n} client(s) outside the slots: PID {pids}",
     hwidWarn: "The server allows up to {n} clients per HWID — any beyond that will likely be refused at login.",
@@ -1925,7 +1954,7 @@ const I18N = {
     stopped: "gestoppt", opening: "startet…", runningInfo: "PID {pid} · RAM {ram} · läuft seit {up}", auto: "auto",
     optBars: "Warnen, wenn ein Charakter stirbt oder wenig HP/MP hat (nur wenn das Spielfenster nicht minimiert ist)",
     stInGame: "im Spiel", stLoading: "verbunden, nicht im Spiel", stDc: "GETRENNT", stOnline: "online {t}",
-    tipDrag: "Auf einen Monitor ziehen; auf einen anderen Client der Karte, damit beide die Plätze tauschen; oder auf die Zeile eines anderen Kontos, wenn dieses Spiel zu ihm gehört", winSwapped: "Die beiden Fenster haben die Plätze getauscht.", tipGrip: "Ziehen, um die Reihenfolge der Konten zu ändern (oder Alt+↑ / Alt+↓ bei ausgewähltem Namen)", dropHere: "Auf einen Monitor ziehen, um das Fenster zu verschieben, oder auf die Zeile des richtigen Kontos zum Tauschen",
+    tipDrag: "Auf einen Monitor ziehen; auf einen anderen Client der Karte, damit beide die Plätze tauschen; oder auf die Zeile eines anderen Kontos, wenn dieses Spiel zu ihm gehört", winSwapped: "Die beiden Fenster haben die Plätze getauscht.", tipGrip: "Ziehen, um die Reihenfolge der Konten zu ändern (oder Alt+↑ / Alt+↓ bei ausgewähltem Namen)", grpNote: "Der Knopf der Gruppe öffnet diese Konten zusammen, jedes mit seinem Auto-Login. Sobald alle ein Fenster haben, kehren die mit Positionen speichern gemerkten Positionen von selbst zurück.", grpAllOpen: "Die Konten von {name} sind schon offen.", grpEditTip: "Gruppe bearbeiten", grpOpenTip: "Zusammen öffnen: {names}", grpNew: "+ Gruppe", grpName: "Name", grpTitle: "Kontogruppe", dropHere: "Auf einen Monitor ziehen, um das Fenster zu verschieben, oder auf die Zeile des richtigen Kontos zum Tauschen",
     accountTip: "Konto: {login}{auto}", autoLoginTag: " (Auto-Login)",
     external: "{n} Client(s) außerhalb der Slots: PID {pids}",
     hwidWarn: "Der Server erlaubt bis zu {n} Clients pro HWID — weitere werden beim Login wahrscheinlich abgelehnt.",
@@ -2117,7 +2146,7 @@ const I18N = {
     stopped: "detenido", opening: "abriendo…", runningInfo: "PID {pid} · RAM {ram} · activo {up}", auto: "auto",
     optBars: "Avisar cuando un personaje muere o tiene poco HP/MP (solo si su ventana del juego no está minimizada)",
     stInGame: "en el juego", stLoading: "conectado, fuera del juego", stDc: "DESCONECTADO", stOnline: "en línea {t}",
-    tipDrag: "Arrastra a un monitor; sobre otro cliente del mapa, para que los dos cambien de lugar; o a la fila de otra cuenta si este juego es de esa cuenta", winSwapped: "Las dos ventanas cambiaron de lugar.", tipGrip: "Arrastra para cambiar el orden de las cuentas (o Alt+↑ / Alt+↓ con el nombre seleccionado)", dropHere: "Suelta en un monitor para mover la ventana, o en la fila de la cuenta correcta para intercambiar",
+    tipDrag: "Arrastra a un monitor; sobre otro cliente del mapa, para que los dos cambien de lugar; o a la fila de otra cuenta si este juego es de esa cuenta", winSwapped: "Las dos ventanas cambiaron de lugar.", tipGrip: "Arrastra para cambiar el orden de las cuentas (o Alt+↑ / Alt+↓ con el nombre seleccionado)", grpNote: "El botón del grupo abre estas cuentas juntas, cada una con su login automático. Cuando todas tengan ventana, las posiciones guardadas con Guardar posiciones vuelven solas.", grpAllOpen: "Las cuentas de {name} ya están abiertas.", grpEditTip: "Editar el grupo", grpOpenTip: "Abrir juntas: {names}", grpNew: "+ Grupo", grpName: "Nombre", grpTitle: "Grupo de cuentas", dropHere: "Suelta en un monitor para mover la ventana, o en la fila de la cuenta correcta para intercambiar",
     accountTip: "Cuenta: {login}{auto}", autoLoginTag: " (login automático)",
     external: "{n} cliente(s) fuera de los slots: PID {pids}",
     hwidWarn: "El servidor permite hasta {n} clientes por HWID — los que pasen de eso probablemente serán rechazados en el login.",
@@ -2855,6 +2884,7 @@ $("#bCompact").onclick = () => {
 // ================================================= icons (stroke = current text colour, so they follow the theme)
 const SVG = body => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const ICON = {
+  edit: SVG('<path d="M3 13l.6-2.9L10.9 2.8l2.3 2.3-7.3 7.3zM9.6 4.1l2.3 2.3"/>'),
   bell: SVG('<path d="M4 11.5V7.3a4 4 0 0 1 8 0v4.2l1.2 1.3H2.8zM6.6 14.2a1.5 1.5 0 0 0 2.8 0"/>'),
   play: SVG('<path d="M5 3l8 5-8 5z" fill="currentColor" stroke="none"/>'),
   // a window coming to the front of another
@@ -2969,6 +2999,62 @@ async function moveSlot(i, j, focus) {
   builtSlots = -1;
   await loopNow();
   if (focus) { const inp = document.querySelector(`#slots .slot[data-slot="${j}"] input.name`); if (inp) inp.focus(); }
+}
+
+// ---- named groups of accounts
+let groupWait = null;   // a group being opened: its saved window positions go back once every window is up
+function renderGroups() {
+  const box = $("#groups"), groups = S.groups || [];
+  const sig = JSON.stringify([groups, S.slots.map(c => c.name), LANG]);
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = groups.map((g, k) => {
+      const names = g.slots.map(i => (S.slots[i] || {}).name).filter(Boolean).join(", ");
+      return `<span class="grp"><button class="b gold" data-gopen="${k}" title="${esc(t("grpOpenTip", { names }))}">${ICON.play} ${esc(g.name)}<i>${g.slots.length}</i></button><button class="b ico" data-gedit="${k}" title="${esc(t("grpEditTip"))}" aria-label="${esc(t("grpEditTip") + ": " + g.name)}">${ICON.edit}</button></span>`;
+    }).join("") + (groups.length < (S.groupCap || 8) ? `<button class="b add" data-gedit="-1">${esc(t("grpNew"))}</button>` : "");
+    box.querySelectorAll("[data-gedit]").forEach(b => b.onclick = () => groupDlg(+b.dataset.gedit));
+    box.querySelectorAll("[data-gopen]").forEach(b => b.onclick = () => openGroup(+b.dataset.gopen));
+  }
+  // the windows of the group that was opened are all up: put them where they were saved
+  if (groupWait && (Date.now() > groupWait.until || groupWait.slots.every(i => S.slots[i] && S.slots[i].window && !S.slots[i].pending))) {
+    const done = Date.now() <= groupWait.until;
+    groupWait = null;
+    if (done) setTimeout(async () => { if (await api.restore_layout()) { $("#winMsg").textContent = t("winRestored"); loopNow(); } }, 1500);
+  }
+}
+async function openGroup(k) {
+  const g = (S.groups || [])[k];
+  if (!g) return;
+  const free = g.slots.filter(i => S.slots[i] && !S.slots[i].pid && !S.slots[i].pending);
+  if (!free.length) { $("#winMsg").textContent = t("grpAllOpen", { name: g.name }); return; }
+  const room = Math.max(0, S.hwidLimit - S.running);
+  let list = free;
+  if (free.length > room) {
+    const onlyRoom = await confirmDlg(t("confirmLimitAll", { n: free.length, max: S.hwidLimit, room }), t("openN", { n: room }));
+    list = onlyRoom ? free.slice(0, room) : free;
+  }
+  if (!list.length) return;
+  groupWait = { slots: g.slots.filter(i => list.includes(i) || (S.slots[i] && S.slots[i].pid)), until: Date.now() + 240000 };
+  api.launch_many(list);
+}
+function groupDlg(k) {
+  const g = k >= 0 ? S.groups[k] : { name: "", slots: [] };
+  $("#gName").value = g.name;
+  $("#gAccs").innerHTML = S.slots.map((c, i) => `<label class="chk"><input type="checkbox" value="${i}"${g.slots.includes(i) ? " checked" : ""}><i></i><span>${esc(c.name)}</span></label>`).join("");
+  $("#gDel").hidden = k < 0;
+  const close = openModal("grpModal", () => close(), "#gName");
+  $("#gName").onkeydown = e => { if (e.key === "Enter") $("#gSave").click(); };
+  $("#gCancel").onclick = close;
+  $("#gDel").onclick = async () => { close(); await api.group_delete(k); loopNow(); };
+  $("#gSave").onclick = async () => {
+    const name = $("#gName").value.trim();
+    const slots = [...document.querySelectorAll("#gAccs input:checked")].map(x => +x.value);
+    if (!name) { $("#gName").focus(); return; }
+    if (!slots.length) { const first = document.querySelector("#gAccs input"); if (first) first.focus(); return; }
+    await api.group_save(k, name, slots);
+    close();
+    loopNow();
+  };
 }
 
 function applySlotTexts() {
@@ -3430,6 +3516,7 @@ function render() {
   if (builtSlots !== S.slots.length) buildSlots();
   renderMonitors();
   renderLayouts();
+  renderGroups();
   const add = $("#addCard");
   if (add) add.style.display = S.slots.length >= S.slotCap ? "none" : "";
   setText($("#accCount"), t("accCount", { open: S.slots.filter(x => x.pid).length, n: S.slots.length }));

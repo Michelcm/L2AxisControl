@@ -65,6 +65,7 @@ SERVER_IP = "148.251.46.248"
 MAX_SLOTS = 5      # default number of account slots for a new install
 SLOT_CAP = 10      # the player can add slots up to this (the server still limits clients per HWID)
 HWID_LIMIT = 5
+GROUP_CAP = 8   # named groups of accounts
 VOTE_COOLDOWN = 12 * 3600
 PING_INTERVAL = 2.0
 PING_HISTORY = 60
@@ -4639,6 +4640,7 @@ class Api:
                 "restartAt": self._data.get("restart_at"),
                 "barAlerts": self._data.get("bar_alerts", True),
                 "alertTicks": self._data.get("alert_ticks", True),
+                "groups": self._data.get("groups", []), "groupCap": GROUP_CAP,
                 "eventAlerts": self._data.get("event_alerts", True),
                 "events": self._events_state(),
                 "eventLive": self._event_live,
@@ -5364,6 +5366,8 @@ class Api:
             self._data["slots"] = [self._data["slots"][o] for o in order]
             self._data["accounts"] = remap(self._data.get("accounts"))
             self._data["layout"] = remap(self._data.get("layout"))
+            for g in self._data.get("groups", []):
+                g["slots"] = sorted(new_of[x] for x in g["slots"] if x in new_of)
             for lst in (self._slot_pid, self._slot_start, self._had_window):
                 lst[:] = [lst[o] for o in order]
             self._pending = [(new_of[s], at, pid) for s, at, pid in self._pending]
@@ -5388,6 +5392,38 @@ class Api:
             user32.MoveWindow(h, r.left, r.top, r.right - r.left, r.bottom - r.top, True)
         return True
 
+    def group_save(self, index, name, slots):
+        """Add a named group of accounts (index -1) or change one: the accounts opened together by
+        the group's button. Returns the list of groups, or None when the name or the accounts
+        are not valid."""
+        name = " ".join(str(name or "").split())[:20]
+        with self._lock:
+            n = len(self._data["slots"])
+            try:
+                slots = sorted({int(x) for x in slots if 0 <= int(x) < n})
+                index = int(index)
+            except (TypeError, ValueError):
+                return None
+            groups = self._data.setdefault("groups", [])
+            if not name or not slots or not -1 <= index < len(groups) or (index < 0 and len(groups) >= GROUP_CAP):
+                return None
+            if index < 0:
+                groups.append({"name": name, "slots": slots})
+            else:
+                groups[index] = {"name": name, "slots": slots}
+            self._save()
+            return groups
+
+    def group_delete(self, index):
+        with self._lock:
+            groups = self._data.get("groups", [])
+            try:
+                groups.pop(int(index))
+            except (IndexError, TypeError, ValueError):
+                return False
+            self._save()
+            return True
+
     def remove_slot(self, i):
         """Remove an account slot (its client must be closed). Later slots move up, with their
         saved login and window position."""
@@ -5409,6 +5445,9 @@ class Api:
             self._data["slots"].pop(i)
             self._data["accounts"] = shift(self._data.get("accounts"))
             self._data["layout"] = shift(self._data.get("layout"))
+            for g in self._data.get("groups", []):
+                g["slots"] = [x - (x > i) for x in g["slots"] if x != i]
+            self._data["groups"] = [g for g in self._data.get("groups", []) if g["slots"]]
             for lst in (self._slot_pid, self._slot_start, self._had_window):
                 lst.pop(i)
             self._pending = [(s - (s > i), at, pid) for s, at, pid in self._pending]
