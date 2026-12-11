@@ -71,6 +71,7 @@ PING_HISTORY = 60
 LAUNCH_SPACING = 5  # seconds between clients on "Open all"
 # +12 px top/left: room for the GM medallion to stick out of the frame
 WIN_W, WIN_H, COMPACT_H = 580, 800, 112   # default size (logical pixels); the user can resize
+COMPACT_ROW, COMPACT_PAD = 21, 7           # compact window: one line per open client, and the space around them
 UI_VERSION = 2                             # the look with the side rail and larger type
 SIDE_W = 720                               # width of the side pane (map), added to the window when open
 MIN_W, MIN_H, MAX_W, MAX_H = 470, 480, 1200, 1400
@@ -4600,6 +4601,7 @@ class Api:
     def _get_state(self):
         with self._lock:
             slots, external, running = self._refresh_clients()
+            self._fit_compact()
             now = time.time()
 
             votes = []
@@ -5550,7 +5552,8 @@ class Api:
             elif key == "compact":
                 self._data["compact"] = bool(value)
                 w, h = self._size()
-                self._window.resize(w, COMPACT_H if value else h)
+                self._compact_rows = sum(1 for p in self._slot_pid if p)
+                self._window.resize(w, self._compact_height() if value else h)
                 threading.Timer(0.3, self._apply_shape).start()
             elif key == "eventAlerts":
                 self._data["event_alerts"] = bool(value)
@@ -5676,6 +5679,20 @@ class Api:
         """Saved window size (logical pixels), within limits."""
         size = self._data.get("size") or [WIN_W, WIN_H]
         return max(MIN_W, min(MAX_W, int(size[0]))), max(MIN_H, min(MAX_H, int(size[1])))
+
+    def _compact_height(self):
+        """Height of the compact window: title and meters, plus a line per open client."""
+        rows = sum(1 for p in self._slot_pid if p)
+        return COMPACT_H + (rows * COMPACT_ROW + COMPACT_PAD if rows else 0)
+
+    def _fit_compact(self):
+        """The compact window follows the number of open clients (one line each)."""
+        rows = sum(1 for p in self._slot_pid if p)
+        if not self._data["compact"] or not self._window or rows == getattr(self, "_compact_rows", None):
+            return
+        self._compact_rows = rows
+        self._window.resize(self._size()[0], self._compact_height())
+        threading.Timer(0.3, self._apply_shape).start()
 
     def resize_start(self, edge):
         """Resize from the right edge ("r"), bottom edge ("b") or corner ("rb") while the left
@@ -6580,11 +6597,12 @@ def main():
     window = webview.create_window(
         "L2Axis Control", url=f"http://127.0.0.1:{server.server_port}/?t={token}"
                              + (f"&view={os.environ['L2AXIS_VIEW']}" if os.environ.get("L2AXIS_VIEW") else ""),
-        width=width, height=COMPACT_H if api._data["compact"] else height,
+        width=width, height=api._compact_height() if api._data["compact"] else height,
         x=pos[0], y=pos[1], frameless=True, easy_drag=False, resizable=False,
         on_top=api._data["topmost"], transparent=True, background_color="#000000",
     )
     api._window = window
+    api._compact_rows = sum(1 for p in api._slot_pid if p)
     window.events.closed += api._on_main_closed
     clear_board_file()  # never leave an old Alt+B page (character name/IP) on disk
     webview.start(private_mode=True, icon=str(APP_ICON) if APP_ICON.exists() else None)

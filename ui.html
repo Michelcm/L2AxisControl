@@ -209,6 +209,19 @@
   .page { display: none; }
   .page.sel { display: block; }
   .compact .main { display: none; }
+  /* compact: a line per open client, like the game's party window */
+  /* the compact window has a fixed height: a notice takes the place of the line of notes */
+  .compact .status.toasting .chips, .compact .status:has(.conn.show) .chips { display: none; }
+  .cstrip { display: none; padding: 3px 12px 4px; }
+  .compact .cstrip { display: block; }
+  .crow { display: flex; align-items: center; gap: 8px; height: 21px; font-size: 12px; cursor: pointer; border-radius: var(--r); }
+  .crow:hover { background: var(--surface); }
+  .crow .dot { flex: none; margin: 0 0 0 2px; }
+  .crow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-hi); }
+  .crow .cst { font-size: 11px; color: var(--dim); white-space: nowrap; }
+  .crow.dc .nm, .crow.dc .cst { color: var(--bad-hi); }
+  .crow .mbar { flex: none; width: 92px; height: 13px; }
+  .crow .mbar b { font: 10px/11px var(--font); }
 
   /* ------------------------------------------------ components */
   .osec { margin: 12px 2px 5px; display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; color: var(--gold); }
@@ -1030,6 +1043,7 @@
 
   <div class="grip r" data-grip="r"></div><div class="grip b" data-grip="b"></div>
   <div class="grip rb" data-grip="rb" data-i18n-title="tipResize"></div>
+  <div class="cstrip" id="cstrip"></div>
   <div class="main">
   <div class="tabs" data-i18n-aria="aTabs" aria-orientation="vertical">
     <div class="tab sel" data-p="cli" data-i18n-title="tabClients"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="8.5" rx="1"/><path d="M6 14h4M8 11.5V14"/></svg><span data-i18n="tabClients"></span></div>
@@ -3183,6 +3197,7 @@ function build() {
   $("#oTicks").checked = S.alertTicks;
   $("#oTicks").onchange = e => api.set_option("alertTicks", e.target.checked);
   $("#toast").onclick = () => { if (toastSlot != null) api.focus(toastSlot); };
+  $("#cstrip").onclick = e => { const r = e.target.closest("[data-cfocus]"); if (r) api.focus(+r.dataset.cfocus); };
   $("#oEvAlerts").checked = S.eventAlerts;
   $("#oEvAlerts").onchange = e => api.set_option("eventAlerts", e.target.checked);
   $("#oDelay").value = S.loginDelay;
@@ -3395,9 +3410,21 @@ function render() {
     setTitle($("#toast"), toastSlot != null ? t("toastGo") : "");
   }
   $("#toast").style.display = Date.now() < toastUntil ? "block" : "none";
+  document.querySelector(".status").classList.toggle("toasting", Date.now() < toastUntil);
   $("#bPin").classList.toggle("on", S.topmost);
   $("#oTop").checked = S.topmost;
   $("#bCompact").classList.toggle("on", S.compact);
+
+  // compact: a line per open client (state, name, HP and MP); a click brings it to the front
+  setHTML($("#cstrip"), S.compact ? S.slots.map((c, i) => {
+    if (!c.pid) return "";
+    const lost = c.net === "lost", dead = c.inWorld && c.bars && c.bars.hp === 0;
+    const bars = c.inWorld && c.bars && !lost ? ["hp", "mp"].map(k => {
+      const v = Math.max(0, Math.min(100, c.bars[k] ?? 0));
+      return `<span class="mbar ${k}${v <= 30 ? " low" : ""}"><i style="transform:scaleX(${v / 100})"></i><b>${k.toUpperCase()} ${v}%</b></span>`;
+    }).join("") : `<span class="cst">${esc(lost ? "⚠ " + t("stDc") : c.inWorld ? t("stInGame") : c.net === "game" ? t("stLoading") : t("stLobby"))}</span>`;
+    return `<div class="crow${lost ? " dc" : ""}" data-cfocus="${i}" title="${esc(t("tipFocus"))}"><i class="dot ${lost ? "r" : c.inWorld ? "g" : "y"}"></i><span class="nm">${dead ? "☠ " : ""}${esc(c.name)}</span>${bars}</div>`;
+  }).join("") : "");
 
   // clients
   if (builtSlots !== S.slots.length) buildSlots();
