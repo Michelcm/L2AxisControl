@@ -106,8 +106,10 @@ Botões de cada linha:
 
 A linha embaixo do nome mostra o estado, por exemplo `no jogo · Aden · online 1h12m`, e ao lado as barras de HP e MP:
 
-- **no jogo / região / online** — lido do arquivo de log do próprio jogo. Funciona para os dois primeiros clients
-  abertos (o jogo só grava log desses dois).
+- **no jogo / região / online** — lido do arquivo de log do próprio jogo, que só existe para os dois primeiros
+  clients abertos. Do terceiro em diante o painel sabe que o personagem está no jogo pela janela de status (a das
+  barras): com ela visível e a janela do jogo não minimizada aparece `no jogo` e as barras, sem região nem tempo
+  online; sem conseguir ler, aparece só `conectado`.
 - **HP / MP** — lido das barras da janela do jogo. Só com a janela **não minimizada** (pode estar atrás de outras
   janelas ou em outro monitor).
 - **⚠ DESCONECTADO** (vermelho) — o client perdeu a conexão com o servidor.

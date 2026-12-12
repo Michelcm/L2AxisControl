@@ -104,8 +104,10 @@ Buttons on each row:
 
 The line under the name shows the state, for example `in game · Aden · online 1h12m`, with the HP and MP bars beside it:
 
-- **in game / region / online** — read from the game's own log file. It works for the first two clients opened
-  (the game only writes a log for those two).
+- **in game / region / online** — read from the game's own log file, which only exists for the first two clients
+  opened. From the third on, the panel knows the character is in game from the status window (the one with the
+  bars): with it in view and the game window not minimized you get `in game` and the bars, without region or time
+  online; when it cannot be read, just `connected`.
 - **HP / MP** — read from the bars of the game window. Only while the window is **not minimized** (it may be behind
   other windows or on another monitor).
 - **⚠ DISCONNECTED** (red) — the client lost its connection to the server.

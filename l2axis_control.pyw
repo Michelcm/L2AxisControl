@@ -3719,6 +3719,7 @@ class Api:
             self._save()
         self._bars, self._bars_at, self._bar_armed = {}, {}, {}
         self._bar_hist, self._shown_at = {}, {}  # recent good readings; when a window came back on screen
+        self._world_seen = {}  # pid with no log of its own -> when its status window was last read
         self._gone_slot = {}
         self._last_watch = {}
         self._event_live = {}           # event key -> {"state", "at", "start"} from the announcements
@@ -3783,38 +3784,60 @@ class Api:
         """Read CP/HP/MP of the clients in game (window not minimized) and warn once per event:
         dead, HP low, MP low. The warning re-arms when the bar is back up.
         A single picture can be wrong (a window half drawn while it is restored, or covered by
-        another one), so a warning needs the same reading several times in a row."""
-        if not self._data.get("bar_alerts", True):
-            return
+        another one), so a warning needs the same reading several times in a row.
+        The bars are read for the panel to show them, whether or not the warnings are on.
+        The game keeps two logs: from the third client on there is none to say that the character
+        entered the world. For those, a status window that can be read is what says so; with
+        nothing read for a while the panel goes back to not knowing (no "inWorld" at all)."""
+        alerts = self._data.get("bar_alerts", True)
         now = time.time()
         for i, pid in enumerate(self._slot_pid):
             st = watch.get(pid) if pid else None
-            if not st or not st.get("inWorld"):
+            blind = bool(st) and "inWorld" not in st and st.get("net") == "game"
+            if not st or not (st.get("inWorld") or blind):
                 if pid:
                     self._bar_hist.pop(pid, None)
+                    self._world_seen.pop(pid, None)
                 continue
+
+            def still_there():
+                """Nothing can be read now (minimized, just restored): what was last seen stands."""
+                if blind and pid in self._world_seen:
+                    self._world_seen[pid] = now
+                    st["inWorld"] = True
+
             hwnd = self._windows.get(pid)
             if not hwnd or user32.IsIconic(hwnd) or not user32.IsWindowVisible(hwnd):
                 # minimized: nothing to read. Start over when it comes back
                 self._shown_at.pop(pid, None)
                 self._bar_hist.pop(pid, None)
                 self._bars[pid] = st["bars"] = None
+                still_there()
                 continue
             if now - self._shown_at.setdefault(pid, now) < 5:
                 st["bars"] = None  # just restored: the first pictures can be half drawn
+                still_there()
                 continue
-            last = self._bars_at.get(pid, 0)
-            if now - last < 1.5:
-                st["bars"] = self._bars.get(pid)
+            fresh = now - self._bars_at.get(pid, 0) >= 1.5
+            if fresh:
+                self._bars_at[pid] = now
+                cap = capture_status(hwnd)
+                self._bars[pid] = parse_bars(cap[0], cap[1]) if cap else None
+            bars = st["bars"] = self._bars.get(pid)
+            if blind:
+                if bars:
+                    self._world_seen[pid] = now
+                if now - self._world_seen.get(pid, 0) <= 15:
+                    st["inWorld"] = True
+                else:
+                    self._world_seen.pop(pid, None)
+            if not fresh:
                 continue
-            self._bars_at[pid] = now
-            cap = capture_status(hwnd)
-            bars = parse_bars(cap[0], cap[1]) if cap else None
-            self._bars[pid] = bars
-            st["bars"] = bars
             hist = self._bar_hist.setdefault(pid, deque(maxlen=4))
             if not bars:
                 hist.clear()
+                continue
+            if not alerts:
                 continue
             hist.append((now, bars))
             recent = list(hist)
