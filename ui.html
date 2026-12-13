@@ -3328,13 +3328,13 @@ function build() {
   $("#oOpacity").value = S.opacity; showPct(S.opacity);
   let opTimer = null;
   $("#oOpacity").oninput = e => {
-    showPct(e.target.value);
+    showPct(e.target.value); showIdle($("#oIdle").value);
     clearTimeout(opTimer); opTimer = setTimeout(() => api.set_option("opacity", e.target.value), 40);
   };
   $("#oTop").checked = S.topmost;
   $("#oTop").onchange = e => api.set_option("topmost", e.target.checked);
-  // fainter while the pointer is away (100% = as chosen above)
-  const showIdle = v => { $("#oIdlePct").textContent = +v >= 1 ? "—" : Math.round(v * 100) + "%"; };
+  // fainter while the pointer is away ("—": not below the transparency above, so nothing changes)
+  const showIdle = v => { $("#oIdlePct").textContent = +v >= +$("#oOpacity").value ? "—" : Math.round(v * 100) + "%"; };
   $("#oIdle").value = S.idleOpacity; showIdle(S.idleOpacity);
   let idleTimer = null;
   $("#oIdle").oninput = e => { showIdle(e.target.value); clearTimeout(idleTimer); idleTimer = setTimeout(() => api.set_option("idleOpacity", e.target.value), 40); };
@@ -5262,7 +5262,7 @@ const TOKEN = new URLSearchParams(location.search).get("t");
 // Calls that only read, or change nothing the state carries. Every other call changes something:
 // a picture of the state asked for before it finished is out of date (see takeState), and a fresh
 // one is fetched as soon as it is done, so what a click did shows at once.
-const API_READS = new Set(["get_state", "log_js", "hover", "events_viewed", "spoil_db", "item_sources", "recipes_list", "class_list",
+const API_READS = new Set(["get_state", "log_js", "events_viewed", "spoil_db", "item_sources", "recipes_list", "class_list",
   "char_plan", "recipe_tree", "recipe_compare", "map_info", "route_to", "chat_colors", "get_account", "game_marks", "mark_search",
   "play_game_sound", "open_link", "open_folder", "open_inner_map", "drag_start", "resize_start", "ui_ready", "minimize_self", "quit",
   "save_marks_draft"]);
@@ -5299,17 +5299,6 @@ document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown"
   if (e.button === 0 && !e.target.closest(".tbtn, button, input")) { e.preventDefault(); api.drag_start(); }
 }));
 loop();
-
-let overPanel = true, hoverSent = true, hoverTimer = null;
-function reportHover() {
-  clearTimeout(hoverTimer);
-  const on = overPanel || document.hasFocus();
-  hoverTimer = setTimeout(() => { if (on !== hoverSent) { hoverSent = on; api.hover(on); } }, on ? 0 : 600);   // leaving waits a little
-}
-document.documentElement.addEventListener("mouseenter", () => { overPanel = true; reportHover(); });
-document.documentElement.addEventListener("mouseleave", () => { overPanel = false; reportHover(); });
-window.addEventListener("focus", reportHover);
-window.addEventListener("blur", reportHover);
 
 // ------------------------------------------------ pixel art
 // Sprites baked by the scripts in tools/pixelart/. Nothing here runs at rest: the animation loop only lives

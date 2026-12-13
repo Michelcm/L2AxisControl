@@ -188,6 +188,8 @@ ctypes.windll.gdi32.CreateRectRgn.restype = wintypes.HANDLE
 ctypes.windll.gdi32.CreateRoundRectRgn.restype = wintypes.HANDLE
 ctypes.windll.gdi32.CombineRgn.argtypes = [wintypes.HANDLE, wintypes.HANDLE, wintypes.HANDLE, ctypes.c_int]
 ctypes.windll.gdi32.DeleteObject.argtypes = [wintypes.HANDLE]
+ctypes.windll.gdi32.PtInRegion.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_int]
+user32.GetWindowRgn.argtypes = [wintypes.HWND, wintypes.HANDLE]
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
@@ -5701,6 +5703,7 @@ class Api:
                 self._apply_opacity()
             elif key == "idleOpacity":
                 self._data["idle_opacity"] = max(0.2, min(1.0, float(value)))
+                self._idle_preview = time.monotonic() + 1.2   # show it while it is being chosen
                 self._apply_opacity()
             elif key == "hotkey":
                 self._data["hotkey"] = value if value in HOTKEYS else ""
@@ -5804,10 +5807,11 @@ class Api:
 
     def _alpha_target(self):
         """How opaque the window should be now (0..255): the chosen transparency, or the fainter
-        one while the pointer is away from the panel."""
+        one while the pointer is away from the panel (and for a moment after that one is moved,
+        so it can be seen while choosing it with the pointer on the panel)."""
         opacity = max(0.5, min(1.0, float(self._data.get("opacity", 1.0))))
         idle = max(0.2, min(1.0, float(self._data.get("idle_opacity", 1.0))))
-        if not getattr(self, "_hovered", True):
+        if not getattr(self, "_hovered", True) or time.monotonic() < getattr(self, "_idle_preview", 0):
             opacity = min(opacity, idle)
         return int(round(255 * opacity))
 
@@ -5835,14 +5839,59 @@ class Api:
                 time.sleep(0.025)
         threading.Thread(target=ramp, daemon=True).start()
 
-    def hover(self, on):
-        """The pointer came over the panel (or the panel has the keyboard), or left it."""
-        on = bool(on)
-        if on != getattr(self, "_hovered", True):
-            self._hovered = on
-            if float(self._data.get("idle_opacity", 1.0)) < 1.0:
-                self._apply_opacity(smooth=True)
-        return on
+    def _pointer_over(self, hwnd, pt=None):
+        """Is the pointer over the panel's visible shape? None when Windows cannot tell (a UAC
+        prompt or the lock screen has the desktop)."""
+        if pt is None:
+            pt = wintypes.POINT()
+            if not user32.GetCursorPos(ctypes.byref(pt)):
+                return None
+        r = wintypes.RECT()
+        if not user32.GetWindowRect(hwnd, ctypes.byref(r)):
+            return None
+        if not (r.left <= pt.x < r.right and r.top <= pt.y < r.bottom):
+            return False
+        rgn = gdi32.CreateRectRgn(0, 0, 0, 0)
+        try:
+            if user32.GetWindowRgn(hwnd, rgn) <= 1:  # no shape set (or empty): the whole rectangle
+                return True
+            return bool(gdi32.PtInRegion(rgn, pt.x - r.left, pt.y - r.top))
+        finally:
+            gdi32.DeleteObject(rgn)
+
+    def _watch_pointer(self):
+        """Fainter while the pointer is away. Asks Windows where the pointer is a few times a
+        second instead of waiting for the page's mouse events: those never came before the pointer
+        had passed over the panel once, and the page also kept the panel opaque while it had the
+        keyboard, so after a click on it nothing changed until another window was clicked."""
+        away_since = None
+        while True:
+            time.sleep(0.15)
+            try:
+                hwnd = getattr(self, "_main_hwnd", None)
+                if not hwnd or not user32.IsWindow(hwnd):
+                    hwnd = self._panel_hwnd()
+                if not hwnd or not user32.IsWindowVisible(hwnd) or user32.IsIconic(hwnd):
+                    away_since = None
+                    continue
+                if float(self._data.get("idle_opacity", 1.0)) >= 1.0 and getattr(self, "_alpha", None) == self._alpha_target():
+                    away_since, self._hovered = None, True   # the option is off: nothing to fade
+                    time.sleep(0.35)
+                    continue
+                over = self._pointer_over(hwnd)
+                if over is False and user32.GetForegroundWindow() == hwnd and user32.GetAsyncKeyState(0x01) & 0x8000:
+                    over = True   # a slider (or the window) dragged from the panel past its edge
+                if over:
+                    away_since, self._hovered = None, True
+                elif over is False:
+                    away_since = away_since or time.monotonic()
+                    if time.monotonic() - away_since >= 0.6:   # leaving waits a little
+                        self._hovered = False
+                if self._alpha_target() != getattr(self, "_alpha", None):
+                    self._apply_opacity(hwnd, smooth=True)
+            except Exception:
+                log_error("pointer", traceback.format_exc())
+                time.sleep(5)
 
     def ui_ready(self):
         """Called by the interface once it is built: applies the window shape."""
@@ -5852,6 +5901,9 @@ class Api:
                     return
                 time.sleep(0.25)
         threading.Thread(target=work, daemon=True).start()
+        if not getattr(self, "_pointer_watch", None):   # once, also when the page is reloaded
+            self._pointer_watch = threading.Thread(target=self._watch_pointer, daemon=True)
+            self._pointer_watch.start()
 
     def _size(self):
         """Saved window size (logical pixels), within limits."""
