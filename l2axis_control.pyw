@@ -71,7 +71,7 @@ VOTE_COOLDOWN = 12 * 3600
 PING_INTERVAL = 2.0
 PING_HISTORY = 60
 LAUNCH_SPACING = 5  # seconds between clients on "Open all"
-WIN_W, WIN_H, COMPACT_H = 580, 800, 109   # default size (logical pixels); the user can resize
+WIN_W, WIN_H, COMPACT_H = 580, 800, 103   # default size (logical pixels); the user can resize
 COMPACT_ROW, COMPACT_PAD = 21, 7           # compact window: one line per open client, and the space around them
 UI_VERSION = 2                             # the look with the side rail and larger type
 SIDE_W = 720                               # width of the side pane (map), added to the window when open
@@ -79,7 +79,7 @@ MIN_W, MIN_H, MAX_W, MAX_H = 470, 480, 1200, 1400
 ASSETS_DIR = APP_DIR / "assets"
 APP_ICON = ASSETS_DIR / "app.ico"
 APP_ID = "L2Axis.Control"  # own taskbar identity, so Windows does not group the panel with Python
-ASSETS = {"gm_96.png", "gm_256.png", "gm_512.png", "gm_px.png", "gm_px_cut.png", "gm_head.png", "fx_hydro.png", "px_sprites.png"}
+ASSETS = {"gm_96.png", "gm_256.png", "gm_512.png", "gm_px.png", "fx_hydro.png", "px_sprites.png"}
 
 # (key, name, url, main?) - the 4 main sites are the ones that count for .vote
 VOTE_SITES = [
@@ -4725,7 +4725,7 @@ class Api:
                 "scale": self._data.get("scale", 1.0), "char": self._data.get("char") or {},
                 "loginDelay": self._data["login_delay"], "admin": is_admin(), "bosses": bosses, "boardReader": board_reader_state(),
                 "lang": self._data["lang"], "bossView": self._data["boss_view"], "srvDb": self._srv.version,
-                "gm": load_gm(),
+                "gm": load_gm(), "round": getattr(self, "_round", False),
                 "links": LINKS,
             }
 
@@ -5745,18 +5745,25 @@ class Api:
         return found[0] if found else None
 
     def _dress_window(self):
-        """The window is its frame, edge to edge (a plain rectangle). What is left to do once it
-        exists: take the system backdrop out and apply the chosen opacity."""
+        """The last touches once the window exists: no system backdrop, round corners and the chosen opacity."""
         hwnd = self._own_hwnd()
         if not hwnd:
             return False
+
+        def dwm(attribute, value):
+            value = ctypes.c_int(value)
+            try:
+                return ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, attribute, ctypes.byref(value), 4) == 0
+            except (AttributeError, OSError):
+                return False
         # pywebview asks Windows 11 for a system backdrop (#202020), which shows wherever the page has not
         # painted yet, as while the window is being resized. Without it there is nothing behind the page.
-        try:
-            none = ctypes.c_int(1)  # DWMSBT_NONE
-            ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 38, ctypes.byref(none), 4)  # DWMWA_SYSTEMBACKDROP_TYPE
-        except (AttributeError, OSError):
-            pass  # Windows 10: no system backdrop
+        dwm(38, 1)  # DWMWA_SYSTEMBACKDROP_TYPE: none
+        # Windows 11 rounds the corners and draws the edge along them, in the panel's own color (0x00BBGGRR).
+        # Windows 10 knows neither: the window stays square and the page draws the edge (html:not(.round)).
+        self._round = dwm(33, 2)    # DWMWA_WINDOW_CORNER_PREFERENCE: round
+        if self._round:
+            dwm(34, 0x003E5C6A)     # DWMWA_BORDER_COLOR: #6a5c3e
         self._apply_opacity(hwnd)
         return True
 

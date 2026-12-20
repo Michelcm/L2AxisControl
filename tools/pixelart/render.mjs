@@ -8,9 +8,9 @@
 //
 // Each effect file here is copied into the checkout (src/fx/water/), drawn frame by frame and saved as
 // assets/<out>: frames left to right, top to bottom, on a clear background. A one-shot must end on nothing
-// and a loop on its first frame; that closing frame is checked and left out of the sheet. An effect drawn
-// on a 2 px grid (`x2`) is doubled with Scale2x, which turns its stair steps into single pixels: it then
-// matches the GM's sprite, whose pixels are single.
+// and a loop on its first frame; that closing frame is checked and left out of the sheet. An effect is
+// enlarged with Scale2x, which turns its stair steps into single pixels, as many times as `doublings` says:
+// it then matches the GM's sprite, whose pixels are single.
 // The numbers printed (frame size, count, columns, fps) are the constants of the "pixel art" block in ui.html.
 // A new sheet also needs its name in ASSETS (l2axis_control.pyw), or the panel will not serve it.
 import { copyFileSync, writeFileSync } from "node:fs";
@@ -42,7 +42,7 @@ function scale2x(src, w, h) {
 }
 
 // fade: rows at the bottom over which the glow dies out, so it never ends in a hard line over the panel
-const SHEETS = [{ file: "hydro-blast.js", out: "fx_hydro.png", cols: 4, fade: 8, x2: true }];
+const SHEETS = [{ file: "hydro-blast.js", out: "fx_hydro.png", cols: 4, fade: 8, doublings: 2 }];
 
 for (const s of SHEETS) {
   const dst = join(FX, "src/fx/water", s.file);
@@ -51,7 +51,7 @@ for (const s of SHEETS) {
   const [W, H] = mod.meta.size, [OX, OY] = mod.meta.origin, fps = mod.meta.fps;
   const n = Math.round(mod.meta.duration * fps), rows = Math.ceil(n / s.cols);
   const frame = core.createFrame(W, H), inst = core.createFx(mod, { x: OX, y: OY });
-  const K = s.x2 ? 2 : 1, SW = s.cols * W * K;
+  const K = 2 ** (s.doublings || 0), SW = s.cols * W * K;
   const sheet = new Uint8ClampedArray(SW * rows * H * K * 4), one = new Uint8ClampedArray(W * H * 4);
   let first = null, last = null;
   for (let i = 0; i <= n; i++) {
@@ -74,7 +74,9 @@ for (const s of SHEETS) {
       break;
     }
     last = one.slice();
-    const big = s.x2 ? scale2x(one, W, H) : one, x0 = (i % s.cols) * W * K, y0 = Math.floor(i / s.cols) * H * K;
+    let big = one;
+    for (let k = 1; k < K; k *= 2) big = scale2x(big, W * k, H * k);
+    const x0 = (i % s.cols) * W * K, y0 = Math.floor(i / s.cols) * H * K;
     for (let y = 0; y < H * K; y++) sheet.set(big.subarray(y * W * K * 4, (y + 1) * W * K * 4), ((y0 + y) * SW + x0) * 4);
   }
   writeFileSync(join(PANEL, "assets", s.out), encodePNG(SW, rows * H * K, sheet));
