@@ -361,7 +361,7 @@
   .slot .acts [data-a="close"]:hover:not(:disabled) { background: var(--close-hover-hi); }
   .slot .acts [data-a="remove"] { width: 18px; color: var(--dim); background: none; border-color: transparent; box-shadow: none; }
   .slot .acts [data-a="remove"]:hover { color: var(--bad-hi); background: none; }
-  .slot .sub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; padding-left: 29px; min-height: 13px; }
+  .slot .sub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; padding-left: 28px; min-height: 13px; }
   .slot .info { flex: 1 1 150px; min-width: 0; font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slot.on .info { color: var(--text); }
   .slot.dc { background: rgba(228,90,74,.08); box-shadow: inset 0 0 0 1px rgba(228,90,74,.55); }
@@ -1033,6 +1033,101 @@
   .pxwave { width: calc(41 * var(--pxu)); height: calc(9 * var(--pxu)); background-position: 0 calc(-32 * var(--pxu));
             zoom: calc(1 / var(--zoom)); }
 
+  /* ================================================= look: header and accounts */
+  .head { position: relative; flex: none; padding-left: var(--gmw); border-bottom: 1px solid var(--hair);
+          background: linear-gradient(90deg, #2a2015, #17130d 46%, #14110c); }
+  .wnd > .head > .title { height: 35px; padding: 3px 5px 0 0; border: 0; }
+  .wnd .title .name { font-size: 18px; }
+  .head .status { padding: 4px 14px 10px 0; gap: 8px 18px; border: 0; }
+  .head .status.toasting .chips { display: none; }   /* a notice takes the place of the notes: the header keeps its height */
+  .head .chips, .head .toast { height: 15px; line-height: 15px; overflow: hidden; }
+  .head .toast { white-space: nowrap; text-overflow: ellipsis; }
+  .status .grow-g { justify-content: flex-start; }
+  .status .grow-g .k { font-size: 11px; }
+  /* clients on: one segment per client the server takes */
+  .status .grow-g.seg::before { content: ""; position: absolute; z-index: 2; inset: auto -3px 0 0; height: 3px;
+                                background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 3px), #15120d calc(20% - 3px) 20%); }
+  .gm, .gm.px { background: none; border: 0; }
+  .gm:hover { filter: none; }
+
+  html[data-look="a"] { --gmw: 108px; }
+  html[data-look="a"] .gm { left: 2px; top: 1px; width: 98px; height: 98px; background: url(/assets/gm_head.png) center / 98px no-repeat; }
+  html[data-look="a"] .pxfx:not(.casting) { display: none; }
+
+  html[data-look="b"] { --gmw: 116px; }
+  html[data-look="b"] .head { background: radial-gradient(90px 110px at 44px 60%, #6b5230, rgba(43, 33, 21, 0)), linear-gradient(90deg, #2a2015, #17130d 46%, #14110c); }
+  html[data-look="b"] .gm.px { left: 6px; top: 21px; width: 76px; height: 76px; background: url(/assets/gm_px_cut.png) calc(var(--pose, 0) * 25%) 0 / 500% 100% no-repeat; image-rendering: pixelated; }
+
+  html[data-look="c"] { --gmw: 14px; }
+  html[data-look="c"] .head { background: none; }
+  html[data-look="c"] .gm, html[data-look="c"] .pxfx { display: none; }
+  html[data-look="c"] .wnd .title .name { font-size: 17px; }
+
+  /* section lines: quiet buttons, the one that matters in gold */
+  .sechead { min-height: 21px; margin: 0 0 5px; gap: 2px; }
+  .sechead.accs { margin-top: 13px; }
+  .sechead .ttl { font-size: 11px; }
+  .sechead .msg { flex: 1; min-width: 8px; margin: 0 6px; font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sechead button.b { height: 21px; }
+  .sechead button.b, .slot .acts button.b { border-color: transparent; background: none; }
+  .sechead button.b { color: var(--dim); }
+  .sechead button.b.gold { color: var(--gold-hi); }
+  .sechead button.b:hover:not(:disabled), .slot .acts button.b:hover:not(:disabled) { color: var(--text-hi); background: var(--btn-hover); border-color: transparent; }
+  .sechead button.b.gold:hover:not(:disabled) { color: var(--gold-hi); background: var(--btn-on); }
+  .monmap .mon { border-color: var(--hair); padding: 2px 8px; gap: 8px; }
+  .monmap .mon .n { font: 600 14px var(--font); } .monmap .mon .n i { font: 8px var(--font); vertical-align: 5px; margin-left: 1px; }
+  .lays button.b.lay { border-color: transparent; background: none; }
+  .lays button.b.lay:hover { background: var(--btn-hover); }
+  .lays button.b.lay.on { border-color: var(--frame); background: var(--btn-on); }
+  .lays button.b.lay.on .lm b { background: var(--gold); }
+  .groups { margin-bottom: 7px; }
+  .groups button.b { height: 21px; border-color: var(--hair); }
+  .groups .grp button.b:first-child { color: var(--text-hi); }
+  .groups .grp button.b:first-child svg { color: var(--gold-hi); }
+  .groups .add { border-color: transparent; }
+
+  /* accounts */
+  .slots { border: 0; background: none; }
+  .slot, .slot:last-child { padding: 3px 4px 3px 0; border: 0; border-radius: var(--r); }
+  .slot:not(.on) { min-height: 27px; box-shadow: 0 1px 0 rgba(106, 92, 62, .2); border-radius: 0; }
+  .slot:hover { background: var(--surface); }
+  .slot .hand { opacity: 0; margin-left: 0; margin-right: -4px; transition: opacity .12s; }
+  .slot:hover .hand, .slot.moving .hand { opacity: .75; }
+  .slot .hand:hover { opacity: 1; }
+  .slot input.name { font-weight: 600; color: var(--text); }
+  .slot.on input.name { color: var(--text-hi); font-size: 12px; }
+  .slot .acts { gap: 1px; }
+  .slot .acts .pri { min-width: 66px; justify-content: flex-start; padding: 0 7px; }
+  .slot .acts [data-a="focus"] { justify-content: center; }
+  .slot .acts button.b.ico { color: var(--dim); }
+  .slot .acts [data-a="launch"] { color: var(--gold); }
+  .slot:hover .acts [data-a="launch"]:not(:disabled) { color: var(--gold-hi); background: var(--btn-on); }
+  .slot .acts [data-a="remove"] { opacity: 0; }
+  .slot:hover .acts [data-a="remove"], .slot .acts [data-a="remove"]:focus-visible { opacity: 1; }
+  /* an open game: raised, with its life and mana across the row */
+  .slot.on { margin: 4px 0; padding: 6px 4px 7px 0; background: var(--surface); box-shadow: inset 0 0 0 1px rgba(106, 92, 62, .38); row-gap: 5px; }
+  .slot.on:hover { background: rgba(243, 233, 204, .065); }
+  .slot.on .acts [data-a="focus"] { color: var(--text-hi); background: var(--btn-hover); }
+  .slot.on .acts [data-a="focus"]:hover:not(:disabled) { background: var(--btn-active); }
+  .slot.on .sub { padding: 0 8px 0 28px; gap: 5px 10px; }
+  .slot.on .info { flex: 1 0 100%; color: var(--dim); }   /* narrow: its own line */
+  .slot.on .bars { flex: 1 0 112px; gap: 5px; }
+  .slot.on .movers { margin-left: auto; }
+  .slot .movers { gap: 0; color: var(--dim); }
+  .slot .movers svg { width: 12px; height: 12px; margin-right: 4px; opacity: .8; }
+  .slot .movers button.b { height: 17px; min-width: 19px; border-radius: 0; color: var(--dim); border-color: var(--hair); background: none; margin-left: -1px; }
+  .slot .movers button.b:first-of-type { border-radius: 3px 0 0 3px; } .slot .movers button.b:last-of-type { border-radius: 0 3px 3px 0; }
+  .slot .movers button.b.on { position: relative; color: var(--gold-hi); border-color: var(--gold); background: var(--btn-on); }
+  .slot .bars .mbar { flex: 1; width: auto; min-width: 44px; max-width: 120px; height: 13px; border: 0; border-radius: 2px; background: rgba(0, 0, 0, .5); overflow: hidden; }
+  .slot .bars .mbar i { inset: 0; }
+  .slot .bars .mbar b { line-height: 13px; }
+  .slot .bars .mbar.low { box-shadow: 0 0 0 1px var(--bad); }
+  @container (min-width: 350px) {
+    .slot:not(.on) .sub { padding: 0; }
+    .slot.on .sub { flex-wrap: nowrap; }
+    .slot.on .info { flex: 0 1 auto; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -1067,6 +1162,7 @@
   </div>
 </div>
 <div class="wnd" id="wnd">
+  <div class="head">
   <div class="title drag">
     <div class="name"><b>L2Axis</b> Control</div>
     <div class="tbtn txt" id="bSide" data-i18n-title="tipSide" data-i18n="tbMap"></div>
@@ -1079,7 +1175,7 @@
   <div class="status drag">
     <div class="grow-g"><span class="k" data-i18n="gPing"></span><div class="gauge"><div class="fill cp" id="gPing"></div><div class="val" id="vPing">—</div></div></div>
     <div class="grow-g"><span class="k" data-i18n="gLoss"></span><div class="gauge"><div class="fill hp" id="gLoss"></div><div class="val" id="vLoss">—</div></div></div>
-    <div class="grow-g"><span class="k" data-i18n="gClients"></span><div class="gauge"><div class="fill mp" id="gCli"></div><div class="val" id="vCli">—</div></div></div>
+    <div class="grow-g seg"><span class="k" data-i18n="gClients"></span><div class="gauge"><div class="fill mp" id="gCli"></div><div class="val" id="vCli">—</div></div></div>
     <div class="chips">
       <span><i class="dot" id="dWarp"></i>WARP <b id="sWarp">—</b></span>
       <span>★ <span data-i18n="chipVotes"></span> <b id="sVotes">—</b></span>
@@ -1088,6 +1184,7 @@
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="conn" id="conn" role="alert" data-i18n="connLost"></div>
+  </div>
   </div>
 
   <div class="grip r" data-grip="r"></div><div class="grip b" data-grip="b"></div>
@@ -1110,20 +1207,18 @@
     <!-- CLIENTS -->
     <div class="page sel" id="p-cli">
       <div class="sechead">
-        <span class="ttl" data-i18n="monTitle"></span><span class="rule"></span>
+        <span class="ttl" data-i18n="monTitle" data-i18n-title="monHint"></span><span class="msg" id="winMsg" role="status"></span>
         <button class="b" id="bMonAll" data-i18n="btnSpread" data-i18n-title="tipAllMon"></button>
         <button class="b" id="bSaveLayout" data-i18n="btnSavePos" data-i18n-title="tipSaveLayout"></button>
         <button class="b" id="bRestoreLayout" data-i18n="btnRestorePos" data-i18n-title="tipRestoreLayout"></button>
       </div>
       <div class="monmap" id="monMap"></div>
       <div class="lays" id="monLays"></div>
-      <div class="small" id="winMsg" data-i18n="monHint"></div>
-
       <div class="sechead accs">
-        <span class="ttl" data-i18n="accListTitle"></span><span class="cnt" id="accCount"></span><span class="rule"></span>
+        <span class="ttl" data-i18n="accListTitle"></span><span class="cnt" id="accCount"></span><span class="msg"></span>
         <button class="b gold" id="bLaunchAll" data-i18n="btnOpenAll"></button>
-        <button class="b" id="bMinAll" data-i18n="btnMinAll"></button>
-        <button class="b" id="bCloseAll" data-i18n="btnCloseAll"></button>
+        <button class="b ico" id="bMinAll" data-i18n-title="btnMinAll"></button>
+        <button class="b ico" id="bCloseAll" data-i18n-title="btnCloseAll"></button>
       </div>
       <div class="groups" id="groups"></div>
       <div id="slots" class="slots"></div>
@@ -3191,7 +3286,7 @@ function renderMonitors() {
       .map(([s, i]) => `<span class="chip2" draggable="true" data-slot="${i}" title="${esc(t("tipDrag"))}">${esc(s.name)}</span>`).join("");
     return `<div class="mon" data-mon="${m.i}" title="${esc(t("tipMonClick", { n: m.i + 1 }))}"
       style="left:${Math.round((m.x - minX) * kx + order * gap)}px;top:${Math.round((m.y - minY) * ky)}px;width:${Math.round(m.w * kx)}px;height:${Math.round(m.h * ky) - 2}px">
-      <div class="n">${m.i + 1}${m.primary ? " ★" : ""}</div><div class="meta"><div class="res">${esc(m.res)}</div><div class="chips">${chips}</div></div></div>`;
+      <div class="n">${m.i + 1}${m.primary ? "<i>★</i>" : ""}</div><div class="meta"><div class="res">${esc(m.res)}</div><div class="chips">${chips}</div></div></div>`;
   }).join("");
   box.querySelectorAll("[data-mon]").forEach(el => {
     el.onclick = async () => {
@@ -3325,7 +3420,7 @@ function renderMovers(d, s, i) {
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   if (!s.window || mons.length < 2) { box.innerHTML = ""; return; }
-  box.innerHTML = `<span class="lbl">${esc(t("moveTo"))}</span>` + mons.map((m, k) =>
+  box.innerHTML = ICON.monitor + mons.map((m, k) =>
     `<button class="b mv ${s.monitor === k ? "on" : ""}" data-move="${k}" title="${esc(t("tipMove", { n: k + 1 }))}" aria-pressed="${s.monitor === k}">${k + 1}</button>`).join("");
   box.querySelectorAll("[data-move]").forEach(b => b.onclick = async () => { await api.move_to_monitor(i, +b.dataset.move); loopNow(); });
 }
@@ -3449,6 +3544,7 @@ function build() {
     winMsg(n ? t("winRestored", { n }) : t("winNothing"));
     loopNow();
   };
+  $("#bMinAll").innerHTML = ICON.min; $("#bCloseAll").innerHTML = ICON.power;
   $("#bMinAll").onclick = () => api.minimize_all();
   $("#bCloseAll").onclick = async () => {
     if (S.running && await confirmDlg(t("confirmCloseAll", { n: S.running }), t("btnClose"))) api.close_all();
@@ -3683,7 +3779,7 @@ function render() {
       : s.pending ? "" : t("stopped") + " · " + login);
     setHTML(info, running || s.pending ? esc(running
       ? (s.net === "lost" ? "⚠ " + t("stDc")
-        : s.inWorld ? [dead ? "☠" : t("stInGame"), s.region, s.online != null ? t("stOnline", { t: fmt(s.online) }) : null].filter(Boolean).join(" · ")
+        : s.inWorld ? [dead ? "☠" : null, s.region, s.online != null ? t("stOnline", { t: fmt(s.online) }) : s.region ? null : t("stInGame")].filter(Boolean).join(" · ")
         : s.net === "game" ? t(notInWorld(s)) : t("stLobby"))
       : t("opening")) : `<span class="state">${esc(t("stopped"))} · </span>${esc(login)}`);
     // HP / MP, read from the game's status window
@@ -5377,6 +5473,7 @@ loop();
 //   front of him). It plays once when the panel opens and when the pointer enters or clicks his picture.
 // - assets/px_sprites.png: the sprites of the empty lists, the map's compass and the About ornament. The
 //   styles that use it only apply once it has loaded (class "pxok" on <html>).
+document.documentElement.dataset.look = new URLSearchParams(location.search).get("look") || "a";
 (() => {
   const W = 320, H = 72, COLS = 4, FRAMES = 45, FPS = 30;
   const ART = [44, 28], AT = [35, 20];  // the art pixel where the ball forms, and where that is on the page (px)
@@ -5386,7 +5483,8 @@ loop();
   if (!badge) return;
   const cv = document.createElement("canvas");
   cv.className = "pxfx"; cv.width = W; cv.height = H; cv.hidden = true;
-  cv.style.width = W + "px"; cv.style.height = H + "px";
+  const Z = document.documentElement.dataset.look === "b" ? 2 : 1;
+  cv.style.width = W * Z + "px"; cv.style.height = H * Z + "px";
   document.body.appendChild(cv);
   const ctx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)"), sheet = new Image();
   let ready = false, settled = false, wanted = false, playing = false, endedAt = -1e9, dpr = 0;
@@ -5407,19 +5505,20 @@ loop();
   // the picture at rest, once the sheet is there and it is known whether there is a GM to show
   function rest() {
     if (!ready || !settled) return;
-    cv.style.left = AT[0] - ART[0] + "px"; cv.style.top = AT[1] - ART[1] + "px";
+    if (Z === 2) { AT[0] = 6 + 2 * 37; AT[1] = 21 + 2 * 18; } else { AT[0] = 104; AT[1] = 22; }
+    cv.style.left = AT[0] - ART[0] * Z + "px"; cv.style.top = AT[1] - ART[1] * Z + "px";
     show(0); cv.hidden = false;
     if (wanted) cast();
   }
   function cast() {
     if (!ready || !settled) { wanted = true; return; }
     if (playing || still.matches || performance.now() - endedAt < 1500) return;
-    playing = true; wanted = false; unit();
+    playing = true; wanted = false; unit(); cv.classList.add("casting");
     const t0 = performance.now();
     let last = -1;
     const step = now => {
       const i = Math.max(0, Math.floor((now - t0) / 1000 * FPS));
-      if (i >= FRAMES) { show(0); playing = false; endedAt = now; return; }
+      if (i >= FRAMES) { show(0); playing = false; cv.classList.remove("casting"); endedAt = now; return; }
       if (i !== last) show(last = i);
       requestAnimationFrame(step);
     };
