@@ -15,7 +15,7 @@ server events, votes, timers and a crafting guide.
 
 | Page | What it does |
 |---|---|
-| **Clients** | Account cards (up to 10): open, focus, minimize and close each game window. Each card shows whether the character is in game, the region, time online and HP/MP. A **monitor map** draws your monitors as they are: click one to arrange the windows on it, drag an account onto a monitor to move its window there, or drop one client on another so the two windows trade places. Layout presets (one per monitor, two side by side, two plus one...) follow the clients you have open. Save and restore the layout. Drag an account by the grip at the start of its row to change the order of the list. Named **groups** open a set of accounts together. In compact mode the window lists the open clients with their HP and MP. Optional **auto-login** (see below). |
+| **Clients** | Account cards (up to 10): open, focus, minimize and close each game window. Each card shows whether the character is in game, the region, time online and HP/MP. A **monitor map** draws your monitors as they are: click one to arrange the windows on it, drag an account onto a monitor to move its window there, or drop one client on another so the two windows trade places. Layout presets (one per monitor, two side by side, two plus one...) follow the clients you have open. Save and restore the layout. Drag an account by the grip at the start of its row to change the order of the list (it scrolls along). Named **groups** open a set of accounts together. In compact mode the window lists the open clients with their HP and MP. Optional **auto-login** (see below). |
 | **Network** | Live ping and packet loss to the game server with a 2-minute graph. Cloudflare WARP status and on/off toggle. |
 | **Bosses** | Respawn countdowns with date and time, filters, search, sort and level ranges, level/area/coordinates from the game's own data files. A **map** in a side pane attached to the panel (the game's own world map, read from your client) shows every boss, area names, the server's Alt+B teleports, the area each of your accounts is in, the Tower of Insolence floor of each boss, and the fastest way there: the nearest Alt+B teleport (or Gatekeeper), then the run. |
 | **Craft** | Step-by-step guide for every top-tier item (Dynasty, Icarus, Moirai, Vesper): crafting order, material tree, shopping list, masterworks, a plan for your class, gear without a recipe and accessories, with where everything drops. |
@@ -94,6 +94,8 @@ it is ignored by Git and should never be shared.
 - The panel's interface is served on `127.0.0.1` only, protected by a random token generated at every start.
 - The chat images used for the announcements are temporary files in your Windows `TEMP` folder, overwritten every
   few seconds and never sent anywhere.
+- When the panel warns that a character died, it keeps the small picture of the HP/MP bars it read (with the character's
+  name) in its own `diag` folder, the last 20 only, to check false alarms. It is never sent anywhere; delete it when you like.
 
 ## License
 
@@ -101,7 +103,7 @@ it is ignored by Git and should never be shared.
 [L2J Server datapack](https://bitbucket.org/l2jserver/l2j-server-datapack) and are distributed under the
 **GPL-3.0** (see [data/NOTICE.md](data/NOTICE.md)). The map regions and the Gatekeeper teleports (`data/map_db.json`) also come from that datapack. `data/l2axis_teleports.json` lists the destinations of the L2Axis Alt+B teleport as shown in game (the panel updates it when you open those pages). `data/l2axis_db.json` holds the L2Axis drop and spoil lists from the Alt+B > Database pages, as seen in game: the panel keeps every Database page you open in `server_db.json` (local) and `tools/publish_server_db.py` merges it into that file. The world map image is not included: the panel builds it from your own client (`SysTextures/L2_RadarMap.utx`). Those are the official
 High Five values: L2Axis may use its own rates and drop lists. Event schedules come from the L2Axis forum posts.
-Game icons are not included: the panel reads them from your own client. The pixel art (the GM's small sprite, the water effect and the little sprites on empty lists) was made for this panel with [pixelfx](https://github.com/patch-gg/pixelfx) and [codixel](https://github.com/mankidev/codixel), both MIT; the scripts are in `tools/pixelart`. Lineage II is a trademark of NCSOFT. This is
+Game icons are not included: the panel reads them from your own client. The pixel art (the GM's sprite, the water effect and the little sprites on empty lists) was made for this panel with [pixelfx](https://github.com/patch-gg/pixelfx) and [codixel](https://github.com/mankidev/codixel), both MIT; the scripts are in `tools/pixelart`. Lineage II is a trademark of NCSOFT. This is
 an unofficial community tool and is not affiliated with NCSOFT or with the L2Axis staff.
 
 ---

@@ -64,7 +64,8 @@ The folder name does not matter, only its place: it must be next to `system`.
 2. Windows asks *"Do you want to allow this app to make changes to your device?"* — click **Yes**.
    The game runs as administrator, so the panel needs the same rights to open clients and type the auto-login.
    This question appears every time you open the panel.
-3. The panel opens on top of your other windows.
+3. The panel opens on top of your other windows. **The first time it can take up to a minute to show up:** it reads
+   your game's files for the item and recipe lists. After that it opens in a few seconds.
 
 Basics of the window:
 

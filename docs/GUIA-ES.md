@@ -64,7 +64,8 @@ El nombre de la carpeta no importa, solo su lugar: tiene que estar junto a `syst
 2. Windows pregunta *"¿Quieres permitir que esta aplicación haga cambios en el dispositivo?"* — haz clic en **Sí**.
    El juego se ejecuta como administrador, así que el panel necesita los mismos permisos para abrir clientes y escribir el login automático.
    Esta pregunta aparece cada vez que abres el panel.
-3. El panel se abre encima de tus otras ventanas.
+3. El panel se abre encima de tus otras ventanas. **La primera vez puede tardar hasta un minuto en aparecer:** lee los
+   archivos de tu juego para armar las listas de objetos y recetas. Después se abre en pocos segundos.
 
 Lo básico de la ventana:
 

@@ -14,6 +14,8 @@ icons/
 
 # personal screenshots and drafts
 prints_gm/
+# pictures of the HP/MP bars kept when a death is announced (they show the character's name)
+diag/
 
 # python
 __pycache__/

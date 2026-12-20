@@ -66,7 +66,8 @@ O nome da pasta não importa, só o lugar: ela tem que ficar ao lado da `system`
 2. O Windows pergunta *"Deseja permitir que este aplicativo faça alterações no seu dispositivo?"* — clique em **Sim**.
    O jogo roda como administrador, então o painel precisa do mesmo para abrir clients e digitar o login automático.
    Essa pergunta aparece toda vez que você abre o painel.
-3. O painel abre por cima das outras janelas.
+3. O painel abre por cima das outras janelas. **Na primeira vez pode levar até um minuto para aparecer:** ele lê os
+   arquivos do seu jogo para montar as listas de itens e receitas. Depois disso abre em poucos segundos.
 
 Básico da janela:
 
