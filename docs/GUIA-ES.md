@@ -83,9 +83,10 @@ Lo básico de la ventana:
 
 Cada **fila** es una de tus cuentas. Haz clic en el nombre para cambiarlo (el nombre también aparece en el título
 de la ventana del juego, lo que ayuda cuando tienes varias abiertas). **+ Nueva cuenta** agrega una fila (hasta 10);
-**✕** en una cuenta detenida la quita.
+La **✕** que aparece con el ratón sobre una cuenta detenida la quita. Junto a **Abrir todos**, los dos iconos minimizan y
+cierran todos los juegos.
 
-Para cambiar el **orden de las cuentas**, arrastra la cuenta por el asa de puntos al inicio de su fila (o, con el
+Para cambiar el **orden de las cuentas**, arrastra la cuenta por el asa de puntos que aparece al inicio de su fila con el ratón encima (o, con el
 nombre seleccionado, **Alt+↑** / **Alt+↓**). La cuenta se lleva su login guardado, la posición guardada de la ventana
 y el juego abierto. Una línea dorada muestra dónde quedará; cerca del principio o del final la lista se desplaza sola
 (la rueda del ratón también sirve) y **Esc** cancela.

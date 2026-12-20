@@ -84,9 +84,10 @@ Básico da janela:
 ![Página Clientes](img/clients.png)
 
 Cada **linha** é uma conta sua. Clique no nome para renomear (o nome aparece também no título da janela do jogo, o
-que ajuda quando há várias abertas). **+ Nova conta** adiciona uma linha (até 10); o **✕** numa conta parada remove.
+que ajuda quando há várias abertas). **+ Nova conta** adiciona uma linha (até 10); o **✕** que aparece com o mouse numa conta parada remove.
+Ao lado de **Abrir todos**, os dois ícones minimizam e fecham todos os jogos.
 
-Para mudar a **ordem das contas**, arraste a conta pela alça de pontinhos no começo da linha (ou, com o nome
+Para mudar a **ordem das contas**, arraste a conta pela alça de pontinhos que aparece no começo da linha com o mouse nela (ou, com o nome
 selecionado, **Alt+↑** / **Alt+↓**). A conta leva junto o login salvo, a posição salva da janela e o jogo aberto.
 Uma linha dourada mostra onde ela vai ficar; perto do topo ou do fim a lista rola sozinha (a roda do mouse também
 funciona) e **Esc** cancela.

@@ -82,9 +82,10 @@ Basics of the window:
 ![Clients page](img/clients.png)
 
 Each **row** is one of your accounts. Click the name to rename it (the name also shows in the game window title,
-which helps when you have several open). **+ New account** adds a row (up to 10); **✕** on a stopped account removes it.
+which helps when you have several open). **+ New account** adds a row (up to 10); the **✕** that shows under the
+pointer on a stopped account removes it. Beside **Open all**, the two icons minimize and close every game.
 
-To change the **order of the accounts**, drag an account by the dotted grip at the start of its row (or, with the
+To change the **order of the accounts**, drag an account by the dotted grip that shows at the start of its row under the pointer (or, with the
 name selected, **Alt+↑** / **Alt+↓**). The account takes its saved login, saved window position and open game along.
 A gold line shows where it will go; near the top or the bottom the list scrolls by itself (the mouse wheel works too),
 and **Esc** cancels.
