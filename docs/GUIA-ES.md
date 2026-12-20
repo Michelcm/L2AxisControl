@@ -87,7 +87,8 @@ de la ventana del juego, lo que ayuda cuando tienes varias abiertas). **+ Nueva 
 
 Para cambiar el **orden de las cuentas**, arrastra la cuenta por el asa de puntos al inicio de su fila (o, con el
 nombre seleccionado, **Alt+↑** / **Alt+↓**). La cuenta se lleva su login guardado, la posición guardada de la ventana
-y el juego abierto.
+y el juego abierto. Una línea dorada muestra dónde quedará; cerca del principio o del final la lista se desplaza sola
+(la rueda del ratón también sirve) y **Esc** cancela.
 
 **Grupos:** con **+ Grupo** le das un nombre a un conjunto de cuentas (por ejemplo *Farm* o *PvP*). El botón del grupo
 abre esas cuentas juntas, cada una con su login automático, y cuando todas tengan ventana las posiciones guardadas

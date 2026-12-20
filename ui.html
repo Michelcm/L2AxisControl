@@ -54,7 +54,6 @@
     --ring-dark: #1c160c;
     --medal-hi: #4a3c22;
     --medal-lo: #120e08;
-    --medal-tag: #f6dc94;
     /* gauges */
     --ok-mid: #3f9a35;
     /* state text */
@@ -99,7 +98,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
   img { -webkit-user-drag: none; }   /* a press on a picture that moves a little is a click, not a drag */
-  /* dark background: only visible in the leftovers of the window shape, around the medallion */
   html, body { background: var(--base); height: 100%; overflow: hidden; }
   body {
     font: 11px var(--font);
@@ -109,12 +107,10 @@
 
   /* ------------------------------------------------ window frame */
   .wnd {
-    position: absolute; inset: 12px 0 0 12px;
+    position: absolute; inset: 0;
     display: flex; flex-direction: column;
     background: rgba(18, 16, 12, var(--op));
     border: 1px solid var(--frame);
-    box-shadow: 0 0 10px rgba(0,0,0,.8);
-    border-radius: 3px;
   }
   .title {
     height: 30px; flex: none;
@@ -122,7 +118,8 @@
     padding: 0 4px 0 10px;
     border-bottom: 1px solid var(--hair);
   }
-  .wnd > .title { padding-left: 38px; }
+  .wnd > .title, .side > .title { height: 39px; }   /* as tall as the GM's picture, which starts the bar */
+  .wnd > .title { padding-left: 50px; }
   .title .name { flex: 1; min-width: 0; font: 15px var(--font-display); letter-spacing: .2px; color: var(--text-hi);
                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .title .name b { font-weight: normal; color: var(--gold-hi); }
@@ -349,6 +346,11 @@
   .slot:last-child { border-bottom: 0; }
   .slot .who { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .slot .who .dot { flex: none; margin: 0 1px 0 0; }
+  /* the handle that moves the account in the list: 2 x 3 dots in a taller area that is easy to take hold of.
+     Not ".grip": that class is the window's own resize edges, which are placed over the frame. */
+  .slot .hand { flex: none; width: 13px; height: 20px; margin: -1px 0 -1px -3px; padding: 4px 3px 5px; cursor: grab; opacity: .6; touch-action: none;
+                background: radial-gradient(circle, var(--dim) 1px, transparent 1.3px) 0 0 / 4px 4px content-box content-box; }
+  .slot .hand:hover, .slot.moving .hand { opacity: 1; background-image: radial-gradient(circle, var(--gold-hi) 1px, transparent 1.3px); }
   .slot input.name { flex: 1; min-width: 0; max-width: 170px; height: 18px; padding: 0 3px; font: bold 11px var(--font);
                      color: var(--text-hi); background: transparent; border: 0; box-shadow: none; }
   .slot input.name:hover { border-color: var(--line); }
@@ -359,11 +361,23 @@
   .slot .acts [data-a="close"]:hover:not(:disabled) { background: var(--close-hover-hi); }
   .slot .acts [data-a="remove"] { width: 18px; color: var(--dim); background: none; border-color: transparent; box-shadow: none; }
   .slot .acts [data-a="remove"]:hover { color: var(--bad-hi); background: none; }
-  .slot .sub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; padding-left: 13px; min-height: 13px; }
+  .slot .sub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; padding-left: 29px; min-height: 13px; }
   .slot .info { flex: 1 1 150px; min-width: 0; font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slot.on .info { color: var(--text); }
   .slot.dc { background: rgba(228,90,74,.08); box-shadow: inset 0 0 0 1px rgba(228,90,74,.55); }
   .slot.dc .info { color: var(--bad-hi); font-weight: bold; }
+  /* a closed account has only its login to show: one line while there is room for it, so that a full list
+     (10 accounts) fits the window. The state is in the button ("Open") and in the tooltip. */
+  .slots { container-type: inline-size; }
+  @container (min-width: 350px) {
+    .slot:not(.on) { display: flex; }
+    .slot:not(.on) .who { flex: none; min-width: 114px; max-width: 165px; }   /* the names make a column; a long one takes what it needs */
+    .slot:not(.on) input.name { field-sizing: content; }
+    .slot:not(.on) .sub { flex: 1; order: 1; padding: 0; min-width: 0; flex-wrap: nowrap; }
+    .slot:not(.on) .info { flex-basis: 0; }
+    .slot:not(.on) .info .state { display: none; }
+    .slot:not(.on) .acts { flex: none; order: 2; }
+  }
   .slot .bars, .slot .movers { display: flex; align-items: center; gap: 3px; }
   .slot .bars:empty, .slot .movers:empty { display: none; }
   .mbar { position: relative; width: 64px; height: 11px; background: var(--well); border: 1px solid var(--line-dim);  }
@@ -377,6 +391,16 @@
   .slot .movers button.b { height: 16px; min-width: 18px; padding: 0 4px; font-size: 10px; }
   .slot[draggable="true"] { cursor: grab; }
   .slot.dragging { opacity: .45; }
+  /* an account being moved by its handle: its row dims, its name follows the pointer and a line shows its new place */
+  .slots.sorting, .slots.sorting * { cursor: grabbing !important; }
+  .slot.moving { opacity: .4; }
+  .slot { position: relative; }
+  .slot.goes-up::before, .slot.goes-down::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: 2px; background: var(--gold-hi); pointer-events: none; }
+  .slot.goes-up::before { top: -1px; }
+  .slot.goes-down::before { bottom: -1px; }
+  .movetag { position: fixed; left: 0; top: 0; z-index: 30; padding: 4px 10px; pointer-events: none; white-space: nowrap;
+             font: bold calc(11px * var(--zoom)) var(--font); color: var(--text-hi); background: linear-gradient(var(--btn-on), var(--btn-on)) var(--base); border: 1px solid var(--gold); border-radius: var(--r);
+             box-shadow: 0 3px 10px rgba(0,0,0,.7); }
   /* named groups of accounts: one button opens the group, the small one beside it edits it */
   .groups { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 5px; }
   .groups .grp { display: inline-flex; }
@@ -391,9 +415,6 @@
   .gaccs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin: 4px 0; max-height: 132px; overflow-y: auto; }
   .gaccs label.chk { margin: 2px 0; color: var(--text); min-width: 0; }
   .gaccs label.chk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .slot .grip { flex: none; width: 7px; height: 11px; cursor: grab; opacity: .6;
-                background: radial-gradient(circle, var(--dim) 1px, transparent 1.3px) 0 0 / 4px 4px; }
-  .slot .grip:hover { opacity: 1; background-image: radial-gradient(circle, var(--gold-hi) 1px, transparent 1.3px); }
   .monmap .mon .chip2.drop { box-shadow: 0 0 0 1px var(--gold-hi); color: var(--gold-hi); }
   .slot.drop { background: rgba(240,207,126,.08); box-shadow: inset 0 0 0 1px var(--gold-hi); }
   .addrow { display: flex; width: 100%; align-items: center; justify-content: center; gap: 5px; height: 22px; margin-top: 4px;
@@ -538,7 +559,7 @@
   /* side pane: the window grows by --side-w and the pane sits on the right */
   :root { --side-w: 720px; }
   body.sideopen .wnd { right: var(--side-w); }
-  .side { display: none; position: absolute; top: 12px; right: 0; bottom: 0; width: calc(var(--side-w) - 4px);
+  .side { display: none; position: absolute; top: 0; right: 0; bottom: 0; width: calc(var(--side-w) - 4px);
           flex-direction: column; border: 1px solid var(--frame); border-radius: 3px; background: rgba(18, 16, 12, var(--op));
           box-shadow: 0 0 10px rgba(0,0,0,.8); }
   body.sideopen .side { display: flex; }
@@ -771,25 +792,18 @@
   .form .note { font-size: 10px; color: var(--note); line-height: 13px; margin: 4px 0 6px; }
   .acc { color: var(--gold); }
 
-  /* GM medallion, sticking out of the frame corner */
+  /* the GM's picture: fills the start of the title bar, inside the frame (the picture itself is 38 x 38) */
   .gm {
-    position: absolute; left: 1px; top: 1px; width: 40px; height: 40px; z-index: 5; cursor: pointer;
+    position: absolute; left: 1px; top: 1px; width: 39px; height: 38px; z-index: 5; cursor: pointer;
     background: #000 url(/assets/gm_96.png) center / cover no-repeat;
-    border: 1px solid var(--hair); border-radius: 3px;
-    box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px var(--ring-dark), 0 0 0 4px var(--bronze-deep), 0 3px 8px rgba(0,0,0,.9);
-    transition: filter .15s, box-shadow .15s;
+    border-right: 1px solid var(--hair);
+    transition: filter .15s;
   }
   .gm.generic { background: radial-gradient(circle at 50% 35%, var(--medal-hi), var(--medal-lo) 75%);
     display: grid; place-items: center; font: bold 15px Georgia, serif; color: var(--gold-hi);
  }
-  .gm.generic::after { display: none; }
-  .gm:hover { filter: brightness(1.15);
-    box-shadow: 0 0 0 1px var(--gold-hi), 0 0 0 3px var(--ring-dark), 0 0 0 4px var(--gold), 0 3px 8px rgba(0,0,0,.9); }
-  .gm::after {
-    content: "GM"; position: absolute; right: -7px; bottom: -6px; padding: 0 3px; line-height: 10px;
-    font: bold 8px var(--font); color: var(--badge-ink); background: linear-gradient(var(--medal-tag), var(--bronze));
-    border: 1px solid var(--hair); border-radius: 2px;
-  }
+  .gm:hover { filter: brightness(1.2); }
+  .gm:focus-visible { outline-offset: -2px; }
   /* "About": large GM portrait on top, with a golden name plate */
   .dlg.about { width: 336px; }
   .about .row button.b { width: auto; padding: 0 10px; white-space: nowrap; }
@@ -982,9 +996,9 @@
 
   /* ------------------------------------------------ pixel art
      Sprites baked by the scripts in tools/pixelart/. Nothing moves at rest.
-     - .gm.px: the GM as a small full-body sprite in the medallion, its 5 poses side by side (gm_px.png, one
+     - .gm.px: the GM as a small full-body sprite at the start of the title bar, its 5 poses side by side (gm_px.png, one
        page pixel per art pixel); the photo stays under it in case the sprite cannot be loaded.
-     - .pxfx: the canvas over the medallion and the title bar where the Hydro Blast he casts plays
+     - .pxfx: the canvas over the title bar where the Hydro Blast he casts plays
        (fx_hydro.png, also one page pixel per art pixel). Both are drawn with hard pixels when the display
        scale is a whole number, and smoothed (.soft) when it is not (125%, 150%), so they keep their place.
      - html.pxok (set once px_sprites.png has loaded): a still sprite over the message of an empty list,
@@ -2942,7 +2956,7 @@ function buildSlots() {
     d.className = "slot";
     d.dataset.slot = i;
     d.innerHTML = `
-      <div class="who"><span class="grip" draggable="true"></span><i class="dot"></i><input class="name" maxlength="20" spellcheck="false"></div>
+      <div class="who"><span class="hand"></span><i class="dot"></i><input class="name" maxlength="20" spellcheck="false"></div>
       <div class="acts">
         <button class="b gold pri" data-a="launch">${ICON.play}<span></span></button>
         <button class="b pri" data-a="focus">${ICON.front}<span></span></button>
@@ -2959,36 +2973,26 @@ function buildSlots() {
       startDrag(e, i);
     };
     d.ondragend = endDrag;
-    // the grip moves the account in the list
-    const grip = d.querySelector(".grip");
-    grip.ondragstart = e => {
-      e.stopPropagation();
-      d.classList.add("dragging");
-      dragSlot = i; dragKind = "order";
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", String(i));
-      e.dataTransfer.setDragImage(d, 12, 10);
-    };
-    grip.ondragend = endDrag;
-    // dropped on another account's row: an account being moved takes that place; an open game
-    // dragged by its row is that account's game (swap them)
+    // the handle moves the account in the list
+    d.querySelector(".hand").onpointerdown = e => sortStart(e, d);
+    // an open game dragged by its row and dropped on another account's row is that account's game (swap them)
     d.ondragover = e => { if (dragSlot != null && dragSlot !== i) { e.preventDefault(); d.classList.add("drop"); } };
     d.ondragleave = () => d.classList.remove("drop");
     d.ondrop = async e => {
       e.preventDefault();
       d.classList.remove("drop");
-      const from = dragSlot, kind = dragKind;
+      const from = dragSlot;
       endDrag();
       if (from == null || from === i) return;
-      if (kind === "order") await moveSlot(from, i);
-      else { await api.swap_clients(from, i); loopNow(); }
+      await api.swap_clients(from, i);
+      loopNow();
     };
     const inp = d.querySelector("input");
     inp.value = s.name;
     inp.addEventListener("change", async () => { inp.value = await api.rename(i, inp.value); });
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter") inp.blur();
-      // Alt+Up / Alt+Down: the same as dragging the grip
+      // Alt+Up / Alt+Down: the same as dragging the handle
       const to = e.altKey && e.key === "ArrowUp" ? i - 1 : e.altKey && e.key === "ArrowDown" ? i + 1 : -1;
       if (to >= 0 && to < S.slots.length) { e.preventDefault(); moveSlot(i, to, true); }
     });
@@ -3029,6 +3033,70 @@ async function moveSlot(i, j, focus) {
   builtSlots = -1;
   await loopNow();
   if (focus) { const inp = document.querySelector(`#slots .slot[data-slot="${j}"] input.name`); if (inp) inp.focus(); }
+}
+
+// Moving an account by its handle. Followed with the pointer instead of the browser's drag and drop, so that
+// the list can scroll under it: by itself near the top and the bottom of the page, or with the wheel.
+// Esc, or the window losing the pointer, leaves the list as it was.
+function sortStart(e, row) {
+  if (e.button !== 0) return;
+  const hand = e.currentTarget, box = $("#slots"), view = row.closest(".body");
+  const rows = [...box.children], from = rows.indexOf(row), y0 = e.clientY;
+  const EDGE = 44, SPEED = 14;   // the band that scrolls (px) and the most it scrolls per frame
+  let x = e.clientX, y = y0, gap = from, tag = null, raf = 0;
+  const side = at => { const v = view.getBoundingClientRect(); return at < v.top + EDGE ? -1 : at > v.bottom - EDGE ? 1 : 0; };
+  let start = side(y0);   // taken hold of next to an edge: that side waits until the pointer goes on towards it, or leaves it
+  hand.setPointerCapture(e.pointerId);
+  const mark = () => {
+    rows.forEach(r => r.classList.remove("goes-up", "goes-down"));
+    // the place is the gap between two rows nearest to the pointer
+    gap = rows.filter(r => { const b = r.getBoundingClientRect(); return y > (b.top + b.bottom) / 2; }).length;
+    if (gap === from || gap === from + 1) return;   // where it already is
+    if (gap < rows.length) rows[gap].classList.add("goes-up"); else rows[gap - 1].classList.add("goes-down");
+  };
+  const frame = () => {
+    if (!row.isConnected) { end(false); return; }   // the list was drawn again (an account added or removed)
+    const s = side(y);
+    if (s !== start || (y - y0) * s > 6) start = 0;
+    const waits = s && s === start;
+    const v = view.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const up = Math.min(1, (v.top + EDGE - y) / EDGE), down = Math.min(1, (y - v.bottom + EDGE) / EDGE);
+    // only while there is list left to show on that side
+    if (!waits && up > 0 && b.top < v.top + 8) view.scrollTop -= Math.ceil(up * SPEED);
+    else if (!waits && down > 0 && b.bottom > v.bottom - 8) view.scrollTop += Math.ceil(down * SPEED);
+    mark();   // the rows also move under a still pointer when the wheel scrolls
+    raf = requestAnimationFrame(frame);
+  };
+  const move = ev => {
+    x = ev.clientX; y = ev.clientY;
+    if (!tag) {
+      if (Math.abs(y - y0) < 4) return;
+      tag = document.createElement("div");
+      tag.className = "movetag";
+      tag.textContent = S.slots[from].name;
+      document.body.appendChild(tag);
+      row.classList.add("moving"); box.classList.add("sorting");
+      raf = requestAnimationFrame(frame);
+    }
+    tag.style.transform = `translate(${Math.round(x + 12)}px, ${Math.round(y - 12)}px)`;
+  };
+  const end = drop => {
+    hand.onpointermove = hand.onpointerup = hand.onlostpointercapture = null;
+    document.removeEventListener("keydown", esc, true);
+    cancelAnimationFrame(raf);
+    if (!tag) return;
+    if (drop) mark();
+    tag.remove();
+    row.classList.remove("moving"); box.classList.remove("sorting");
+    rows.forEach(r => r.classList.remove("goes-up", "goes-down"));
+    const to = gap > from ? gap - 1 : gap;
+    if (drop && to !== from) moveSlot(from, to);
+  };
+  const esc = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); end(false); } };
+  hand.onpointermove = move;
+  hand.onpointerup = ev => { move(ev); end(true); };
+  hand.onlostpointercapture = () => end(false);
+  document.addEventListener("keydown", esc, true);
 }
 
 // ---- named groups of accounts
@@ -3089,7 +3157,7 @@ function groupDlg(k) {
 
 function applySlotTexts() {
   document.querySelectorAll("#slots .slot").forEach(d => {
-    d.querySelector(".grip").title = t("tipGrip");
+    d.querySelector(".hand").title = t("tipGrip");
     d.querySelector('[data-a="launch"] span').textContent = t("btnOpen");
     d.querySelector('[data-a="focus"] span').textContent = t("btnFocus");
     d.querySelector('[data-a="focus"]').title = t("tipFocus");
@@ -3130,14 +3198,14 @@ function renderMonitors() {
       $("#winMsg").textContent = await api.tile(el.dataset.mon) ? t("winTiled") : t("winNone");
       loopNow();
     };
-    el.ondragover = e => { if (dragSlot != null && dragKind === "client") { e.preventDefault(); el.classList.add("drop"); } };
+    el.ondragover = e => { if (dragSlot != null) { e.preventDefault(); el.classList.add("drop"); } };
     el.ondragleave = () => el.classList.remove("drop");
     el.ondrop = async e => {
       e.preventDefault();
       el.classList.remove("drop");
-      const i = dragSlot, kind = dragKind;
+      const i = dragSlot;
       endDrag();
-      if (i == null || kind !== "client") return;
+      if (i == null) return;
       await api.move_to_monitor(i, +el.dataset.mon);
       loopNow();
     };
@@ -3148,7 +3216,7 @@ function renderMonitors() {
     c.ondragend = endDrag;
     // dropped on another client's chip: the two game windows trade places
     c.ondragover = e => {
-      if (dragKind !== "client" || dragSlot == null || dragSlot === +c.dataset.slot) return;
+      if (dragSlot == null || dragSlot === +c.dataset.slot) return;
       e.preventDefault(); e.stopPropagation();
       c.classList.add("drop");
     };
@@ -3229,17 +3297,17 @@ function renderLayouts() {
   });
 }
 
-// drag a client (its card, or its chip on the monitor map) onto a monitor
-let dragSlot = null, dragKind = null;   // dragKind: "client" (an open game) or "order" (an account, by its grip)
+// drag an open client (its row, or its chip on the monitor map) onto a monitor or onto another account's row
+let dragSlot = null;
 function startDrag(e, i) {
-  dragSlot = i; dragKind = "client";
+  dragSlot = i;
   e.dataTransfer.effectAllowed = "move";
   e.dataTransfer.setData("text/plain", String(i));
   $("#monMap").classList.add("dragon");
   $("#winMsg").textContent = t("dropHere");
 }
 function endDrag() {
-  dragSlot = dragKind = null;
+  dragSlot = null;
   document.querySelectorAll(".slot.dragging").forEach(x => x.classList.remove("dragging"));
   document.querySelectorAll(".mon.drop, .slot.drop, .chip2.drop").forEach(x => x.classList.remove("drop"));
   $("#monMap").classList.remove("dragon");
@@ -3610,13 +3678,14 @@ function render() {
     // one line of status; the details (PID, memory, uptime) in its tooltip
     const info = d.querySelector(".info");
     const dead = s.inWorld && s.bars && s.bars.hp === 0;
-    setTitle(info, running ? t("runningInfo", { pid: s.pid, ram: s.ram ? fmtNum(Math.round(s.ram)) + " MB" : "—", up: fmt(s.uptime) }) : "");
-    setText(info, running
+    const login = s.account.login ? t("loginIs", { login: s.account.login }) + (s.account.auto ? ` (${t("auto")})` : "") : t("noLogin");
+    setTitle(info, running ? t("runningInfo", { pid: s.pid, ram: s.ram ? fmtNum(Math.round(s.ram)) + " MB" : "—", up: fmt(s.uptime) })
+      : s.pending ? "" : t("stopped") + " · " + login);
+    setHTML(info, running || s.pending ? esc(running
       ? (s.net === "lost" ? "⚠ " + t("stDc")
         : s.inWorld ? [dead ? "☠" : t("stInGame"), s.region, s.online != null ? t("stOnline", { t: fmt(s.online) }) : null].filter(Boolean).join(" · ")
         : s.net === "game" ? t(notInWorld(s)) : t("stLobby"))
-      : s.pending ? t("opening")
-      : [t("stopped"), s.account.login ? t("loginIs", { login: s.account.login }) + (s.account.auto ? ` (${t("auto")})` : "") : t("noLogin")].join(" · "));
+      : t("opening")) : `<span class="state">${esc(t("stopped"))} · </span>${esc(login)}`);
     // HP / MP, read from the game's status window
     const bars = running && s.inWorld && s.bars && s.net !== "lost" ? ["hp", "mp"].map(k => {
       const v = Math.max(0, Math.min(100, s.bars[k] ?? 0));
@@ -5284,15 +5353,15 @@ window.onerror = (m, src, l, c, e) => { try { api.log_js(`${m} @${l}:${c} ${e &&
 // A press that moves a few pixels before the release is still a click. The browser makes it a drag
 // (and the click is lost) when it begins on something draggable: any picture, such as an item icon,
 // and the whole row of an open client, its buttons included. Only what is meant to be dragged
-// starts a drag: the grip, the client chips on the monitors, and the row of an open client taken
-// by its free area.
+// starts a drag: the client chips on the monitors, and the row of an open client taken by its free
+// area (its handle moves the account in the list instead: sortStart).
 let pressEl = null;
 document.addEventListener("mousedown", e => { pressEl = e.target; }, true);
 document.addEventListener("dragstart", e => {
   const el = e.target.nodeType === 1 ? e.target : e.target.parentElement;
   const own = el && el.closest('[draggable="true"]');
   const press = pressEl && pressEl.nodeType === 1 ? pressEl : pressEl && pressEl.parentElement;
-  const onControl = own && own.classList.contains("slot") && press && own.contains(press) && press.closest("button, input, select, textarea, .movers");
+  const onControl = own && own.classList.contains("slot") && press && own.contains(press) && press.closest("button, input, select, textarea, .movers, .hand");
   if (!own || onControl) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown", e => {
@@ -5303,14 +5372,14 @@ loop();
 // ------------------------------------------------ pixel art
 // Sprites baked by the scripts in tools/pixelart/. Nothing here runs at rest: the animation loop only lives
 // while the cast plays, and under prefers-reduced-motion it never starts (the still pictures remain).
-// - The GM as a small sprite in the medallion (assets/gm_px.png, 5 poses) and the Hydro Blast he casts
+// - The GM as a small sprite in the title bar (assets/gm_px.png, 5 poses) and the Hydro Blast he casts
 //   (assets/fx_hydro.png: 45 frames of 320 x 72; frame 0 is the picture at rest, a small ball of water in
-//   front of him). It plays once when the panel opens and when the pointer enters or clicks the medallion.
+//   front of him). It plays once when the panel opens and when the pointer enters or clicks his picture.
 // - assets/px_sprites.png: the sprites of the empty lists, the map's compass and the About ornament. The
 //   styles that use it only apply once it has loaded (class "pxok" on <html>).
 (() => {
   const W = 320, H = 72, COLS = 4, FRAMES = 45, FPS = 30;
-  const ART = [44, 28], AT = [36, 21];  // the art pixel where the ball forms, and where that is on the page (px)
+  const ART = [44, 28], AT = [35, 20];  // the art pixel where the ball forms, and where that is on the page (px)
   // the sprite's pose at each frame: idle, ready, charge, leaning back, release, ready, idle
   const POSE = i => i < 2 ? 0 : i < 5 ? 1 : i < 10 ? 2 : i < 13 ? 3 : i < 21 ? 4 : i < 25 ? 1 : 0;
   const root = document.documentElement, badge = document.getElementById("gmBadge");
@@ -5335,7 +5404,7 @@ loop();
     ctx.drawImage(sheet, (i % COLS) * W, Math.floor(i / COLS) * H, W, H, 0, 0, W, H);
     badge.style.setProperty("--pose", POSE(i));
   }
-  // the picture at rest, once the sheet is there and the medallion's kind is known
+  // the picture at rest, once the sheet is there and it is known whether there is a GM to show
   function rest() {
     if (!ready || !settled) return;
     cv.style.left = AT[0] - ART[0] + "px"; cv.style.top = AT[1] - ART[1] + "px";
@@ -5371,7 +5440,7 @@ loop();
   };
   atlas.src = "/assets/px_sprites.png";
   // once the interface is built (it stops waiting after a minute): a panel without gm.json keeps its plain
-  // medallion, with the ball at its edge instead of in front of the sprite; then the cast plays once
+  // "L2", with the ball at its edge instead of in front of the sprite; then the cast plays once
   let waited = 0;
   const opened = setInterval(() => {
     if (!built && ++waited < 240) return;

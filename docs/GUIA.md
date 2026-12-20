@@ -88,6 +88,8 @@ que ajuda quando há várias abertas). **+ Nova conta** adiciona uma linha (até
 
 Para mudar a **ordem das contas**, arraste a conta pela alça de pontinhos no começo da linha (ou, com o nome
 selecionado, **Alt+↑** / **Alt+↓**). A conta leva junto o login salvo, a posição salva da janela e o jogo aberto.
+Uma linha dourada mostra onde ela vai ficar; perto do topo ou do fim a lista rola sozinha (a roda do mouse também
+funciona) e **Esc** cancela.
 
 **Grupos:** em **+ Grupo** você dá um nome a um conjunto de contas (por exemplo *Farm* ou *PvP*). O botão do grupo
 abre essas contas juntas, cada uma com o seu login automático, e quando todas tiverem janela as posições salvas voltam

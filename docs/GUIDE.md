@@ -86,6 +86,8 @@ which helps when you have several open). **+ New account** adds a row (up to 10)
 
 To change the **order of the accounts**, drag an account by the dotted grip at the start of its row (or, with the
 name selected, **Alt+↑** / **Alt+↓**). The account takes its saved login, saved window position and open game along.
+A gold line shows where it will go; near the top or the bottom the list scrolls by itself (the mouse wheel works too),
+and **Esc** cancels.
 
 **Groups:** with **+ Group** you give a name to a set of accounts (for example *Farm* or *PvP*). The group's button
 opens those accounts together, each with its own auto-login, and once all of them have a window the saved positions

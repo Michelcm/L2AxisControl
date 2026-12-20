@@ -71,8 +71,7 @@ VOTE_COOLDOWN = 12 * 3600
 PING_INTERVAL = 2.0
 PING_HISTORY = 60
 LAUNCH_SPACING = 5  # seconds between clients on "Open all"
-# +12 px top/left: room for the GM medallion to stick out of the frame
-WIN_W, WIN_H, COMPACT_H = 580, 800, 112   # default size (logical pixels); the user can resize
+WIN_W, WIN_H, COMPACT_H = 580, 800, 109   # default size (logical pixels); the user can resize
 COMPACT_ROW, COMPACT_PAD = 21, 7           # compact window: one line per open client, and the space around them
 UI_VERSION = 2                             # the look with the side rail and larger type
 SIDE_W = 720                               # width of the side pane (map), added to the window when open
@@ -112,7 +111,7 @@ LINKS = [
     ("linkRules", "https://forum.l2axis.com/threads/server-rules-enforced.18/"),
 ]
 # About window credits (GM avatar used with permission): gm.json + assets/gm_*.png.
-# Without gm.json the panel falls back to a generic medallion.
+# Without gm.json the panel falls back to a plain "L2" in its place.
 GM_FILE = APP_DIR / "gm.json"
 
 
@@ -183,13 +182,7 @@ kernel32.GetProcessId.argtypes = [wintypes.HANDLE]
 kernel32.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
 kernel32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
 user32.SetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPCWSTR]
-user32.SetWindowRgn.argtypes = [wintypes.HWND, wintypes.HANDLE, wintypes.BOOL]
-ctypes.windll.gdi32.CreateRectRgn.restype = wintypes.HANDLE
-ctypes.windll.gdi32.CreateRoundRectRgn.restype = wintypes.HANDLE
-ctypes.windll.gdi32.CombineRgn.argtypes = [wintypes.HANDLE, wintypes.HANDLE, wintypes.HANDLE, ctypes.c_int]
 ctypes.windll.gdi32.DeleteObject.argtypes = [wintypes.HANDLE]
-ctypes.windll.gdi32.PtInRegion.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_int]
-user32.GetWindowRgn.argtypes = [wintypes.HWND, wintypes.HANDLE]
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
@@ -4528,7 +4521,6 @@ class Api:
             self._side_shift = 0
         user32.SetWindowPos(hwnd, None, x, r.top, r.right - r.left + add, r.bottom - r.top, 0x0004 | 0x0010)
         self._side_open = open_
-        threading.Timer(0.2, self._apply_shape).start()
         return open_
 
     def _boss_info(self, bid, name=None):
@@ -5677,7 +5669,6 @@ class Api:
                 w, h = self._size()
                 self._compact_rows = sum(1 for p in self._slot_pid if p)
                 self._window.resize(w, self._compact_height() if value else h)
-                threading.Timer(0.3, self._apply_shape).start()
             elif key == "eventAlerts":
                 self._data["event_alerts"] = bool(value)
             elif key == "alertTicks":
@@ -5753,30 +5744,14 @@ class Api:
         user32.EnumWindows(EnumWindowsProc(cb), 0)
         return found[0] if found else None
 
-    def _apply_shape(self):
-        """Shape the window: frame (inset 12 px) + the medallion square in the corner.
-        WebView2 is not truly transparent, so the free strip is cut out of the window."""
+    def _dress_window(self):
+        """The window is its frame, edge to edge (a plain rectangle). What is left to do once it
+        exists: take the system backdrop out and apply the chosen opacity."""
         hwnd = self._own_hwnd()
         if not hwnd:
             return False
-        try:
-            scale = user32.GetDpiForWindow(hwnd) / 96.0
-        except (AttributeError, OSError):
-            scale = 1.0
-        r = wintypes.RECT()
-        user32.GetWindowRect(hwnd, ctypes.byref(r))
-        w, h = r.right - r.left, r.bottom - r.top
-        inset, medal = round(12 * scale), round(47 * scale)
-        gdi32 = ctypes.windll.gdi32
-        # no right/bottom limit: the window can be resized and anything past it is ignored
-        frame = gdi32.CreateRectRgn(inset, inset, 20000, 20000)
-        corner = round(8 * scale)
-        badge = gdi32.CreateRoundRectRgn(0, 0, medal + 1, medal + 1, corner, corner)
-        gdi32.CombineRgn(frame, frame, badge, 2)  # RGN_OR
-        gdi32.DeleteObject(badge)
-        user32.SetWindowRgn(hwnd, frame, True)  # Windows takes ownership of the region
-        # WebView2 draws through DirectComposition, which the region does not clip: on Windows 11 the
-        # system backdrop (#202020) kept filling the cut-out strips. Without a backdrop they are clear.
+        # pywebview asks Windows 11 for a system backdrop (#202020), which shows wherever the page has not
+        # painted yet, as while the window is being resized. Without it there is nothing behind the page.
         try:
             none = ctypes.c_int(1)  # DWMSBT_NONE
             ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 38, ctypes.byref(none), 4)  # DWMWA_SYSTEMBACKDROP_TYPE
@@ -5840,7 +5815,7 @@ class Api:
         threading.Thread(target=ramp, daemon=True).start()
 
     def _pointer_over(self, hwnd, pt=None):
-        """Is the pointer over the panel's visible shape? None when Windows cannot tell (a UAC
+        """Is the pointer over the panel's window? None when Windows cannot tell (a UAC
         prompt or the lock screen has the desktop)."""
         if pt is None:
             pt = wintypes.POINT()
@@ -5849,15 +5824,7 @@ class Api:
         r = wintypes.RECT()
         if not user32.GetWindowRect(hwnd, ctypes.byref(r)):
             return None
-        if not (r.left <= pt.x < r.right and r.top <= pt.y < r.bottom):
-            return False
-        rgn = gdi32.CreateRectRgn(0, 0, 0, 0)
-        try:
-            if user32.GetWindowRgn(hwnd, rgn) <= 1:  # no shape set (or empty): the whole rectangle
-                return True
-            return bool(gdi32.PtInRegion(rgn, pt.x - r.left, pt.y - r.top))
-        finally:
-            gdi32.DeleteObject(rgn)
+        return r.left <= pt.x < r.right and r.top <= pt.y < r.bottom
 
     def _watch_pointer(self):
         """Fainter while the pointer is away. Asks Windows where the pointer is a few times a
@@ -5894,10 +5861,10 @@ class Api:
                 time.sleep(5)
 
     def ui_ready(self):
-        """Called by the interface once it is built: applies the window shape."""
+        """Called by the interface once it is built: the last touches to the window."""
         def work():
             for _ in range(20):
-                if self._apply_shape():
+                if self._dress_window():
                     return
                 time.sleep(0.25)
         threading.Thread(target=work, daemon=True).start()
@@ -5922,7 +5889,6 @@ class Api:
             return
         self._compact_rows = rows
         self._window.resize(self._size()[0], self._compact_height())
-        threading.Timer(0.3, self._apply_shape).start()
 
     def resize_start(self, edge):
         """Resize from the right edge ("r"), bottom edge ("b") or corner ("rb") while the left
@@ -6891,7 +6857,7 @@ def main():
         on_top=api._data["topmost"], transparent=True, background_color="#000000",
     )
     api._window = window
-    api._compact_rows = sum(1 for p in api._slot_pid if p)
+    api._compact_rows = None   # the window comes out shorter than asked for: the first state gives the compact one its height
     window.events.closed += api._on_main_closed
     clear_board_file()  # never leave an old Alt+B page (character name/IP) on disk
     webview.start(private_mode=True, icon=str(APP_ICON) if APP_ICON.exists() else None)
