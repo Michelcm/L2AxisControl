@@ -64,8 +64,8 @@ El nombre de la carpeta no importa, solo su lugar: tiene que estar junto a `syst
 2. Windows pregunta *"¿Quieres permitir que esta aplicación haga cambios en el dispositivo?"* — haz clic en **Sí**.
    El juego se ejecuta como administrador, así que el panel necesita los mismos permisos para abrir clientes y escribir el login automático.
    Esta pregunta aparece cada vez que abres el panel.
-3. El panel se abre encima de tus otras ventanas. **La primera vez puede tardar hasta un minuto en aparecer:** lee los
-   archivos de tu juego para armar las listas de objetos y recetas. Después se abre en pocos segundos.
+3. El panel se abre encima de tus otras ventanas. La primera vez, y después de una actualización del juego,
+   lee los archivos de tu juego para armar las listas de objetos y recetas: mientras tanto ves el contorno del panel y un porcentaje.
 
 Lo básico de la ventana:
 
@@ -152,6 +152,7 @@ Desde ahora, **▶ Abrir** en esa cuenta:
 
 Una ventanita en la esquina inferior derecha muestra cada paso de cada cuenta (amarillo = en curso, verde = listo,
 rojo = falló, con el motivo). Nunca le quita el teclado al juego, así que puedes hacer otras cosas mientras tanto.
+También puedes mover la ventana del juego: la escritura espera mientras la sostienes y sigue cuando la sueltas.
 En **Opciones → Panel → Login automático** puedes elegir que se detenga en la lista de servidores.
 
 **Tu contraseña** la cifra Windows: solo tu usuario de Windows en esta PC puede leerla. Nunca se vuelve a mostrar en el

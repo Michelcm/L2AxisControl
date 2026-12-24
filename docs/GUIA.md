@@ -66,8 +66,8 @@ O nome da pasta não importa, só o lugar: ela tem que ficar ao lado da `system`
 2. O Windows pergunta *"Deseja permitir que este aplicativo faça alterações no seu dispositivo?"* — clique em **Sim**.
    O jogo roda como administrador, então o painel precisa do mesmo para abrir clients e digitar o login automático.
    Essa pergunta aparece toda vez que você abre o painel.
-3. O painel abre por cima das outras janelas. **Na primeira vez pode levar até um minuto para aparecer:** ele lê os
-   arquivos do seu jogo para montar as listas de itens e receitas. Depois disso abre em poucos segundos.
+3. O painel abre por cima das outras janelas. Na primeira vez, e depois de uma atualização do jogo,
+   ele lê os arquivos do seu jogo para montar as listas de itens e receitas: enquanto isso aparecem o contorno do painel e uma porcentagem.
 
 Básico da janela:
 
@@ -153,6 +153,7 @@ A partir daí, o **▶ Abrir** daquela conta:
 
 Uma janelinha no canto inferior direito mostra cada etapa de cada conta (amarelo = andando, verde = pronto,
 vermelho = falhou, com o motivo). Ela nunca tira o teclado do jogo, então dá para mexer em outras coisas enquanto isso.
+Também dá para mover a janela do jogo: a digitação espera enquanto você segura a janela e continua quando você solta.
 Em **Opções → Painel → Login automático** dá para escolher parar na lista de servidores.
 
 **Sua senha** fica criptografada pelo Windows: só o seu usuário do Windows neste PC consegue abrir. Ela nunca mais
