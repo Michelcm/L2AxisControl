@@ -786,8 +786,49 @@ VK_TAB, VK_RETURN = 0x09, 0x0D
 user32.MapVirtualKeyW.restype = wintypes.UINT
 
 
+class _GUITHREADINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
+                ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
+                ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
+
+
+def window_held(hwnd):
+    """Is the player moving or resizing this window, or pressing a mouse button on it (a move begins with that)?"""
+    info = _GUITHREADINFO(cbSize=ctypes.sizeof(_GUITHREADINFO))
+    thread = user32.GetWindowThreadProcessId(hwnd, None)
+    if thread and user32.GetGUIThreadInfo(thread, ctypes.byref(info)) and info.flags & 0x02:  # GUI_INMOVESIZE
+        return True
+    if not (user32.GetAsyncKeyState(0x01) | user32.GetAsyncKeyState(0x02)) & 0x8000:
+        return False
+    # pressed and not moved yet: the window already takes no keys, and nothing but the button tells
+    pt = wintypes.POINT()
+    return bool(user32.GetCursorPos(ctypes.byref(pt))) and user32.GetAncestor(user32.WindowFromPoint(pt), 2) == hwnd  # GA_ROOT
+
+
+# told (True / False) when the typing of this thread stops for a window being moved, and when it goes on
+_typing = threading.local()
+
+
+def wait_released(hwnd, timeout=120):
+    """While a window is being moved, Windows takes its keys: Tab and Enter are lost, and login and
+    password end up in the same field. So nothing is sent then: wait until the window is let go
+    (and a moment more), and go on from the same letter."""
+    if not window_held(hwnd):
+        return
+    told = getattr(_typing, "paused", None)
+    if told:
+        told(True)
+    deadline, free = time.time() + timeout, 0
+    while free < 4 and time.time() < deadline and user32.IsWindow(hwnd):
+        time.sleep(0.1)
+        free = 0 if window_held(hwnd) else free + 1
+    if told:
+        told(False)
+
+
 def post_key(hwnd, vk):
     scan = user32.MapVirtualKeyW(vk, 0)
+    wait_released(hwnd)
     user32.PostMessageW(hwnd, WM_KEYDOWN, vk, 1 | (scan << 16))
     time.sleep(0.03)
     user32.PostMessageW(hwnd, WM_KEYUP, vk, 1 | (scan << 16) | 0xC0000000)
@@ -798,6 +839,7 @@ def post_text(hwnd, text):
     """Send characters straight to the window (WM_CHAR). It does not depend on focus,
     so the text never lands in another program if the user switches windows."""
     for ch in text:
+        wait_released(hwnd)
         user32.PostMessageW(hwnd, WM_CHAR, ord(ch), 1)
         time.sleep(0.03)
 
@@ -1067,6 +1109,7 @@ WM_LBUTTONDOWN, WM_LBUTTONUP, MK_LBUTTON = 0x0201, 0x0202, 0x0001
 
 def post_click(hwnd, x, y):
     lp = (int(y) << 16) | (int(x) & 0xFFFF)
+    wait_released(hwnd)
     user32.PostMessageW(hwnd, WM_LBUTTONDOWN, MK_LBUTTON, lp)
     time.sleep(0.06)
     user32.PostMessageW(hwnd, WM_LBUTTONUP, 0, lp)
@@ -1827,7 +1870,29 @@ def _parse_recipes(data):
     return recipes
 
 
+def _clean_name(s):
+    return s.replace("\xa0", " ").strip()
+
+
+def _layout_names(data):
+    """{id: (name, additional name)} of the whole itemname-e.dat, read once from start to end; None when
+    the file does not have the known layout (the names are then searched for one by one, which is slow:
+    each search goes through the whole file)."""
+    try:
+        return {k: (_clean_name(v["name"]), _clean_name(v["add"])) for k, v in itemname_layout(data).items()}
+    except (ValueError, IndexError, struct.error, UnicodeDecodeError):
+        return None
+
+
 def _item_names(data, wanted):
+    """{id: name} of the wanted items."""
+    known = _layout_names(data)
+    if known is not None:
+        return {i: known[i][0] for i in wanted if i in known and known[i][0]}
+    return _item_names_scan(data, wanted)
+
+
+def _item_names_scan(data, wanted):
     """itemname-e.dat: id u32 + name/additional name (u32 byte length + UTF-16) + description ascf.
     The record tail has variable lists, so each wanted id is located directly and validated."""
     def ustr(p):
@@ -1940,6 +2005,9 @@ def _scan_grp(data, tag, nints):
 
 def _item_names_full(data, wanted):
     """Like _item_names, but returns (name, additional name) to tell SA/PvP variants apart."""
+    known = _layout_names(data)
+    if known is not None:
+        return {i: known[i] for i in wanted if i in known and known[i][0]}
     names = {}
     for item_id in wanted:
         pattern = struct.pack("<I", item_id)
@@ -3103,20 +3171,29 @@ def clear_board_file():
 # interface already imports, so the game saves each page to system\bd.ini at once (the server sends a
 # page in parts "101", "102"...; see board_join). The function keeps its size and nothing else in the
 # package moves: 58 bytes of the function and the 4-byte checksum at the end of the file change.
-# The edit is only made on the exact L2Axis interface.u it was written for (SHA-256 of the whole file),
+# The edit is only made on an exact L2Axis interface.u it was checked on (SHA-256 of the whole file),
 # and the result must hash to the known reader version, or nothing is written. Removing it is the same
 # edit backwards. Offsets and bytes as stored on disk (Lineage2Ver111, body XOR 0xAC).
+# A new L2Axis version goes in BOARD_READERS only after checking that the function, the name table and the
+# import table are the same as before (the bytes below point into them). The checksum is the CRC-32 of the
+# file without its last 20 bytes, kept 8 bytes before the end.
 INTERFACE_U = GAME_DIR / "interface.u"
-BOARD_READER = {
-    "off": "3a3132fc6da57c399caf4918aff214e31c36ce297bf32de5ed7d21519e477d1f",
-    "on": "5fa0189a148d80b2091e104f87c8961fd06dca633b7d25c0b11c73b819e2cf22",
-    "edits": [
-        (0xF9C28,
-         "efc3c1c1cdc2c89dacb689adfaa2bab7a8acc6bfb3efc3c1c1cdc2c89eacb68aadfaa2bab7a8acc6bfb3efc3c1c1cdc2c89facb680aeadfaa2ba",
-         "edc8c8dec9dfdfacacd5c3bab058a6b3eeac2cacd5c380afbaacd5c3b3cec882c5c2c5acbab07ea6b3cec882c5c2c5acba8c288c28a7a7a7a7a7"),
-        (0x47CF04, "4473e4d0", "1d9d555a"),
-    ],
-}
+_READER_EDIT = (
+    0xF9C28,
+    "efc3c1c1cdc2c89dacb689adfaa2bab7a8acc6bfb3efc3c1c1cdc2c89eacb68aadfaa2bab7a8acc6bfb3efc3c1c1cdc2c89facb680aeadfaa2ba",
+    "edc8c8dec9dfdfacacd5c3bab058a6b3eeac2cacd5c380afbaacd5c3b3cec882c5c2c5acbab07ea6b3cec882c5c2c5acba8c288c28a7a7a7a7a7")
+BOARD_READERS = [
+    {   # patch 7.5 (2026-12-24)
+        "off": "8f64436678d9340d8d4f6be85ef9bb79c1b74ece5335a4e51d2ec9e827a7281c",
+        "on": "86359d32ccb6a911ae6d1abe6ab204534070a066c1977ae2b508ff56ae4b5b77",
+        "edits": [_READER_EDIT, (0x493CEA, "76ccdfb4", "15260edd")],
+    },
+    {   # before it
+        "off": "3a3132fc6da57c399caf4918aff214e31c36ce297bf32de5ed7d21519e477d1f",
+        "on": "5fa0189a148d80b2091e104f87c8961fd06dca633b7d25c0b11c73b819e2cf22",
+        "edits": [_READER_EDIT, (0x47CF04, "4473e4d0", "1d9d555a")],
+    },
+]
 _reader_cache = {}
 
 
@@ -3136,7 +3213,7 @@ def board_reader_state():
             return "missing"
         except OSError:  # held by something for a moment: keep what was known, check again next time
             return _reader_cache.get("state") or "off"
-        state = next((k for k in ("on", "off") if BOARD_READER[k] == sha), "other")
+        state = next((k for v in BOARD_READERS for k in ("on", "off") if v[k] == sha), "other")
         if state == "other" and _reader_cache.get("logged") != sha:  # so a player can tell us the version
             _reader_cache["logged"] = sha
             log_error("alt+b reader", f"info: interface.u is another version (sha256 {sha}, {st.st_size} bytes)")
@@ -3159,26 +3236,28 @@ def board_reader_set(on):
         log_error("alt+b reader", repr(exc))
         return "other"
     sha = hashlib.sha256(data).hexdigest()
-    if sha == BOARD_READER[want]:
+    if any(sha == v[want] for v in BOARD_READERS):
         return None
-    if sha != BOARD_READER[have]:
+    version = next((v for v in BOARD_READERS if v[have] == sha), None)
+    if version is None:
         return "version"
-    for off, old, new in BOARD_READER["edits"]:
+    for off, old, new in version["edits"]:
         old, new = bytes.fromhex(old), bytes.fromhex(new)
         if not on:
             old, new = new, old
         if data[off:off + len(old)] != old:
             return "verify"
         data[off:off + len(new)] = new
-    if hashlib.sha256(data).hexdigest() != BOARD_READER[want]:
+    if hashlib.sha256(data).hexdigest() != version[want]:
         return "verify"
     tmp = INTERFACE_U.with_name(INTERFACE_U.name + ".tmp")
     try:
         backup = game_backup(INTERFACE_U)
-        if on and not backup.exists():  # the original, kept once (removing does not need it)
+        # the original of this version (removing does not need it); one from before an L2Axis update is replaced
+        if on and not (backup.exists() and hashlib.sha256(backup.read_bytes()).hexdigest() == sha):
             shutil.copy2(INTERFACE_U, backup)
         tmp.write_bytes(bytes(data))
-        if hashlib.sha256(tmp.read_bytes()).hexdigest() != BOARD_READER[want]:
+        if hashlib.sha256(tmp.read_bytes()).hexdigest() != version[want]:
             tmp.unlink()
             return "verify"
         os.replace(tmp, INTERFACE_U)  # fails while a client has the file open
@@ -3686,8 +3765,81 @@ class WarpMonitor(threading.Thread):
 
 
 # ---------------------------------------------------------------- API exposed to the HTML
-class Api:
+def window_size(data):
+    """Saved window size (logical pixels), within limits."""
+    size = data.get("size") or [WIN_W, WIN_H]
+    return max(MIN_W, min(MAX_W, int(size[0]))), max(MIN_H, min(MAX_H, int(size[1])))
+
+
+# how far the start is when each part begins, by the time the parts take right after a game update
+PCT_STATS, PCT_DROPS, PCT_ICONS = 20, 50, 60
+
+
+CLOSING_MARK = "L2AxisControlClosing"   # window property: this panel is ending
+
+
+class Boot:
+    """The panel while it starts: the window opens at once and shows how far the start is, instead of
+    nothing at all until the lists of the game's files are ready (they are made again after every game
+    update). A thread makes the Api; until then the interface can only ask for this."""
+    METHODS = ("boot", "quit", "minimize_self")
+
     def __init__(self):
+        self.data = load_data()
+        self.api = self.window = None
+        self.pct, self.step, self.failed = 0, "recipes", False
+
+    def build(self):
+        def progress(pct, step):
+            self.pct, self.step = pct, step
+        try:
+            api = Api(progress)
+        except Exception:
+            log_error("start", traceback.format_exc())
+            self.failed = True
+            return
+        api._window = self.window
+        api._compact_rows = None   # the window comes out shorter than asked for: the first state gives the compact one its height
+        self.api = api
+
+    def boot(self):
+        return {"ready": self.api is not None, "pct": self.pct, "step": self.step, "failed": self.failed,
+                "lang": self.data.get("lang", "pt"), "scale": self.data.get("scale", 1.0), "compact": bool(self.data.get("compact"))}
+
+    def quit(self):
+        self.window.destroy()
+
+    def minimize_self(self):
+        self.window.minimize()
+
+    def on_closing(self):
+        """Mark the window, so a panel opened right now waits for this one to end instead of bringing
+        its window back (a mark, not a new title: that would wait for the thread that is closing it)."""
+        def cb(hwnd, _):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if pid.value == os.getpid() and window_title(hwnd) == "L2Axis Control":
+                user32.SetPropW(wintypes.HWND(hwnd), CLOSING_MARK, wintypes.HANDLE(1))
+            return True
+        user32.EnumWindows(EnumWindowsProc(cb), 0)
+
+    def on_closed(self):
+        if self.api:
+            self.api._on_main_closed()
+
+    def end(self):
+        """The window is gone: end the program now. A normal end takes five more seconds, and even
+        os._exit two (the .NET side is taken down first), and a panel opened meanwhile waits for it."""
+        if self.api:
+            self.api._lock.acquire(timeout=2)   # a save under way finishes
+        clear_board_file()
+        kernel32.TerminateProcess(wintypes.HANDLE(-1), 0)   # -1: this process
+        os._exit(0)
+
+
+class Api:
+    def __init__(self, progress=lambda pct, step: None):
+        """`progress(percent, step)`: told before each part that takes time (see Boot)."""
         self._data = load_data()
         renamed = any([slot_name_from_login(self._data, i) for i in range(len(self._data["slots"]))])
         self._lock = threading.RLock()
@@ -3742,17 +3894,20 @@ class Api:
         except Exception:
             log_error("boss_db", traceback.format_exc())
             self._boss_db = {}
+        progress(5, "recipes")
         try:
             db = build_recipe_db()
             self._recipes = RecipeBook(db) if db else None
         except Exception:
             log_error("recipe_db", traceback.format_exc())
             self._recipes = None
+        progress(PCT_STATS, "stats")
         try:
             self._stats = build_stats_db()
         except Exception:
             log_error("stats_db", traceback.format_exc())
             self._stats = None
+        progress(PCT_DROPS, "drops")
         self._icons = IconStore()
         self._drops = DropBook()
         self._items = _load_items_db()
@@ -3760,11 +3915,13 @@ class Api:
             self._recipes.add_npc_recipes(self._items)
             self._recipes.add_masterwork_recipes(self._items)
             self._recipes.add_obtain_entries(self._stats, self._items)
+            progress(PCT_ICONS, "icons")
             try:
                 in_client = set(self._icons._icon_map()) or None
             except Exception:
                 in_client = None
             self._recipes.add_accessory_entries(self._items, in_client)
+        progress(95, "end")
         self._board = BoardWatcher(self._on_board_rows, self._on_board_teleports, self._srv.add)
         self._board.start()
         self._adopt_running()
@@ -4126,7 +4283,6 @@ class Api:
         hwnd_of = lambda: self._hwnd(i)
         alive = lambda: self._slot_pid[i] == pid
         name = self._data["slots"][i] if i < len(self._data["slots"]) else f"#{i + 1}"
-        step = lambda key, state="run": self._flows.set(i, name, key, state)
 
         def press_until_gone(anchor, pos, timeout=40):
             """Press the button (Enter, then a click on it) until its screen goes away. Checking
@@ -4151,6 +4307,12 @@ class Api:
             return False
 
         def work():
+            current = ["wait"]
+
+            def step(key, state="run"):
+                current[0] = key
+                self._flows.set(i, name, key, state)
+            _typing.paused = lambda on: self._flows.set(i, name, "held" if on else current[0], "run")
             step("wait")
             if wait_for_anchor(hwnd_of, "login", alive, timeout=max(60, float(delay) + 90)):
                 time.sleep(0.4)
@@ -4626,7 +4788,7 @@ class Api:
         return self._recipes.compare(recipe_id, self._stats, self._items) if self._recipes else None
 
     def board_reader(self, on):
-        """Install or remove the Alt+B reader in interface.u (see BOARD_READER)."""
+        """Install or remove the Alt+B reader in interface.u (see BOARD_READERS)."""
         err = board_reader_set(bool(on))
         return {"ok": err is None, "error": err, "state": board_reader_state()}
 
@@ -5881,8 +6043,7 @@ class Api:
 
     def _size(self):
         """Saved window size (logical pixels), within limits."""
-        size = self._data.get("size") or [WIN_W, WIN_H]
-        return max(MIN_W, min(MAX_W, int(size[0]))), max(MIN_H, min(MAX_H, int(size[1])))
+        return window_size(self._data)
 
     def _compact_height(self):
         """Height of the compact window: title and meters, plus a line per open client."""
@@ -5964,10 +6125,11 @@ class Api:
 
 
 # ---------------------------------------------------------------- local server for the interface
-def make_server(api, token):
+def make_server(api, token, boot=None):
     """The interface talks to Python over local HTTP (127.0.0.1 + token) instead of the
-    pywebview JS bridge, which never connects when the panel runs as administrator."""
-    methods = {n for n in dir(api) if not n.startswith("_") and callable(getattr(api, n))}
+    pywebview JS bridge, which never connects when the panel runs as administrator.
+    With `boot` (see Boot) the server answers before there is an Api: then `api` is None."""
+    methods = {n for n in dir(Api) if not n.startswith("_") and callable(getattr(Api, n))}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -5992,7 +6154,7 @@ def make_server(api, token):
                 self._send(200, MAP_FILE.read_bytes(), "image/png", "max-age=86400")
             elif re.fullmatch(r"/icon/\d{1,7}\.png", path):
                 try:
-                    png = api._icons.png(int(path[6:-4]))
+                    png = (api or boot.api)._icons.png(int(path[6:-4]))
                 except Exception:
                     log_error("icons", traceback.format_exc())
                     png = None
@@ -6005,14 +6167,24 @@ def make_server(api, token):
 
         def do_POST(self):
             name = self.path.rsplit("/", 1)[-1]
-            if self.headers.get("X-Token") != token or not self.path.startswith("/api/") or name not in methods:
+            target = api or boot.api
+            if boot and (name == "boot" or not target and name in Boot.METHODS):
+                target = boot
+            elif name not in methods:
+                target, name = None, ""
+            if self.headers.get("X-Token") != token or not self.path.startswith("/api/") or not name:
                 self._send(403, "{}")
+                return
+            if not target:   # still starting
+                self._send(503, "{}")
                 return
             try:
                 args = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"[]")
-                result = getattr(api, name)(*args)
+                result = getattr(target, name)(*args)
                 self._send(200, json.dumps(result, ensure_ascii=False, default=str))
-            except Exception:
+            except Exception as exc:
+                if name == "quit" and isinstance(exc, ConnectionError):
+                    return   # the window was gone before the answer, as it should
                 log_error(f"api.{name}", traceback.format_exc())
                 self._send(500, json.dumps({"error": "falhou"}))
 
@@ -6092,6 +6264,7 @@ def slot_ticks(n):
 # ---------------------------------------------------------------- login progress popup
 FLOW_TEXT = {
     "pt": {"title": "L2Axis · Avisos", "wait": "Esperando a tela de login", "typing": "Digitando login",
+           "held": "Esperando você soltar a janela",
            "server": "Confirmando o servidor", "charsel": "Esperando a seleção de personagem",
            "start": "Entrando no jogo", "done_sel": "Na seleção de personagem", "done_game": "No jogo",
            "done_login": "Login enviado", "f_closed": "O client foi fechado", "f_account": "Conta sem login/senha salvos",
@@ -6100,6 +6273,7 @@ FLOW_TEXT = {
            "f_start": "Não consegui entrar no jogo", "fallback": "Tela não reconhecida, usando o modo antigo",
            "f_dc": "Caiu: perdeu a conexão com o servidor", "f_dead": "Morreu", "f_crash": "O client fechou sozinho (travou ou caiu)"},
     "en": {"title": "L2Axis · Alerts", "wait": "Waiting for the login screen", "typing": "Typing the login",
+           "held": "Waiting for you to let go of the window",
            "server": "Confirming the server", "charsel": "Waiting for character selection",
            "start": "Entering the game", "done_sel": "At character selection", "done_game": "In game",
            "done_login": "Login sent", "f_closed": "The client was closed", "f_account": "No saved login/password",
@@ -6109,6 +6283,7 @@ FLOW_TEXT = {
            "fallback": "Screen not recognised, using the old mode",
            "f_dc": "Dropped: lost the connection to the server", "f_dead": "Died", "f_crash": "The client closed by itself (crashed or dropped)"},
     "de": {"title": "L2Axis · Hinweise", "wait": "Warte auf den Login-Bildschirm", "typing": "Login wird eingegeben",
+           "held": "Warte, bis du das Fenster loslässt",
            "server": "Server wird bestätigt", "charsel": "Warte auf die Charakterauswahl",
            "start": "Betrete das Spiel", "done_sel": "In der Charakterauswahl", "done_game": "Im Spiel",
            "done_login": "Login gesendet", "f_closed": "Der Client wurde geschlossen",
@@ -6119,6 +6294,7 @@ FLOW_TEXT = {
            "fallback": "Bildschirm nicht erkannt, alter Modus",
            "f_dc": "Getrennt: Verbindung zum Server verloren", "f_dead": "Gestorben", "f_crash": "Der Client hat sich selbst beendet (Absturz oder getrennt)"},
     "es": {"title": "L2Axis · Avisos", "wait": "Esperando la pantalla de login", "typing": "Escribiendo el login",
+           "held": "Esperando a que sueltes la ventana",
            "server": "Confirmando el servidor", "charsel": "Esperando la selección de personaje",
            "start": "Entrando al juego", "done_sel": "En la selección de personaje", "done_game": "En el juego",
            "done_login": "Login enviado", "f_closed": "El cliente se cerró", "f_account": "Cuenta sin login/contraseña guardados",
@@ -6835,13 +7011,13 @@ def already_running():
         if handle:
             kernel32.CloseHandle(handle)
         hwnd = user32.FindWindowW(None, "L2Axis Control")
-        if hwnd:
+        if hwnd and not user32.GetPropW(wintypes.HWND(hwnd), CLOSING_MARK):
             user32.ShowWindow(hwnd, 9)  # SW_RESTORE
             user32.SetForegroundWindow(hwnd)
             return True
         if time.time() > deadline:
             return True
-        time.sleep(0.4)
+        time.sleep(0.1)
 
 
 def main():
@@ -6851,24 +7027,26 @@ def main():
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     except (AttributeError, OSError):
         pass
-    api = Api()
+    boot = Boot()
     token = secrets.token_urlsafe(24)
-    server = make_server(api, token)
-    pos = api._data.get("pos") or [40, 40]
-    width, height = api._size()
-    window = webview.create_window(
+    server = make_server(None, token, boot)
+    data = boot.data
+    pos = data.get("pos") or [40, 40]
+    width, height = window_size(data)
+    boot.window = webview.create_window(
         "L2Axis Control", url=f"http://127.0.0.1:{server.server_port}/?t={token}"
                              + (f"&view={os.environ['L2AXIS_VIEW']}" if os.environ.get("L2AXIS_VIEW") else ""),
-        width=width, height=api._compact_height() if api._data["compact"] else height,
+        width=width, height=COMPACT_H if data["compact"] else height,
         x=pos[0], y=pos[1], frameless=True, easy_drag=False, resizable=False,
-        on_top=api._data["topmost"], transparent=True, background_color="#000000",
+        on_top=data["topmost"], transparent=True, background_color="#000000",
     )
-    api._window = window
-    api._compact_rows = None   # the window comes out shorter than asked for: the first state gives the compact one its height
-    window.events.closed += api._on_main_closed
+    boot.window.events.closing += boot.on_closing
+    boot.window.events.closed += boot.on_closed
     clear_board_file()  # never leave an old Alt+B page (character name/IP) on disk
+    # only once the window is there: made at the same time, the lists held the window back by two seconds
+    boot.window.events.shown += lambda: threading.Thread(target=boot.build, daemon=True).start()
     webview.start(private_mode=True, icon=str(APP_ICON) if APP_ICON.exists() else None)
-    clear_board_file()
+    boot.end()
 
 
 if __name__ == "__main__":

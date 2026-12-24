@@ -212,6 +212,25 @@
   .page { display: none; }
   .page.sel { display: block; }
   .compact .main { display: none; }
+  /* while the panel starts (Boot in the .pyw): the accounts page in outline, and how far the start is */
+  .boot { display: none; }
+  .booting .boot { display: block; }
+  .booting .page, .booting #bSide, .booting #bPin, .booting #bCompact, .booting .grip { display: none; }
+  .booting .tabs { pointer-events: none; opacity: .55; }
+  .booting .tab.sel { color: var(--dim); background: none; }
+  .bootp { margin: 2px 0 14px; }
+  .bootp .bl { display: flex; justify-content: space-between; gap: 10px; color: var(--text-hi); }
+  .bootp .bl b { font-weight: 600; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+  .bootp .bar { height: 4px; margin: 6px 0; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+  .bootp .bar i { display: block; height: 100%; width: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease); }
+  .bootp.failed .bl { color: var(--bad-hi); }
+  .bootp.failed .bar, .bootp.failed b, .bootp.failed ~ .bone { display: none; }
+  .bone { border-radius: var(--r); background: var(--surface); animation: bone 1.6s ease-in-out infinite alternate; }
+  .bone.t { width: 34%; height: 10px; margin: 0 0 8px; }
+  .bone.m { height: 74px; margin-bottom: 16px; border-radius: var(--r-card); }
+  .bone.r { height: 38px; margin-bottom: 5px; }
+  @keyframes bone { to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .bone { animation: none; } .bootp .bar i { transition: none; } }
   /* compact: a line per open client, like the game's party window */
   .cstrip { display: none; padding: 3px 12px 4px; }
   .compact .cstrip { display: block; }
@@ -1124,7 +1143,7 @@
     </div>
   </div>
 </div>
-<div class="wnd" id="wnd">
+<div class="wnd booting" id="wnd">
   <div class="head">
   <div class="title drag">
     <div class="name"><b>L2Axis</b> Control</div>
@@ -1167,6 +1186,17 @@
   </div>
 
   <div class="body">
+    <!-- WHILE THE PANEL STARTS -->
+    <div class="boot">
+      <div class="bootp" id="bootP" role="status">
+        <div class="bl"><span id="bootMsg"></span><b id="bootPct"></b></div>
+        <div class="bar"><i id="bootBar"></i></div>
+        <div class="small" id="bootNote"></div>
+      </div>
+      <div class="bone t"></div><div class="bone m"></div>
+      <div class="bone t"></div><div class="bone r"></div><div class="bone r"></div><div class="bone r"></div><div class="bone r"></div><div class="bone r"></div>
+    </div>
+
     <!-- CLIENTS -->
     <div class="page sel" id="p-cli">
       <div class="sechead">
@@ -1768,6 +1798,7 @@ const I18N = {
     optLang: "Idioma", folderGame: "Pasta do jogo", folderSystem: "Pasta system", folderShots: "Screenshots",
     optCharsel: "Depois do login, confirmar o servidor e parar na seleção de personagem",
     optRename: "Nome da conta no título da janela do jogo", optDelay: "Espera máxima pela tela de login, se ela não for reconhecida", secAlerts: "Avisos",
+    boot_recipes: "Lendo as receitas…", boot_stats: "Lendo armas e armaduras…", boot_drops: "Lendo os drops…", boot_icons: "Lendo os ícones…", boot_end: "Quase pronto…", bootNote: "Depois de uma atualização do jogo demora um pouco mais.", bootFail: "O painel não conseguiu iniciar. Mande o errors.log da pasta do painel no tópico do fórum.",
     connLost: "Sem resposta do painel. Tentando de novo…", aTabs: "Seções", aLvMin: "Nível mínimo", aLvMax: "Nível máximo", aSort: "Ordenar", aGroup: "Agrupar", aRace: "Raça", aClass: "Classe", aKind: "Tipo de item", aSlot: "Slot do acessório", aSrc: "Origem", aRate: "Chance de sucesso", aAccName: "Nome da conta", aFav: "Só favoritos", aZoomIn: "Aproximar", aZoomOut: "Afastar", aZoomFit: "Mapa inteiro",
     accListTitle: "Contas", accCount: "{open} de {n} abertas", btnSpread: "Espalhar", btnSavePos: "Salvar posições", btnRestorePos: "Restaurar", btnMinAll: "Minimizar todos", btnCloseAll: "Fechar todos", tipFocus: "Trazer a janela do jogo para a frente", tipMinGame: "Minimizar o jogo", tipCloseGame: "Fechar o jogo", stLobby: "aberto, no login ou na seleção", noLogin: "sem login salvo", loginIs: "login {login}",
     rInside: "O teleporte já te deixa dentro de {zone}; os mobs ficam nas salas (veja o mapa interno)", rEnter: "Fale com o Gatekeeper Ziggurat na entrada para entrar em {zone}", rEnterIn: "Entre em {zone}: os mobs ficam lá dentro, e o interior não aparece no mapa do mundo", dInside: "Dentro de {zone}", btnInnerMap: "Mapa interno", btnInnerPart: "Andar {n}", tipInnerMap: "Abre no navegador o mapa de dentro de {zone}", innerSrc: "mapa do site l2j.ru",
@@ -1960,6 +1991,7 @@ const I18N = {
     optLang: "Language", folderGame: "Game folder", folderSystem: "System folder", folderShots: "Screenshots",
     optCharsel: "After logging in, confirm the server and stop at character selection",
     optRename: "Account name in the game window title", optDelay: "Longest wait for the login screen, if it is not recognised", secAlerts: "Alerts",
+    boot_recipes: "Reading the recipes…", boot_stats: "Reading weapons and armor…", boot_drops: "Reading the drops…", boot_icons: "Reading the icons…", boot_end: "Almost ready…", bootNote: "It takes a little longer after a game update.", bootFail: "The panel could not start. Post the errors.log from the panel folder in the forum thread.",
     connLost: "The panel is not responding. Retrying…", aTabs: "Sections", aLvMin: "Minimum level", aLvMax: "Maximum level", aSort: "Sort", aGroup: "Group", aRace: "Race", aClass: "Class", aKind: "Item type", aSlot: "Accessory slot", aSrc: "Source", aRate: "Success chance", aAccName: "Account name", aFav: "Favourites only", aZoomIn: "Zoom in", aZoomOut: "Zoom out", aZoomFit: "Whole map",
     accListTitle: "Accounts", accCount: "{open} of {n} open", btnSpread: "Spread", btnSavePos: "Save positions", btnRestorePos: "Restore", btnMinAll: "Minimize all", btnCloseAll: "Close all", tipFocus: "Bring the game window to the front", tipMinGame: "Minimize the game", tipCloseGame: "Close the game", stLobby: "open, at login or character select", noLogin: "no saved login", loginIs: "login {login}",
     rInside: "The teleport drops you inside {zone}; the monsters are in its rooms (see the interior map)", rEnter: "Talk to the Gatekeeper Ziggurat at the entrance to go into {zone}", rEnterIn: "Go into {zone}: the monsters are inside, and the inside is not on the world map", dInside: "Inside {zone}", btnInnerMap: "Interior map", btnInnerPart: "Floor {n}", tipInnerMap: "Opens the map of the inside of {zone} in the browser", innerSrc: "map from l2j.ru",
@@ -2152,6 +2184,7 @@ const I18N = {
     optLang: "Sprache", folderGame: "Spielordner", folderSystem: "System-Ordner", folderShots: "Screenshots",
     optCharsel: "Nach dem Login den Server bestätigen und bei der Charakterauswahl anhalten",
     optRename: "Kontoname im Titel des Spielfensters", optDelay: "Höchste Wartezeit auf den Login-Bildschirm, falls er nicht erkannt wird", secAlerts: "Hinweise",
+    boot_recipes: "Rezepte werden gelesen…", boot_stats: "Waffen und Rüstungen werden gelesen…", boot_drops: "Drops werden gelesen…", boot_icons: "Symbole werden gelesen…", boot_end: "Fast fertig…", bootNote: "Nach einem Spiel-Update dauert es etwas länger.", bootFail: "Das Panel konnte nicht starten. Poste die errors.log aus dem Panel-Ordner im Forum-Thema.",
     connLost: "Das Panel antwortet nicht. Neuer Versuch…", aTabs: "Bereiche", aLvMin: "Mindestlevel", aLvMax: "Höchstlevel", aSort: "Sortieren", aGroup: "Gruppieren", aRace: "Rasse", aClass: "Klasse", aKind: "Itemtyp", aSlot: "Accessoire-Slot", aSrc: "Herkunft", aRate: "Erfolgschance", aAccName: "Kontoname", aFav: "Nur Favoriten", aZoomIn: "Vergrößern", aZoomOut: "Verkleinern", aZoomFit: "Ganze Karte",
     accListTitle: "Konten", accCount: "{open} von {n} offen", btnSpread: "Verteilen", btnSavePos: "Positionen speichern", btnRestorePos: "Wiederherstellen", btnMinAll: "Alle minimieren", btnCloseAll: "Alle schließen", tipFocus: "Spielfenster nach vorne holen", tipMinGame: "Spiel minimieren", tipCloseGame: "Spiel schließen", stLobby: "offen, im Login oder in der Charakterauswahl", noLogin: "kein gespeicherter Login", loginIs: "Login {login}",
     rInside: "Der Teleport bringt dich direkt in {zone}; die Monster sind in den Räumen (siehe Innenkarte)", rEnter: "Sprich mit dem Gatekeeper Ziggurat am Eingang, um nach {zone} zu gelangen", rEnterIn: "Geh in {zone} hinein: Die Mobs sind drinnen, und das Innere steht nicht auf der Weltkarte", dInside: "In {zone}", btnInnerMap: "Innenkarte", btnInnerPart: "Etage {n}", tipInnerMap: "Öffnet die Karte des Inneren von {zone} im Browser", innerSrc: "Karte von l2j.ru",
@@ -2344,6 +2377,7 @@ const I18N = {
     optLang: "Idioma", folderGame: "Carpeta del juego", folderSystem: "Carpeta System", folderShots: "Capturas",
     optCharsel: "Tras el login, confirmar el servidor y parar en la selección de personaje",
     optRename: "Nombre de la cuenta en el título de la ventana del juego", optDelay: "Espera máxima por la pantalla de login, si no se reconoce", secAlerts: "Alertas",
+    boot_recipes: "Leyendo las recetas…", boot_stats: "Leyendo armas y armaduras…", boot_drops: "Leyendo los drops…", boot_icons: "Leyendo los iconos…", boot_end: "Casi listo…", bootNote: "Después de una actualización del juego tarda un poco más.", bootFail: "El panel no pudo iniciar. Publica el errors.log de la carpeta del panel en el tema del foro.",
     connLost: "El panel no responde. Reintentando…", aTabs: "Secciones", aLvMin: "Nivel mínimo", aLvMax: "Nivel máximo", aSort: "Ordenar", aGroup: "Grupo", aRace: "Raza", aClass: "Clase", aKind: "Tipo de ítem", aSlot: "Espacio de accesorio", aSrc: "Fuente", aRate: "Probabilidad de éxito", aAccName: "Nombre de la cuenta", aFav: "Solo favoritos", aZoomIn: "Acercar", aZoomOut: "Alejar", aZoomFit: "Mapa completo",
     accListTitle: "Cuentas", accCount: "{open} de {n} abiertas", btnSpread: "Distribuir", btnSavePos: "Guardar posiciones", btnRestorePos: "Restaurar", btnMinAll: "Minimizar todo", btnCloseAll: "Cerrar todo", tipFocus: "Traer la ventana del juego al frente", tipMinGame: "Minimizar el juego", tipCloseGame: "Cerrar el juego", stLobby: "abierto, en login o selección de personaje", noLogin: "sin login guardado", loginIs: "login {login}",
     rInside: "El teletransporte te deja dentro de {zone}; los monstruos están en sus salas (mira el mapa interior)", rEnter: "Habla con el Gatekeeper Ziggurat en la entrada para entrar a {zone}", rEnterIn: "Entra en {zone}: los mobs están dentro, y el interior no aparece en el mapa del mundo", dInside: "Dentro de {zone}", btnInnerMap: "Mapa interior", btnInnerPart: "Piso {n}", tipInnerMap: "Abre en el navegador el mapa del interior de {zone}", innerSrc: "mapa de l2j.ru",
@@ -3607,6 +3641,7 @@ function build() {
   $("#abClose").onclick = () => closeAbout && closeAbout();
   $("#abSite").onclick = () => api.open_link(linkUrl("linkSite"));
   applyI18n();
+  $("#wnd").classList.remove("booting");
   built = true;
   api.ui_ready();
   // ?view=... opens a given screen directly (used to generate screenshots)
@@ -5427,7 +5462,40 @@ document.addEventListener("dragstart", e => {
 document.querySelectorAll(".drag").forEach(el => el.addEventListener("mousedown", e => {
   if (e.button === 0 && !e.target.closest(".tbtn, button, input")) { e.preventDefault(); api.drag_start(); }
 }));
-loop();
+// The window opens before the panel is ready: how far the start is, until there is a state to show.
+async function boot() {
+  for (let named = false;;) {
+    let b = null;
+    try {
+      const r = await withTimeout(fetch("/api/boot", { method: "POST", headers: { "X-Token": TOKEN }, body: "[]" }), 8000);
+      if (r.status === 403) return;   // a server with everything ready (the tests)
+      b = await r.json();
+    } catch (_) {}
+    if (b) {
+      if (b.ready) return;
+      if (!named) {
+        named = true;
+        LANG = I18N[b.lang] ? b.lang : "pt";
+        document.documentElement.style.setProperty("--zoom", (b.scale * BASE_ZOOM).toFixed(3));
+        $("#wnd").classList.toggle("compact", b.compact);
+        document.querySelectorAll(".head [data-i18n], .tabs [data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+        $("#bootNote").textContent = t("bootNote");
+      }
+      if (b.failed) {
+        $("#bootP").classList.add("failed");
+        $("#bootMsg").textContent = $("#conn").textContent = t("bootFail");
+        $("#bootNote").textContent = "";
+        $("#conn").classList.toggle("show", b.compact);   // the compact window has no page to say it on
+        return new Promise(() => {});
+      }
+      $("#bootMsg").textContent = t("boot_" + b.step);
+      $("#bootPct").textContent = b.pct + "%";
+      $("#bootBar").style.transform = `scaleX(${b.pct / 100})`;
+    }
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+boot().then(loop);
 
 // ------------------------------------------------ pixel art
 // Sprites baked by the scripts in tools/pixelart/. Nothing here runs at rest: the animation loop only lives

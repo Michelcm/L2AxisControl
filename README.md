@@ -60,7 +60,8 @@ small change to `interface.u`, which the panel installs itself: **Install** in t
 - It changes 3 unused lines of one function (`BoardWnd.HandleShowBoardPacket`, which receives each Alt+B page):
   they now save the page with `SetINIString` / `RefreshINI`, functions the interface already uses. 58 bytes of that
   function and the file's checksum change; nothing else in the file moves.
-- It is only applied to the exact L2Axis `interface.u` it was made for (SHA-256 of the whole file), and the result must
+- It is only applied to an exact L2Axis `interface.u` it was checked on: patch 7.5 (2026-12-24) and the one before it
+  (SHA-256 of the whole file). The result must
   match the known version byte for byte, or nothing is written. Another version is left alone, and the panel says so.
 - The original is kept as `system/interface.u.l2axis`; Remove writes the original bytes back.
 - If the L2Axis updater replaces `interface.u`, the Bosses tab shows Install again.
