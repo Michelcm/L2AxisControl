@@ -1074,7 +1074,7 @@
   @keyframes iring { 20% { transform: rotate(14deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } 100% { transform: none; } }
 
   /* ------------------------------------------------ pixel art
-     Sprites baked by the scripts in tools/pixelart/. At rest only the GM moves.
+     Sprites baked by the scripts in tools/pixelart/. At rest only the GM moves, and only while the panel is in use.
      - .gm.px: the GM as a full-body sprite at the start of the header, his 62 drawings side by side (gm_px.png,
        96 x 96 each, reduced smoothly from the reference sheet; gm_px2.png is the same at twice the size for scaled displays).
      - .pxfx: the canvas over the title bar where the Hydro Blast he casts plays
@@ -5501,7 +5501,7 @@ boot().then(loop);
 
 // ------------------------------------------------ pixel art
 // Sprites baked by the scripts in tools/pixelart/. The animation loop only lives while the cast plays; at rest
-// the GM's drawing changes a few times a second, by a timer, and not while the panel cannot be seen. Under
+// the GM's drawing changes a few times a second, by a timer, and only while the panel is in use. Under
 // prefers-reduced-motion nothing moves.
 // - The GM as a small sprite in the title bar (assets/gm_px.png) and the Hydro Blast he casts
 //   (assets/fx_hydro.png: 45 pictures of 640 x 144; 0 is the ball of water at rest, 0-12 it gathers, 13 it is
@@ -5566,15 +5566,26 @@ boot().then(loop);
     };
     requestAnimationFrame(step);
   }
-  let timer = 0;
+  // at rest he moves only while the panel is in use: the pointer or the keyboard did something in it in the last
+  // seconds. After that he ends the breath he is in and stands still, and nothing runs until the panel is used again
+  const IN_USE = 8000, BREATHS = [0, 12, 24, 36];  // ms; the drawings a breath starts with
+  let timer = 0, usedUntil = 0;
   function idle(k) {
-    clearTimeout(timer);
+    clearTimeout(timer); timer = 0;
     if (still.matches || badge.classList.contains("generic")) return;
-    if (document.hidden || !badge.offsetParent) { timer = setTimeout(idle, 1000, k); return; }
     const [pose, dx, dy, ms] = IDLE[k];
+    if (document.hidden || !badge.offsetParent || (performance.now() >= usedUntil && BREATHS.includes(pose))) { show(CAST[CAST.length - 1]); return; }
     show([pose, 0, dx, dy]);
     timer = setTimeout(idle, ms, (k + 1) % IDLE.length);
   }
+  function used() {
+    usedUntil = performance.now() + IN_USE;
+    if (!timer && !playing && ready && settled) idle(0);
+  }
+  for (const type of ["pointermove", "pointerdown", "wheel", "keydown"]) window.addEventListener(type, used, { passive: true, capture: true });
+  const unused = () => { usedUntil = 0; };
+  window.addEventListener("blur", unused);
+  root.addEventListener("pointerleave", unused);
   sheet.onload = () => { ready = true; rest(); };
   sheet.src = "/assets/fx_hydro.png";
   badge.classList.add("px");
