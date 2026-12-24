@@ -1074,20 +1074,22 @@
   @keyframes iring { 20% { transform: rotate(14deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } 100% { transform: none; } }
 
   /* ------------------------------------------------ pixel art
-     Sprites baked by the scripts in tools/pixelart/. Nothing moves at rest.
-     - .gm.px: the GM as a full-body sprite at the start of the header, his 4 poses side by side (gm_px.png, one
-       page pixel per art pixel).
+     Sprites baked by the scripts in tools/pixelart/. At rest only the GM moves.
+     - .gm.px: the GM as a full-body sprite at the start of the header, his 62 drawings side by side (gm_px.png,
+       96 x 96 each, reduced smoothly from the reference sheet; gm_px2.png is the same at twice the size for scaled displays).
      - .pxfx: the canvas over the title bar where the Hydro Blast he casts plays
-       (fx_hydro.png, also one page pixel per art pixel). Both are drawn with hard pixels when the display
-       scale is a whole number, and smoothed (.soft) when it is not (125%, 150%), so they keep their place.
+       (fx_hydro.png, one page pixel per art pixel). It is drawn with hard pixels when the display
+       scale is a whole number, and smoothed (.soft) when it is not (125%, 150%), so it keeps its place.
      - html.pxok (set once px_sprites.png has loaded): a still sprite over the message of an empty list,
        the compass that turns while the map is built, and the ornament of the About dialog. These are
        drawn at --pxu page pixels per art pixel, which the script keeps a whole number of screen pixels. */
   html { --pxu: 2px; }
   .pxfx { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; image-rendering: pixelated;
           margin: 0; border: 0; border-radius: 0; background: none; }  /* undoes the ping graph's canvas rule */
-  .gm.px { background: url(/assets/gm_px.png) calc(var(--pose, 0) * 100% / 3) 0 / 400% 100% no-repeat; image-rendering: pixelated; }
-  .pxfx.soft, .gm.px.soft { image-rendering: auto; }
+  .gm.px::after { content: ""; position: absolute; left: 0; bottom: 0; width: 96px; height: 96px; pointer-events: none;
+    background: image-set(url(/assets/gm_px.png) 1x, url(/assets/gm_px2.png) 2x) calc(var(--pose, 0) * -96px) 0 / auto 96px no-repeat;
+    will-change: transform; }  /* a layer of its own: a new drawing repaints only him */
+  .pxfx.soft { image-rendering: auto; }
   .pxok :is(#bosses, #spList, #recipes, #timers, #announces) > .small:only-child::before,
   .pxok .maploading::before, .pxwave {
     content: ""; display: block; flex: none; width: calc(16 * var(--pxu)); height: calc(16 * var(--pxu));
@@ -5498,18 +5500,23 @@ async function boot() {
 boot().then(loop);
 
 // ------------------------------------------------ pixel art
-// Sprites baked by the scripts in tools/pixelart/. Nothing here runs at rest: the animation loop only lives
-// while the cast plays, and under prefers-reduced-motion it never starts (the still pictures remain).
-// - The GM as a small sprite in the title bar (assets/gm_px.png, 4 poses) and the Hydro Blast he casts
-//   (assets/fx_hydro.png: 45 frames of 640 x 144; frame 0 is the picture at rest, a small ball of water in
-//   front of him). It plays once when the panel opens and when the pointer enters or clicks his picture.
+// Sprites baked by the scripts in tools/pixelart/. The animation loop only lives while the cast plays; at rest
+// the GM's drawing changes a few times a second, by a timer, and not while the panel cannot be seen. Under
+// prefers-reduced-motion nothing moves.
+// - The GM as a small sprite in the title bar (assets/gm_px.png) and the Hydro Blast he casts
+//   (assets/fx_hydro.png: 45 pictures of 640 x 144; 0 is the ball of water at rest, 0-12 it gathers, 13 it is
+//   launched). It plays once when the panel opens and when the pointer enters or clicks his picture.
 // - assets/px_sprites.png: the sprites of the empty lists, the map's compass and the About ornament. The
 //   styles that use it only apply once it has loaded (class "pxok" on <html>).
 (() => {
-  const W = 640, H = 144, COLS = 4, FRAMES = 45, FPS = 30;
+  const W = 640, H = 144, COLS = 4, FPS = 30;
   const ART = [88, 56], AT = [84, 56];  // the art pixel where the ball forms, and where that is on the page (px): in front of his hands
-  // the sprite's pose at each frame: ready, gathering, leaning back, release, ready
-  const POSE = i => i < 4 ? 0 : i < 10 ? 1 : i < 13 ? 2 : i < 21 ? 3 : 0;
+  // the cast, one entry per frame (made by tools/pixelart/gm_sprite.py): the GM's drawing, the picture of the
+  // water, and how far the water is moved from its place, so that the ball stays with his hands
+  const CAST = [[12,0,-11,7],[12,0,-11,7],[38,1,2,6],[39,1,2,6],[39,2,2,6],[40,2,3,12],[40,3,4,18],[41,3,4,18],[41,4,4,18],[41,4,4,18],[42,5,3,18],[42,5,3,18],[42,6,2,18],[42,6,2,18],[43,7,2,18],[43,7,3,18],[43,8,3,19],[43,8,4,19],[44,9,5,19],[44,9,5,19],[44,10,6,19],[45,11,6,19],[45,10,6,19],[45,11,6,19],[46,10,4,17],[46,12,1,14],[47,12,1,14],[47,12,1,15],[47,12,0,15],[48,12,0,15],[48,12,0,15],[48,12,0,15],[49,13,12,3],[50,14,12,3],[50,15,12,3],[51,16,12,3],[51,17,12,3],[51,18,12,3],[52,19,12,3],[52,20,12,3],[52,21,12,3],[53,22,12,3],[53,23,12,3],[53,24,12,3],[54,25,12,3],[54,26,12,3],[55,27,12,3],[55,28,12,3],[56,29,12,3],[56,30,12,3],[56,31,12,3],[57,32,12,3],[57,33,12,3],[57,34,12,3],[58,35,12,3],[58,36,-2,-7],[58,37,-1,-7],[59,38,-1,-7],[59,39,-2,-7],[59,40,-2,-7],[59,41,-2,-7],[60,42,0,0],[60,43,1,7],[61,44,1,7],[61,44,1,6],[12,44,-5,7],[12,44,-11,7],[0,44,-11,7]];
+  // at rest, over and over: the drawing, how far the ball is moved, and for how many ms. He breathes, shifts his
+  // weight, looks out and blinks, and watches the ball go round
+  const IDLE = [[36,-11,7,100],[0,-11,8,130],[1,-11,9,230],[2,-11,9,230],[3,-11,9,230],[4,-11,9,230],[5,-11,8,230],[37,-11,7,130],[6,-11,6,100],[7,-11,5,230],[8,-11,5,230],[9,-11,5,230],[10,-11,5,230],[11,-11,6,230],[24,-11,8,230],[25,-11,9,230],[26,-11,9,230],[27,-11,9,230],[28,-11,9,230],[29,-11,8,230],[30,-11,6,230],[31,-11,5,230],[32,-11,5,230],[33,-11,5,230],[34,-11,5,230],[35,-11,6,230],[0,-11,8,230],[1,-11,9,230],[2,-11,9,230],[3,-11,9,230],[4,-11,9,230],[5,-11,8,230],[6,-11,6,230],[7,-11,5,230],[8,-11,5,230],[9,-11,5,230],[10,-11,5,230],[11,-11,6,230],[36,-11,7,100],[12,-11,8,130],[13,-11,9,230],[14,-11,9,115],[14,-10,9,115],[15,-8,8,115],[15,-5,5,115],[16,-3,0,115],[16,-2,-7,115],[17,-3,-16,115],[17,-6,-23,115],[18,-10,-27,115],[18,-15,-26,115],[19,-18,-21,115],[19,-20,-13,115],[20,-19,-6,115],[20,-17,0,115],[21,-15,3,115],[21,-13,5,115],[22,-11,5,115],[22,-11,6,115],[23,-11,6,230]];
   const root = document.documentElement, badge = document.getElementById("gmBadge");
   if (!badge) return;
   const cv = document.createElement("canvas");
@@ -5524,34 +5531,49 @@ boot().then(loop);
     if (dpr === (window.devicePixelRatio || 1)) return;
     dpr = window.devicePixelRatio || 1;
     const soft = Math.abs(dpr - Math.round(dpr)) > 0.01;
-    cv.classList.toggle("soft", soft); badge.classList.toggle("soft", soft);
+    cv.classList.toggle("soft", soft);
     root.style.setProperty("--pxu", Math.max(1, Math.floor(2 * dpr + 0.01)) / dpr + "px");
   }
-  function show(i) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(sheet, (i % COLS) * W, Math.floor(i / COLS) * H, W, H, 0, 0, W, H);
-    badge.style.setProperty("--pose", POSE(i));
+  let drawn = -1;
+  function show([pose, i, dx, dy]) {
+    if (badge.classList.contains("generic")) dx = dy = 0;  // no sprite to follow
+    if (i !== drawn) {  // at rest the ball is not drawn again, only moved
+      drawn = i;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(sheet, (i % COLS) * W, Math.floor(i / COLS) * H, W, H, 0, 0, W, H);
+    }
+    cv.style.transform = `translate(${dx}px, ${dy}px)`;
+    badge.style.setProperty("--pose", pose);
   }
   // the picture at rest, once the sheet is there and it is known whether there is a GM to show
   function rest() {
     if (!ready || !settled) return;
     cv.style.left = AT[0] - ART[0] + "px"; cv.style.top = AT[1] - ART[1] + "px";
-    show(0); cv.hidden = false;
-    if (wanted) cast();
+    show(CAST[CAST.length - 1]); cv.hidden = false;
+    if (wanted) cast(); else idle(0);
   }
   function cast() {
     if (!ready || !settled) { wanted = true; return; }
     if (playing || still.matches || performance.now() - endedAt < 1500) return;
-    playing = true; wanted = false; unit();
+    playing = true; wanted = false; unit(); clearTimeout(timer);
     const t0 = performance.now();
     let last = -1;
     const step = now => {
       const i = Math.max(0, Math.floor((now - t0) / 1000 * FPS));
-      if (i >= FRAMES) { show(0); playing = false; endedAt = now; return; }
-      if (i !== last) show(last = i);
+      if (i >= CAST.length) { playing = false; endedAt = now; show(CAST[CAST.length - 1]); idle(0); return; }
+      if (i !== last) show(CAST[last = i]);
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  }
+  let timer = 0;
+  function idle(k) {
+    clearTimeout(timer);
+    if (still.matches || badge.classList.contains("generic")) return;
+    if (document.hidden || !badge.offsetParent) { timer = setTimeout(idle, 1000, k); return; }
+    const [pose, dx, dy, ms] = IDLE[k];
+    show([pose, 0, dx, dy]);
+    timer = setTimeout(idle, ms, (k + 1) % IDLE.length);
   }
   sheet.onload = () => { ready = true; rest(); };
   sheet.src = "/assets/fx_hydro.png";

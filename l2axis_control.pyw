@@ -79,7 +79,7 @@ MIN_W, MIN_H, MAX_W, MAX_H = 470, 480, 1200, 1400
 ASSETS_DIR = APP_DIR / "assets"
 APP_ICON = ASSETS_DIR / "app.ico"
 APP_ID = "L2Axis.Control"  # own taskbar identity, so Windows does not group the panel with Python
-ASSETS = {"gm_96.png", "gm_256.png", "gm_512.png", "gm_px.png", "fx_hydro.png", "px_sprites.png"}
+ASSETS = {"gm_96.png", "gm_256.png", "gm_512.png", "gm_px.png", "gm_px2.png", "fx_hydro.png", "px_sprites.png"}
 
 # (key, name, url, main?) - the 4 main sites are the ones that count for .vote
 VOTE_SITES = [
